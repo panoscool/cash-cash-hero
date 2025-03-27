@@ -6,6 +6,10 @@ import { cloneElement } from "react";
 
 const Section = styled("section")(({ theme }) => ({
   paddingBlock: theme.spacing(SECTION_PADDING_Y),
+
+  [theme.breakpoints.up("md")]: {
+    paddingBlock: theme.spacing(SECTION_PADDING_Y * 2),
+  },
 }));
 
 export const FeaturesSection = () => {

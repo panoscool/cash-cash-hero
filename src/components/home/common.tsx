@@ -8,7 +8,7 @@ import {
 } from "@mui/icons-material";
 
 export const MAX_WIDTH = "lg";
-export const SECTION_PADDING_Y = 12;
+export const SECTION_PADDING_Y = 6;
 
 export const links: { text: string; href: string; variant: "text" | "contained" }[] = [
   { text: "Sign In", href: "/sign-in", variant: "text" },

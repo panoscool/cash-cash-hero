@@ -99,7 +99,7 @@ export default function LandingPage() {
       </AppBar>
 
       <Container>
-        <Alert severity="info" sx={{ margin: 2 }}>
+        <Alert severity="info" sx={{ mt: 2 }}>
           This project is a work in progress and is intended to replace the{" "}
           <Link href="https://panoscool.com" target="_blank" rel="noopener noreferrer">
             current version

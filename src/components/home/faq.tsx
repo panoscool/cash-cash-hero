@@ -13,6 +13,10 @@ import { faq, MAX_WIDTH, SECTION_PADDING_Y } from "./common";
 
 const Section = styled("section")(({ theme }) => ({
   paddingBlock: theme.spacing(SECTION_PADDING_Y),
+
+  [theme.breakpoints.up("md")]: {
+    paddingBlock: theme.spacing(SECTION_PADDING_Y * 2),
+  },
 }));
 
 const FAQ = () => {

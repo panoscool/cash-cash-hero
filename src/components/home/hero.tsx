@@ -8,6 +8,10 @@ import { MAX_WIDTH, SECTION_PADDING_Y } from "./common";
 const Section = styled("section")(({ theme }) => ({
   paddingBlock: theme.spacing(SECTION_PADDING_Y),
   backgroundColor: theme.palette.background.default,
+
+  [theme.breakpoints.up("md")]: {
+    paddingBlock: theme.spacing(SECTION_PADDING_Y * 2),
+  },
 }));
 
 export const HeroSection = () => {
@@ -21,11 +25,11 @@ export const HeroSection = () => {
   return (
     <Section>
       <Container maxWidth={MAX_WIDTH}>
-        <Grid container spacing={4} alignItems="center" sx={{ pt: 4 }}>
+        <Grid container spacing={4} alignItems="center">
           <Grid size={{ xs: 12, md: 8 }}>
             <Stack spacing={4}>
               <div>
-                <Typography variant="h3" component="h1" fontWeight="bold">
+                <Typography variant="h3" component="h1" fontWeight="bold" gutterBottom>
                   Take control of your finances
                 </Typography>
                 <Typography variant="h5" color="text.secondary">
@@ -33,7 +37,11 @@ export const HeroSection = () => {
                   one simple app.
                 </Typography>
               </div>
-              <Stack direction="row" spacing={2}>
+              <Stack
+                direction="row"
+                spacing={2}
+                justifyContent={{ xs: "center", md: "flex-start" }}
+              >
                 <Button size="large" variant="contained" endIcon={<ArrowForwardRounded />}>
                   Start for free
                 </Button>

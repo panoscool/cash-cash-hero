@@ -8,6 +8,10 @@ import { HowItWorksPanel } from "./how-it-works-panel";
 const Section = styled("section")(({ theme }) => ({
   paddingBlock: theme.spacing(SECTION_PADDING_Y),
   backgroundColor: theme.palette.background.default,
+
+  [theme.breakpoints.up("md")]: {
+    paddingBlock: theme.spacing(SECTION_PADDING_Y * 2),
+  },
 }));
 
 const TabsBg = styled(Box)(({ theme }) => ({
@@ -34,7 +38,7 @@ export const HowItWorksSection = () => {
     <Section id="how-it-works">
       <Container maxWidth={MAX_WIDTH}>
         <TabsBg>
-          <Tabs centered value={value} onChange={handleChange}>
+          <Tabs variant="scrollable" scrollButtons="auto" value={value} onChange={handleChange}>
             {tabs.map((tab) => (
               <Tab key={tab.id} label={tab.label} {...a11yProps(tab.id)} />
             ))}
