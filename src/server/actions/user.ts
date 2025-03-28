@@ -3,7 +3,6 @@
 import { sendVerificationTokenEmail } from "@/server/services/mail";
 import { UserSchema, UserSchemaType } from "@/lib/schema/user";
 import * as UserServices from "@/server/services/user";
-import { generateVerificationToken } from "@/server/services/verification-token";
 import { TPreferences } from "@/lib/types/user";
 import { comparePasswords, hashPassword } from "@/lib/auth/core/crypto-utils";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -43,7 +42,8 @@ export async function updateUserAction(values: UserSchemaType) {
         return { error: "Email already in use" };
       }
 
-      const verificationToken = await generateVerificationToken(formValues.email);
+      // TODO: Implement email verification
+      const verificationToken = { token: "123456", email: formValues.email };
 
       await sendVerificationTokenEmail(verificationToken.email, verificationToken.token);
 

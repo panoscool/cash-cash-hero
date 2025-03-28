@@ -33,9 +33,7 @@ const FAQ = () => {
           <Typography variant="h4" fontWeight="bold">
             Frequently Asked Questions
           </Typography>
-          <Typography>
-            Common questions about how the app works and what makes it different.
-          </Typography>
+          <Typography>Before you get started, here’s everything you might want to know.</Typography>
         </Box>
 
         {faq.map((panel, index) => (

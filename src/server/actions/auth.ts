@@ -20,10 +20,6 @@ import {
 import { EVerificationToken } from "@/lib/types/common";
 import { sendResetPasswordTokenEmail } from "@/server/services/mail";
 import { createUser, getUserByEmail } from "@/server/services/user";
-import {
-  generatePasswordResetToken,
-  getVerificationTokenByToken,
-} from "@/server/services/verification-token";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -48,12 +44,12 @@ export const registerAction = async (unsafeData: RegisterSchemaType) => {
 
     const hashedPassword = await hashPassword(password);
     await createUser({ name, email, password: hashedPassword });
-
-    redirect(AUTH_SUCCESS_REDIRECT);
   } catch (err) {
     console.error(err);
     return { error: "Registration failed" };
   }
+
+  redirect(AUTH_SUCCESS_REDIRECT);
 };
 
 export const loginAction = async (unsafeData: LoginSchemaType) => {
@@ -78,12 +74,12 @@ export const loginAction = async (unsafeData: LoginSchemaType) => {
     if (!otpResult.ok) {
       return { error: otpResult.message, reason: otpResult.reason, expiresIn: otpResult.expiresIn };
     }
-
-    redirect(AUTH_SUCCESS_REDIRECT);
   } catch (err) {
     console.error(err);
     return { error: "Login failed" };
   }
+
+  redirect(AUTH_SUCCESS_REDIRECT);
 };
 
 export const forgotPasswordAction = async (values: ForgotPasswordSchemaType) => {
@@ -104,7 +100,8 @@ export const forgotPasswordAction = async (values: ForgotPasswordSchemaType) => 
       return { error: "Email does not exist" };
     }
 
-    const passwordResetToken = await generatePasswordResetToken(existingUser.email);
+    // TODO: Implement password reset token
+    const passwordResetToken = { token: "123", email: email };
 
     await sendResetPasswordTokenEmail(passwordResetToken.email, passwordResetToken.token);
 
@@ -133,7 +130,12 @@ export const resetPasswordAction = async (
       return { error: "Missing token" };
     }
 
-    const existingToken = await getVerificationTokenByToken(token);
+    // TODO: Implement password reset token
+    const existingToken = {
+      type: EVerificationToken.PasswordReset,
+      expires: new Date(),
+      email: "",
+    };
 
     if (!existingToken) {
       return { error: "Token does not exist" };
@@ -161,15 +163,13 @@ export const resetPasswordAction = async (
       password: hashedPassword,
     });
 
-    await existingToken.deleteOne();
-
     return { success: "Password updated" };
   } catch (error) {
     return { error: "Something went wrong", metadata: JSON.stringify(error) };
   }
 };
 
-export async function logOut() {
+export async function logOutAction() {
   await removeUserFromSession(await cookies());
   redirect("/");
 }

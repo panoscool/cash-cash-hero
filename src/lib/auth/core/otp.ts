@@ -21,7 +21,7 @@ export async function generateAndStoreOTP(email: string) {
   return otp;
 }
 
-export async function validateOTP(email: string, inputOtp: string) {
+export async function validateOTP(email: string, inputOtp: number) {
   const storedOtp = await redisClient.get(`otp:${email}`);
   if (!storedOtp) return false;
   return storedOtp === inputOtp;

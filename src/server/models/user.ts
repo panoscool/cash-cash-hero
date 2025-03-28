@@ -7,7 +7,6 @@ export interface IUser extends Document {
   password: string | null;
   image: string | null;
   is_oauth: boolean;
-  salt: string | null;
   preferences: {
     group: string | undefined;
     category: string | undefined;
@@ -22,7 +21,6 @@ const UserSchema: Schema = new Schema(
     password: { type: String, required: false, trim: true, default: null },
     image: { type: String, default: null },
     is_oauth: { type: Boolean, default: false },
-    salt: { type: String, default: null },
     preferences: {
       group: { type: String, default: undefined },
       category: { type: String, default: undefined },

@@ -21,8 +21,8 @@ export const FeaturesSection = () => {
           Everything you need to manage your finances
         </Typography>
         <Typography>
-          Cash Cash Hero combines powerful features to help you track, budget, and analyze your
-          finances with ease.
+          Designed for the everyday hustler—track your money, split costs, and plan ahead while
+          staying in control.
         </Typography>
 
         <Grid container spacing={4} sx={{ mt: 8 }}>

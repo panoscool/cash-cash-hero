@@ -1,9 +1,8 @@
 "use client";
 
-import Stack from "@mui/material/Stack";
 import MuiCard from "@mui/material/Card";
+import Stack from "@mui/material/Stack";
 import { alpha, styled } from "@mui/material/styles";
-import { Suspense } from "react";
 
 const AuthContainer = styled(Stack)(({ theme }) => ({
   padding: 20,
@@ -45,9 +44,7 @@ const Card = styled(MuiCard)(({ theme }) => ({
 export default function AuthLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <AuthContainer>
-      <Suspense fallback={<p>Loading...</p>}>
-        <Card>{children}</Card>
-      </Suspense>
+      <Card>{children}</Card>
     </AuthContainer>
   );
 }

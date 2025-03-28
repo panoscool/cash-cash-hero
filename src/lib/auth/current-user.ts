@@ -1,35 +1,19 @@
-import { cookies } from "next/headers";
-import { getUserFromSession } from "./core/session";
-import { cache } from "react";
-import { redirect } from "next/navigation";
 import { getUserById } from "@/server/services/user";
+import { cookies } from "next/headers";
+import { cache } from "react";
+import { getUserFromSession } from "./core/session";
 
-type FullUser = Exclude<Awaited<ReturnType<typeof getUserById>>, undefined | null>;
 type User = Exclude<Awaited<ReturnType<typeof getUserFromSession>>, undefined | null>;
+export type FullUser = Exclude<Awaited<ReturnType<typeof getUserById>>, undefined | null>;
 
-function _getCurrentUser(options: {
-  withFullUser: true;
-  redirectIfNotFound: true;
-}): Promise<FullUser>;
-function _getCurrentUser(options: {
-  withFullUser: true;
-  redirectIfNotFound?: false;
-}): Promise<FullUser | null>;
-function _getCurrentUser(options: {
-  withFullUser?: false;
-  redirectIfNotFound: true;
-}): Promise<User>;
-function _getCurrentUser(options?: {
-  withFullUser?: false;
-  redirectIfNotFound?: false;
-}): Promise<User | null>;
-async function _getCurrentUser({ withFullUser = false, redirectIfNotFound = false } = {}) {
+function _getCurrentUser(options: { withFullUser: true }): Promise<FullUser>;
+function _getCurrentUser(options: { withFullUser: true }): Promise<FullUser | null>;
+function _getCurrentUser(options: { withFullUser?: false }): Promise<User>;
+function _getCurrentUser(options?: { withFullUser?: false }): Promise<User | null>;
+async function _getCurrentUser({ withFullUser = false } = {}) {
   const user = await getUserFromSession(await cookies());
 
-  if (user == null) {
-    if (redirectIfNotFound) return redirect("/sign-in");
-    return null;
-  }
+  if (user == null) return null;
 
   if (withFullUser) {
     // Get user from database

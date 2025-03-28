@@ -23,9 +23,7 @@ export const LoginSchema = z.object({
   password: z.string().min(1, {
     message: "Password is required",
   }),
-  otp: z.string().min(6, {
-    message: "OTP is required",
-  }),
+  otp: z.string().optional(),
 });
 
 export const RegisterSchema = z.object({
@@ -38,9 +36,7 @@ export const RegisterSchema = z.object({
   name: z.string().min(1, {
     message: "Name is required",
   }),
-  otp: z.string().min(6, {
-    message: "OTP is required",
-  }),
+  otp: z.string().optional(),
 });
 
 export type LoginSchemaType = z.infer<typeof LoginSchema>;

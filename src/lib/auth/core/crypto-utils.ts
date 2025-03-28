@@ -23,3 +23,7 @@ export function generateSixDigitCode(min: number, max: number): string {
 export function hashSha256(data: string): string {
   return crypto.hash("sha256", data, "base64url");
 }
+
+export function generateResetToken(bytes: 16 | 24 | 32 = 16): string {
+  return crypto.randomBytes(bytes).toString("base64url");
+}

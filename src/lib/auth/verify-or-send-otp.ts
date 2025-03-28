@@ -39,7 +39,8 @@ export async function verifyOrSendOtp(email: string, otp?: string): Promise<OtpR
   }
 
   // OTP provided: validate
-  const isValid = await validateOTP(email, otp);
+  const isValid = await validateOTP(email, Number(otp));
+  console.log("isValid", isValid);
   if (!isValid) {
     return {
       ok: false,

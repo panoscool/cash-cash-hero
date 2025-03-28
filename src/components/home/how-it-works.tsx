@@ -63,7 +63,7 @@ export const HowItWorksSection = () => {
           <HowItWorksPanel
             title="Smart budgeting that adapts to you"
             subtitle="Create budgets based on your income and expenses, or set manual limits for different
-              categories."
+              groups."
           />
         </TabPanel>
         <TabPanel value={value} index={3}>

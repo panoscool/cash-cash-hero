@@ -11,6 +11,7 @@ import { Controller, useForm } from "react-hook-form";
 import { InputField } from "@/components/input-field";
 import { Header } from "./header";
 import { Social } from "./social";
+import { loginAction } from "@/server/actions/auth";
 
 const OAUTH_NOT_LINKED_ERROR = "OAuthAccountNotLinked";
 
@@ -20,35 +21,33 @@ export default function SignIn() {
 
   console.log("urlAuthError", urlAuthError); // TODO: Remove and display the error message not with a toast
 
+  const [showOtp, setShowOtp] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const [showTwoFactor, setShowTwoFactor] = useState(false);
 
   const form = useForm<LoginSchemaType>({
     resolver: zodResolver(LoginSchema),
     defaultValues: {
       email: "",
       password: "",
+      otp: "",
     },
   });
 
   const onSubmit = (values: LoginSchemaType) => {
-    console.log("LOGIN", values, setShowTwoFactor);
     startTransition(() => {
-      //   loginAction(values, callbackUrl)
-      //     .then((data) => {
-      //       if (data?.error) {
-      //         console.log("LOGIN_ERROR", data);
-      //       }
-      //       if (data?.success) {
-      //         console.info("LOGIN_SUCCESS", data);
-      //       }
-      //       if (data?.twoFactor) {
-      //         setShowTwoFactor(true);
-      //       }
-      //     })
-      //     .catch((err) => {
-      //       console.error("AUTH_ERROR", err);
-      //     });
+      loginAction(values)
+        .then((data) => {
+          if (data?.error) {
+            console.log("LOGIN_ERROR", data);
+          }
+
+          if (data?.reason === "otp_sent") {
+            setShowOtp(true);
+          }
+        })
+        .catch((err) => {
+          console.error("AUTH_ERROR", err);
+        });
     });
   };
 
@@ -58,14 +57,14 @@ export default function SignIn() {
 
       <Social />
 
-      {showTwoFactor && (
+      {showOtp && (
         <Controller
           name="otp"
           control={form.control}
           render={({ field: { onChange, value }, formState }) => (
             <InputField
               name="otp"
-              label="Two-factor otp"
+              label="OTP code"
               value={value}
               onChange={onChange}
               error={Boolean(formState.errors.otp)}
@@ -74,7 +73,7 @@ export default function SignIn() {
           )}
         />
       )}
-      {!showTwoFactor && (
+      {!showOtp && (
         <>
           <Controller
             name="email"
@@ -114,7 +113,7 @@ export default function SignIn() {
         Forgot your password?
       </Button>
       <Button type="submit" fullWidth variant="contained" disabled={isPending}>
-        {showTwoFactor ? "Confirm" : "Sign in"}
+        {showOtp ? "Confirm" : "Sign in"}
       </Button>
       <Typography sx={{ textAlign: "center" }}>
         Don&apos;t have an account?{" "}
