@@ -2,7 +2,7 @@ import { env } from "@/config/env";
 import { OAuthProvider } from "@/lib/schema/auth";
 import { z } from "zod";
 import { generateHexString, hashSha256 } from "../crypto-utils";
-import { Cookies } from "../session";
+import { Cookies } from "../cookies";
 import { createGoogleOAuthClient } from "./google";
 
 const STATE_COOKIE_KEY = "oAuthState";
@@ -86,7 +86,6 @@ export class OAuthClient<T> {
     })
       .then((res) => res.json())
       .then((rawData) => {
-        console.log(rawData);
         const { data, success, error } = this.userInfo.schema.safeParse(rawData);
         if (!success) throw new InvalidUserError(error);
 
@@ -114,7 +113,6 @@ export class OAuthClient<T> {
     })
       .then((res) => res.json())
       .then((rawData) => {
-        console.log("rawData", rawData);
         const { data, success, error } = this.tokenSchema.safeParse(rawData);
         if (!success) throw new InvalidTokenError(error);
 

@@ -1,6 +1,6 @@
-import { model, Schema, Model, Document, models } from "mongoose";
+import { model, Model, models, Schema } from "mongoose";
 
-export interface IAccount extends Document {
+export interface IAccount {
   provider_account_id: string;
   provider: string;
   user_id: string;

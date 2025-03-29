@@ -1,6 +1,10 @@
+import dbConnect from "@/config/db-connect";
 import { getOAuthClient } from "@/lib/auth/core/oauth/base";
-import { createUserSession } from "@/lib/auth/core/session";
+import { createUserSession } from "@/lib/auth/core/session/create-remove-session";
+import { AUTH_SUCCESS_REDIRECT } from "@/lib/auth/routes";
 import { oAuthProviders } from "@/lib/schema/auth";
+import AccountModel from "@/server/models/account";
+import UserModel from "@/server/models/user";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextRequest } from "next/server";
@@ -21,6 +25,8 @@ export async function GET(
 
   const oAuthClient = getOAuthClient(provider);
   try {
+    await dbConnect();
+
     const oAuthUser = await oAuthClient.fetchUser(code, state, await cookies());
     const user = await connectUserToAccount(oAuthUser, provider);
     await createUserSession({ id: user.id, role: "admin" }, await cookies());
@@ -29,41 +35,34 @@ export async function GET(
     redirect(`/sign-in?oauthError=${encodeURIComponent("Failed to connect. Please try again.")}`);
   }
 
-  redirect("/");
+  redirect(AUTH_SUCCESS_REDIRECT);
 }
-
-import AccountModel from "@/server/models/account";
-import UserModel from "@/server/models/user";
-import mongoose from "mongoose";
 
 async function connectUserToAccount(
   { id, email, name }: { id: string; email: string; name: string },
   provider: string
 ) {
-  const session = await mongoose.startSession();
-  session.startTransaction();
+  let user = await UserModel.findOne({ email }, { _id: 1, role: 1 });
+  let isNewUser = false;
+
+  if (!user) {
+    const createdUsers = await UserModel.create([{ email, name }]);
+    user = createdUsers[0];
+    isNewUser = true;
+  }
 
   try {
-    let user = await UserModel.findOne({ email }, { _id: 1, role: 1 }).session(session);
-
-    if (!user) {
-      const createdUsers = await UserModel.create([{ email, name }], { session });
-      user = createdUsers[0]; // Access the first element of the returned array
-    }
-
     await AccountModel.updateOne(
       { provider, provider_account_id: id, user_id: user._id },
       { provider, provider_account_id: id, user_id: user._id },
-      { upsert: true, session }
+      { upsert: true }
     );
-
-    await session.commitTransaction();
-    session.endSession();
-
     return user;
   } catch (error) {
-    await session.abortTransaction();
-    session.endSession();
+    // rollback if user was just created and account creation failed
+    if (isNewUser) {
+      await UserModel.deleteOne({ _id: user._id });
+    }
     throw error;
   }
 }

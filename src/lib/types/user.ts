@@ -9,6 +9,5 @@ export type TUser = {
   name: string;
   email: string;
   image: string | null;
-  is_oauth: boolean;
   preferences: TPreferences;
 };

@@ -1,14 +1,13 @@
 import { getUserById } from "@/server/services/user";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { getUserFromSession } from "./core/session";
+import { getUserFromSession } from "./core/session/getters-and-setters";
+import { TUser } from "../types/user";
 
 type User = Exclude<Awaited<ReturnType<typeof getUserFromSession>>, undefined | null>;
-export type FullUser = Exclude<Awaited<ReturnType<typeof getUserById>>, undefined | null>;
+export type FullUser = Omit<TUser, "preferences">;
 
-function _getCurrentUser(options: { withFullUser: true }): Promise<FullUser>;
 function _getCurrentUser(options: { withFullUser: true }): Promise<FullUser | null>;
-function _getCurrentUser(options: { withFullUser?: false }): Promise<User>;
 function _getCurrentUser(options?: { withFullUser?: false }): Promise<User | null>;
 async function _getCurrentUser({ withFullUser = false } = {}) {
   const user = await getUserFromSession(await cookies());
@@ -21,7 +20,13 @@ async function _getCurrentUser({ withFullUser = false } = {}) {
 
     // This should never happen
     if (fullUser == null) throw new Error("User not found in database");
-    return fullUser;
+
+    return {
+      id: fullUser._id?.toString(),
+      email: fullUser.email,
+      name: fullUser.name,
+      image: fullUser.image,
+    };
   }
 
   return user;

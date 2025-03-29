@@ -1,11 +1,14 @@
 "use server";
 
 import dbConnect from "@/config/db-connect";
-import { getOAuthClient } from "@/lib/auth/core/oauth/base";
 import { comparePasswords, hashPassword } from "@/lib/auth/core/crypto-utils";
-import { removeUserFromSession } from "@/lib/auth/core/session";
-import { verifyOrSendOtp } from "@/lib/auth/verify-or-send-otp";
+import { getOAuthClient } from "@/lib/auth/core/oauth/base";
+import {
+  createUserSession,
+  removeUserSession,
+} from "@/lib/auth/core/session/create-remove-session";
 import { AUTH_SUCCESS_REDIRECT } from "@/lib/auth/routes";
+import { verifyOrSendOtp } from "@/lib/auth/verify-or-send-otp";
 import {
   ForgotPasswordSchema,
   ForgotPasswordSchemaType,
@@ -43,7 +46,14 @@ export const registerAction = async (unsafeData: RegisterSchemaType) => {
     }
 
     const hashedPassword = await hashPassword(password);
-    await createUser({ name, email, password: hashedPassword });
+    const user = await createUser({ name, email, password: hashedPassword });
+
+    if (!user) return { error: "Unable to register" };
+
+    await createUserSession(
+      { id: user?._id?.toString() as string, role: "admin" },
+      await cookies()
+    );
   } catch (err) {
     console.error(err);
     return { error: "Registration failed" };
@@ -74,6 +84,8 @@ export const loginAction = async (unsafeData: LoginSchemaType) => {
     if (!otpResult.ok) {
       return { error: otpResult.message, reason: otpResult.reason, expiresIn: otpResult.expiresIn };
     }
+
+    await createUserSession({ id: existingUser.id, role: "admin" }, await cookies());
   } catch (err) {
     console.error(err);
     return { error: "Login failed" };
@@ -170,7 +182,7 @@ export const resetPasswordAction = async (
 };
 
 export async function logOutAction() {
-  await removeUserFromSession(await cookies());
+  await removeUserSession(await cookies());
   redirect("/");
 }
 

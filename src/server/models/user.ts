@@ -1,12 +1,10 @@
-import { model, Schema, Model, Document, models } from "mongoose";
+import { model, Model, models, Schema } from "mongoose";
 
-export interface IUser extends Document {
-  _id: Document["_id"];
+export interface IUser {
   name: string;
   email: string;
   password: string | null;
   image: string | null;
-  is_oauth: boolean;
   preferences: {
     group: string | undefined;
     category: string | undefined;
@@ -20,7 +18,6 @@ const UserSchema: Schema = new Schema(
     email: { type: String, required: true, lowercase: true, trim: true, unique: true, index: true },
     password: { type: String, required: false, trim: true, default: null },
     image: { type: String, default: null },
-    is_oauth: { type: Boolean, default: false },
     preferences: {
       group: { type: String, default: undefined },
       category: { type: String, default: undefined },
