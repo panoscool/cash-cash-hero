@@ -29,12 +29,6 @@ export async function updateUserAction(values: UserSchemaType) {
 
     const formValues = validatedFields.data;
 
-    if (dbUser.is_oauth) {
-      formValues.email = undefined;
-      formValues.password = undefined;
-      formValues.newPassword = undefined;
-    }
-
     if (formValues.email && formValues.email !== dbUser.email) {
       const existingUser = await UserServices.getUserByEmail(formValues.email);
 

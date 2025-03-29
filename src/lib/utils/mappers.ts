@@ -15,7 +15,6 @@ export const mapUserForResponse = (user: IUser): TUser => ({
   name: user.name,
   email: user.email,
   image: user.image,
-  is_oauth: user.is_oauth,
   preferences: user.preferences,
 });
 

@@ -1,6 +1,7 @@
-import { model, Model, models, Schema } from "mongoose";
+import { model, Model, models, Schema, Document } from "mongoose";
 
 export interface IUser {
+  _id: Document["_id"];
   name: string;
   email: string;
   password: string | null;
