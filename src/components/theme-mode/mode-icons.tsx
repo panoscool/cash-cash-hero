@@ -16,11 +16,12 @@ const IconGroup = styled(Card)(({ theme }) => ({
 }));
 
 type Props = {
+  size?: "small" | "medium" | "large";
   mode: ThemeMode;
   setMode: (mode: ThemeMode) => void;
 };
 
-function ModeIcons({ mode, setMode }: Props) {
+function ModeIcons({ mode, setMode, size }: Props) {
   const isActive = (theme: Theme, m: ThemeMode) => {
     return mode === m ? theme.palette.action.selected : undefined;
   };
@@ -31,19 +32,19 @@ function ModeIcons({ mode, setMode }: Props) {
         onClick={() => setMode("light")}
         sx={{ bgcolor: (theme) => isActive(theme, "light") }}
       >
-        <LightModeIcon />
+        <LightModeIcon fontSize={size} />
       </IconButton>
       <IconButton
         onClick={() => setMode("system")}
         sx={{ bgcolor: (theme) => isActive(theme, "system") }}
       >
-        <ComputerIcon />
+        <ComputerIcon fontSize={size} />
       </IconButton>
       <IconButton
         onClick={() => setMode("dark")}
         sx={{ bgcolor: (theme) => isActive(theme, "dark") }}
       >
-        <DarkModeIcon />
+        <DarkModeIcon fontSize={size} />
       </IconButton>
     </IconGroup>
   );

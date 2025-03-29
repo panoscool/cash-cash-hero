@@ -5,10 +5,11 @@ import ModeIcons from "./mode-icons";
 import ModeNativeSelect from "./mode-native-select";
 
 type Props = {
+  iconSize?: "small" | "medium" | "large";
   type: "native" | "icons";
 };
 
-function ThemeModeSwitcher({ type }: Props) {
+function ThemeModeSwitcher({ type, iconSize }: Props) {
   const { mode, setMode } = useColorScheme();
 
   if (!mode) {
@@ -19,7 +20,7 @@ function ThemeModeSwitcher({ type }: Props) {
     case "native":
       return <ModeNativeSelect mode={mode} setMode={setMode} />;
     case "icons":
-      return <ModeIcons mode={mode} setMode={setMode} />;
+      return <ModeIcons size={iconSize} mode={mode} setMode={setMode} />;
     default:
       return null;
   }

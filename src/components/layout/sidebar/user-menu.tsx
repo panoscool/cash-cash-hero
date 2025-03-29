@@ -1,0 +1,136 @@
+"use client";
+
+import ThemeModeSwitcher from "@/components/theme-mode/theme-mode-switcher";
+import { FullUser } from "@/lib/auth/current-user";
+import { getInitials } from "@/lib/utils/text-transform";
+import { logOutAction } from "@/server/actions/auth";
+import { ExitToAppOutlined, PersonOutline, SettingsOutlined } from "@mui/icons-material";
+import { alpha, Avatar, Button, Divider, Menu, MenuItem, Typography } from "@mui/material";
+import Box from "@mui/material/Box";
+import { styled } from "@mui/material/styles";
+import Link from "next/link";
+import { useState } from "react";
+
+const ALPHA_VALUE = 0.3;
+
+const SidebarNavBottom = styled(Box)(({ theme }) => ({
+  marginBlock: theme.spacing(1),
+  paddingInline: theme.spacing(1),
+}));
+
+const AvatarWrapper = styled(Box)(({ theme }) => ({
+  display: "flex",
+  alignItems: "center",
+  gap: theme.spacing(2),
+  flexGrow: 1,
+  overflow: "hidden",
+  whiteSpace: "initial",
+  overflowWrap: "break-word",
+  //   textOverflow: "ellipsis",
+}));
+
+const ItemWrapper = styled(Box)(({ theme }) => ({
+  display: "flex",
+  gap: theme.spacing(2),
+  justifyContent: "space-between",
+  alignItems: "center",
+  minWidth: 200,
+
+  // icon color directly children
+  "& > svg": {
+    color: alpha(theme.palette.text.secondary, ALPHA_VALUE),
+  },
+}));
+
+const LinkWrapper = styled(Link)(({ theme }) => ({
+  display: "flex",
+  gap: theme.spacing(2),
+  justifyContent: "space-between",
+  alignItems: "center",
+  minWidth: 200,
+  textDecoration: "none",
+
+  // icon color
+  "& svg": {
+    color: alpha(theme.palette.text.secondary, ALPHA_VALUE),
+  },
+}));
+
+const UserMenu = ({ user }: { user: FullUser | null }) => {
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
+
+  const handleClickListItem = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  return (
+    <SidebarNavBottom>
+      <Button
+        fullWidth
+        id="user-button"
+        aria-haspopup="listbox"
+        aria-controls="user-menu"
+        aria-label="when user is logged in"
+        aria-expanded={open ? "true" : undefined}
+        onClick={handleClickListItem}
+      >
+        <AvatarWrapper>
+          <Avatar src={user?.image || ""}>{getInitials(user?.name) ?? <PersonOutline />}</Avatar>
+          <Box sx={{ textAlign: "left" }}>
+            <Typography variant="body2">{user?.name}</Typography>
+            <Typography variant="body2" fontSize={12}>
+              {user?.email}
+            </Typography>
+          </Box>
+        </AvatarWrapper>
+      </Button>
+
+      <Menu
+        id="user-menu"
+        anchorEl={anchorEl}
+        open={open}
+        onClose={handleClose}
+        anchorOrigin={{
+          vertical: "top",
+          horizontal: "left",
+        }}
+        transformOrigin={{
+          vertical: "bottom",
+          horizontal: "left",
+        }}
+      >
+        <MenuItem onClick={handleClose}>
+          <ItemWrapper>
+            <Typography color="text.primary">Theme</Typography>
+            <ThemeModeSwitcher type="icons" iconSize="small" />
+          </ItemWrapper>
+        </MenuItem>
+        <Divider />
+        <MenuItem onClick={handleClose}>
+          <LinkWrapper href="/settings/profile">
+            <Typography color="text.primary">Settings</Typography>
+            <SettingsOutlined fontSize="small" />
+          </LinkWrapper>
+        </MenuItem>
+        <MenuItem
+          onClick={async () => {
+            handleClose();
+            await logOutAction();
+          }}
+        >
+          <ItemWrapper>
+            <Typography color="text.primary">Logout</Typography>
+            <ExitToAppOutlined fontSize="small" />
+          </ItemWrapper>
+        </MenuItem>
+      </Menu>
+    </SidebarNavBottom>
+  );
+};
+
+export default UserMenu;

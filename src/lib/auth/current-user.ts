@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { getUserFromSession } from "./core/session/getters-and-setters";
 import { TUser } from "../types/user";
+import dbConnect from "@/config/db-connect";
 
 type User = Exclude<Awaited<ReturnType<typeof getUserFromSession>>, undefined | null>;
 export type FullUser = Omit<TUser, "preferences">;
@@ -16,6 +17,8 @@ async function _getCurrentUser({ withFullUser = false } = {}) {
 
   if (withFullUser) {
     // Get user from database
+    await dbConnect();
+
     const fullUser = await getUserById(user.id);
 
     // This should never happen
