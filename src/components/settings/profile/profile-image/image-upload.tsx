@@ -32,8 +32,13 @@ type Props = {
   onDelete: () => Promise<void>;
 };
 
+const MAX_FILE_SIZE_MB = 5; // in MB
+
 export function ProfileImageUpload({ user, file, setFile, onUpload, onDelete, isPending }: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const showBadge = Boolean(file) || Boolean(user.image);
+  const imageSrc = user.image || (file ? URL.createObjectURL(file) : undefined);
 
   const handleClear = () => {
     if (!file) {
@@ -49,8 +54,24 @@ export function ProfileImageUpload({ user, file, setFile, onUpload, onDelete, is
     }
   };
 
-  const showBadge = Boolean(file) || Boolean(user.image);
-  const imageSrc = user.image || (file ? URL.createObjectURL(file) : undefined);
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+
+    if (file) {
+      const fileSizeMB = file.size / 1024 / 1024;
+
+      if (fileSizeMB > MAX_FILE_SIZE_MB) {
+        alert(`File is too large! Max size is ${MAX_FILE_SIZE_MB} MB.`);
+
+        if (inputRef.current) {
+          inputRef.current.value = "";
+        }
+        return;
+      }
+
+      setFile(file);
+    }
+  };
 
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 4 }}>
@@ -101,7 +122,7 @@ export function ProfileImageUpload({ user, file, setFile, onUpload, onDelete, is
                 type="file"
                 multiple={false}
                 accept="image/png, image/jpeg"
-                onChange={(event) => setFile(event.target.files?.[0] || null)}
+                onChange={handleChange}
               />
             </Button>
           )}

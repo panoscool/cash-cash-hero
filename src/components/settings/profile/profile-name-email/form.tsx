@@ -55,6 +55,7 @@ export function PersonalInformationForm({ user, onUpdate, isPending }: Props) {
           control={form.control}
           render={({ field: { onChange, value }, formState }) => (
             <InputField
+              disabled
               name="email"
               type="email"
               label="Email"
