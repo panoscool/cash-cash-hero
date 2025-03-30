@@ -1,9 +1,16 @@
+import Settings from "@/components/settings/settings";
+import { Container, Typography } from "@mui/material";
+
 const SettingsPage = () => {
   return (
-    <div>
-      <h1>Settings</h1>
-      <p>Manage your application settings here.</p>
-    </div>
+    <Container sx={{ pt: 2 }}>
+      <Typography variant="h5" fontWeight="bold">
+        Settings
+      </Typography>
+      <Typography>Manage your account settings and preferences.</Typography>
+
+      <Settings />
+    </Container>
   );
 };
 

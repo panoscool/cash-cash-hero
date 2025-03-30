@@ -1,7 +1,7 @@
-import { Box } from "@mui/material";
-import type { SxProps } from "@mui/material";
+import { Box, Tab, Tabs } from "@mui/material";
+import type { SxProps, TabsProps } from "@mui/material";
 
-type TabPanelProps = {
+type TabPanelContentProps = {
   children?: React.ReactNode;
   dir?: string;
   index: number;
@@ -9,7 +9,7 @@ type TabPanelProps = {
   sx?: SxProps;
 };
 
-export function TabPanel(props: TabPanelProps) {
+export function TabPanelContent(props: TabPanelContentProps) {
   const { children, value, index, ...other } = props;
 
   return (
@@ -25,9 +25,34 @@ export function TabPanel(props: TabPanelProps) {
   );
 }
 
+type TabPanelProps = {
+  value: number;
+  setValue: React.Dispatch<React.SetStateAction<number>>;
+  tabs: { value: number; label: string }[];
+};
+
 export function a11yProps(index: number) {
   return {
     id: `tab-${index}`,
     "aria-controls": `tabpanel-${index}`,
   };
+}
+
+export function TabPanel({ value, setValue, tabs, ...rest }: TabPanelProps & TabsProps) {
+  const handleChange = (event: React.SyntheticEvent, newValue: number) => {
+    setValue(newValue);
+  };
+
+  return (
+    <Tabs value={value} onChange={handleChange} aria-label="content with tabs" {...rest}>
+      {tabs.map((tab) => (
+        <Tab
+          key={`tab-${tab.value}`}
+          label={tab.label}
+          {...a11yProps(tab.value)}
+          sx={{ textTransform: "none" }}
+        />
+      ))}
+    </Tabs>
+  );
 }

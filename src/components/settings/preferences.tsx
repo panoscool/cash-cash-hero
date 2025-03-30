@@ -7,15 +7,24 @@ import { CURRENCIES } from "@/lib/constants";
 import { PreferencesSchema } from "@/lib/schema/user";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Button, Card, MenuItem, Typography } from "@mui/material";
+import { Box, Button, Card, Divider, MenuItem, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import { Controller, useForm } from "react-hook-form";
 
-function GridLayout({ children, label }: { children: React.ReactNode; label: string }) {
+type LayoutProps = {
+  children: React.ReactNode;
+  title: string;
+  subtitle: string;
+};
+
+function GridLayout({ children, title, subtitle }: LayoutProps) {
   return (
-    <Grid container spacing={2} component={Card} padding={2} alignItems="center">
+    <Grid container spacing={2} padding={2} alignItems="center">
       <Grid size={{ xs: 12, md: 8 }}>
-        <Typography>{label}</Typography>
+        <Typography fontWeight="bold">{title}</Typography>
+        <Typography variant="body2" color="text.secondary">
+          {subtitle}
+        </Typography>
       </Grid>
       <Grid size={{ xs: 12, md: 4 }}>{children}</Grid>
     </Grid>
@@ -36,8 +45,16 @@ export function ProfilePreferences() {
   });
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <GridLayout label="Group">
+    <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
+      <Typography variant="h5" fontWeight="bold">
+        Default options
+      </Typography>
+      <Typography mb={2}>Set your default options for new content.</Typography>
+
+      <GridLayout
+        title="Group"
+        subtitle="When creating new transactions, this group will be pre-selected."
+      >
         <Controller
           name="group"
           control={form.control}
@@ -62,7 +79,12 @@ export function ProfilePreferences() {
         />
       </GridLayout>
 
-      <GridLayout label="Category">
+      <Divider sx={{ marginInline: 2 }} />
+
+      <GridLayout
+        title="Category"
+        subtitle="When creating new transactions, this category will be pre-selected."
+      >
         <Controller
           name="category"
           control={form.control}
@@ -88,7 +110,12 @@ export function ProfilePreferences() {
         />
       </GridLayout>
 
-      <GridLayout label="Currency">
+      <Divider sx={{ marginInline: 2 }} />
+
+      <GridLayout
+        title="Currency"
+        subtitle="This currency will be pre-selected for new groups and transactions."
+      >
         <Controller
           name="currency"
           control={form.control}
@@ -121,6 +148,6 @@ export function ProfilePreferences() {
       <Box textAlign="right">
         <Button variant="contained">Save</Button>
       </Box>
-    </Box>
+    </Card>
   );
 }

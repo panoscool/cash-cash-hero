@@ -35,6 +35,25 @@ export const UserSchema = z
     }
   );
 
+export const PasswordSchema = z
+  .object({
+    password: z.string().min(8),
+    newPassword: z.string().min(8),
+    confirmPassword: z.string().min(8),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords must match",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.password !== data.newPassword, {
+    message: "New password must be different from the old password",
+    path: ["newPassword"],
+  })
+  .refine((data) => data.password !== "", {
+    message: "Password is required",
+    path: ["password"],
+  });
+
 export const PreferencesSchema = z.object({
   group: z.string().optional(),
   category: z.string().optional(),
@@ -43,3 +62,4 @@ export const PreferencesSchema = z.object({
 
 export type UserSchemaType = z.infer<typeof UserSchema>;
 export type PreferencesSchemaType = z.infer<typeof PreferencesSchema>;
+export type PasswordSchemaType = z.infer<typeof PasswordSchema>;

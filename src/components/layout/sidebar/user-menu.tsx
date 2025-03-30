@@ -5,9 +5,9 @@ import { FullUser } from "@/lib/auth/current-user";
 import { getInitials } from "@/lib/utils/text-transform";
 import { logOutAction } from "@/server/actions/auth";
 import { ExitToAppOutlined, PersonOutline, SettingsOutlined } from "@mui/icons-material";
-import { alpha, Avatar, Button, Divider, Menu, MenuItem, Typography } from "@mui/material";
+import { Avatar, Button, Divider, Menu, MenuItem, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
-import { styled } from "@mui/material/styles";
+import { styled, alpha } from "@mui/material/styles";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -112,7 +112,7 @@ const UserMenu = ({ user }: { user: FullUser | null }) => {
         </MenuItem>
         <Divider />
         <MenuItem onClick={handleClose}>
-          <LinkWrapper href="/settings/profile">
+          <LinkWrapper href="/settings">
             <Typography color="text.primary">Settings</Typography>
             <SettingsOutlined fontSize="small" />
           </LinkWrapper>

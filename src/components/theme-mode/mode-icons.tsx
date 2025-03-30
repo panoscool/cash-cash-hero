@@ -4,15 +4,14 @@ import { ThemeMode } from "@/lib/types/common";
 import ComputerIcon from "@mui/icons-material/Computer";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import LightModeIcon from "@mui/icons-material/LightMode";
-import { Card, IconButton, Theme } from "@mui/material";
+import { Box, IconButton, Theme } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-const IconGroup = styled(Card)(({ theme }) => ({
+const IconGroup = styled(Box)(({ theme }) => ({
   display: "flex",
   gap: theme.spacing(1),
   padding: "0.15rem",
   borderRadius: "1rem",
-  backgroundColor: theme.palette.background.paper,
 }));
 
 type Props = {
@@ -27,7 +26,7 @@ function ModeIcons({ mode, setMode, size }: Props) {
   };
 
   return (
-    <IconGroup variant="outlined">
+    <IconGroup>
       <IconButton
         onClick={() => setMode("light")}
         sx={{ bgcolor: (theme) => isActive(theme, "light") }}

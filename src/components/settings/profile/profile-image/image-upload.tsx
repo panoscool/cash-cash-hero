@@ -1,0 +1,115 @@
+"use client";
+
+import { FullUser } from "@/lib/auth/current-user";
+import {
+  ClearRounded,
+  CloudUploadRounded,
+  FileUploadRounded,
+  PersonRounded,
+} from "@mui/icons-material";
+import { Avatar, Badge, Box, Button, Card, IconButton, Tooltip, Typography } from "@mui/material";
+import { styled } from "@mui/material/styles";
+import React, { useRef } from "react";
+
+const VisuallyHiddenInput = styled("input")({
+  clip: "rect(0 0 0 0)",
+  clipPath: "inset(50%)",
+  height: 1,
+  overflow: "hidden",
+  position: "absolute",
+  bottom: 0,
+  left: 0,
+  whiteSpace: "nowrap",
+  width: 1,
+});
+
+type Props = {
+  user: FullUser;
+  file: File | null;
+  setFile: React.Dispatch<React.SetStateAction<File | null>>;
+  isPending?: boolean;
+  onUpload: () => Promise<void>;
+  onDelete: () => Promise<void>;
+};
+
+export function ProfileImageUpload({ user, file, setFile, onUpload, onDelete, isPending }: Props) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleClear = () => {
+    if (!file) {
+      onDelete();
+      return;
+    }
+
+    // Clear the file input
+    setFile(null);
+
+    if (inputRef.current) {
+      inputRef.current.value = "";
+    }
+  };
+
+  const showBadge = Boolean(file) || Boolean(user.image);
+  const imageSrc = user.image || (file ? URL.createObjectURL(file) : undefined);
+
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 4 }}>
+      <Badge
+        overlap="rectangular"
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
+        badgeContent={
+          showBadge && (
+            <Tooltip title="Remove image" placement="right">
+              <Card sx={{ borderRadius: "50%" }}>
+                <IconButton color="error" loading={isPending} onClick={handleClear}>
+                  <ClearRounded />
+                </IconButton>
+              </Card>
+            </Tooltip>
+          )
+        }
+      >
+        <Avatar alt={user.name} src={imageSrc} sx={{ width: 120, height: 120 }}>
+          <PersonRounded sx={{ fontSize: 48 }} />
+        </Avatar>
+      </Badge>
+
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 1, mt: 2 }}>
+        <div>
+          {file ? (
+            <Button
+              variant="contained"
+              loading={isPending}
+              onClick={onUpload}
+              startIcon={<CloudUploadRounded />}
+            >
+              Upload image
+            </Button>
+          ) : (
+            <Button
+              component="label"
+              role={undefined}
+              variant="outlined"
+              tabIndex={-1}
+              startIcon={<FileUploadRounded />}
+            >
+              Import file
+              <VisuallyHiddenInput
+                ref={inputRef}
+                id="file"
+                name="file"
+                type="file"
+                multiple={false}
+                accept="image/png, image/jpeg"
+                onChange={(event) => setFile(event.target.files?.[0] || null)}
+              />
+            </Button>
+          )}
+        </div>
+        <Typography variant="caption" color="text.secondary">
+          Supported formats: JPG, JPEG, PNG. Max size: 5MB.
+        </Typography>
+      </Box>
+    </Box>
+  );
+}
