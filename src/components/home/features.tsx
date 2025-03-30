@@ -1,21 +1,11 @@
-import { Box, Card, CardContent, Chip, Container, Typography } from "@mui/material";
-import Grid from "@mui/material/Grid2";
-import { styled } from "@mui/material/styles";
-import { features, MAX_WIDTH, SECTION_PADDING_Y } from "./common";
+import { Box, Card, CardContent, Chip, Container, Grid, Typography } from "@mui/material";
 import { cloneElement } from "react";
-
-const Section = styled("section")(({ theme }) => ({
-  paddingBlock: theme.spacing(SECTION_PADDING_Y),
-
-  [theme.breakpoints.up("md")]: {
-    paddingBlock: theme.spacing(SECTION_PADDING_Y * 2),
-  },
-}));
+import { features, MAX_WIDTH, Section } from "./common";
 
 export const FeaturesSection = () => {
   return (
-    <Section>
-      <Container maxWidth={MAX_WIDTH} sx={{ textAlign: "center" }}>
+    <Section id="features">
+      <Container component="section" maxWidth={MAX_WIDTH} sx={{ textAlign: "center" }}>
         <Chip color="primary" label="Features" sx={{ mb: 2 }} />
         <Typography variant="h4" fontWeight="bold">
           Everything you need to manage your finances

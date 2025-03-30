@@ -2,7 +2,7 @@
 
 import MuiCard from "@mui/material/Card";
 import Stack from "@mui/material/Stack";
-import { alpha, styled } from "@mui/material/styles";
+import { styled } from "@mui/material/styles";
 
 const AuthContainer = styled(Stack)(({ theme }) => ({
   padding: 20,
@@ -32,13 +32,14 @@ const Card = styled(MuiCard)(({ theme }) => ({
   [theme.breakpoints.up("sm")]: {
     maxWidth: "450px",
   },
+  backgroundColor: "rgba(255, 255, 255, 0.3)",
   boxShadow:
     "hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px",
   ...theme.applyStyles("dark", {
+    backgroundColor: "rgba(0, 0, 0, 0.3)",
     boxShadow:
       "hsla(220, 30%, 5%, 0.5) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.08) 0px 15px 35px -5px",
   }),
-  backgroundColor: alpha(theme.palette.background.paper, 0.3),
 }));
 
 const Layout = ({ children }: { children: React.ReactNode }) => {

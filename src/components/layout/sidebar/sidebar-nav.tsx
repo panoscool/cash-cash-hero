@@ -79,20 +79,14 @@ export function SidebarNav() {
             selected={isActive("/dashboard")}
           >
             <ListItemIcon>
-              <DashboardOutlined
-                fontSize="small"
-                sx={{ color: (theme) => theme.palette.text.secondary }}
-              />
+              <DashboardOutlined fontSize="small" />
             </ListItemIcon>
             <ListItemText primary="Dashboard" />
           </ListItemButton>
 
           <ListItemButton onClick={() => handleOpen("groups")}>
             <ListItemIcon>
-              <WorkspacesOutlinedIcon
-                fontSize="small"
-                sx={{ color: (theme) => theme.palette.text.secondary }}
-              />
+              <WorkspacesOutlinedIcon fontSize="small" />
             </ListItemIcon>
             <ListItemText primary="Groups" />
             {isOpen("groups") ? <ExpandLess /> : <ExpandMore />}

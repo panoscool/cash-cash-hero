@@ -3,8 +3,7 @@
 import { InputField } from "@/components/input-field";
 import { PasswordSchema, PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Button from "@mui/material/Button";
-import Grid from "@mui/material/Grid2";
+import { Button, Grid } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 
 type Props = {

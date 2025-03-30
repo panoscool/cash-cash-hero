@@ -1,6 +1,6 @@
 "use client";
 
-import FAQ from "@/components/home/faq";
+import FAQSection from "@/components/home/faq";
 import { FeaturesSection } from "@/components/home/features";
 import { HeroSection } from "@/components/home/hero";
 import { HowItWorksSection } from "@/components/home/how-it-works";
@@ -114,7 +114,7 @@ export default function LandingPage() {
 
       <HowItWorksSection />
 
-      <FAQ />
+      <FAQSection />
 
       <Box sx={{ bgcolor: "background.paper" }}>
         <Footer>

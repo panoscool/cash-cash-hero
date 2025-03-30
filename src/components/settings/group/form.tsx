@@ -9,8 +9,7 @@ import { GroupSchema, GroupSchemaType } from "@/lib/schema/group";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { EGroupType, TGroup } from "@/lib/types/group";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Button, MenuItem, Typography } from "@mui/material";
-import Grid from "@mui/material/Grid2";
+import { Box, Button, Grid, MenuItem, Typography } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 import { useActions } from "./use-actions";
 

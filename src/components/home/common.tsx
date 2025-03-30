@@ -6,9 +6,19 @@ import {
   PaymentOutlined,
   ShareOutlined,
 } from "@mui/icons-material";
+import { Box } from "@mui/material";
+import { styled } from "@mui/material/styles";
 
 export const MAX_WIDTH = "lg";
 export const SECTION_PADDING_Y = 6;
+
+export const Section = styled(Box)(({ theme }) => ({
+  paddingBlock: theme.spacing(SECTION_PADDING_Y),
+
+  [theme.breakpoints.up("md")]: {
+    paddingBlock: theme.spacing(SECTION_PADDING_Y * 2),
+  },
+}));
 
 export const links: { text: string; href: string; variant: "text" | "contained" }[] = [
   { text: "Sign In", href: "/sign-in", variant: "text" },

@@ -3,8 +3,7 @@
 import { Emoji } from "@/components/emoji";
 import { TCategory } from "@/lib/types/category";
 import { EDialogs } from "@/lib/types/common";
-import { Typography } from "@mui/material";
-import Grid from "@mui/material/Grid2";
+import { Grid, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import Link from "next/link";
 

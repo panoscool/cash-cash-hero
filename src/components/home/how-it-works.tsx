@@ -1,18 +1,9 @@
 import { Box, Container } from "@mui/material";
-import { styled, alpha } from "@mui/material/styles";
+import { alpha, styled } from "@mui/material/styles";
 import { useState } from "react";
 import { TabPanel, TabPanelContent } from "../tab-panel";
-import { MAX_WIDTH, SECTION_PADDING_Y } from "./common";
+import { MAX_WIDTH, Section } from "./common";
 import { HowItWorksPanel } from "./how-it-works-panel";
-
-const Section = styled("section")(({ theme }) => ({
-  paddingBlock: theme.spacing(SECTION_PADDING_Y),
-  backgroundColor: theme.palette.background.default,
-
-  [theme.breakpoints.up("md")]: {
-    paddingBlock: theme.spacing(SECTION_PADDING_Y * 2),
-  },
-}));
 
 const TabsBg = styled(Box)(({ theme }) => ({
   paddingBlock: "2px",
@@ -31,8 +22,8 @@ export const HowItWorksSection = () => {
   const [value, setValue] = useState(0);
 
   return (
-    <Section id="how-it-works">
-      <Container maxWidth={MAX_WIDTH}>
+    <Section id="how-it-works" sx={{ bgcolor: "background.paper" }}>
+      <Container maxWidth={MAX_WIDTH} component="section">
         <TabsBg>
           <TabPanel
             variant="scrollable"

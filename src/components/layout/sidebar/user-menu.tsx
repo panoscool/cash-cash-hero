@@ -7,11 +7,9 @@ import { logOutAction } from "@/server/actions/auth";
 import { ExitToAppOutlined, PersonOutline, SettingsOutlined } from "@mui/icons-material";
 import { Avatar, Button, Divider, Menu, MenuItem, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
-import { styled, alpha } from "@mui/material/styles";
+import { styled } from "@mui/material/styles";
 import Link from "next/link";
 import { useState } from "react";
-
-const ALPHA_VALUE = 0.3;
 
 const SidebarNavBottom = styled(Box)(({ theme }) => ({
   marginBlock: theme.spacing(1),
@@ -38,8 +36,14 @@ const ItemWrapper = styled(Box)(({ theme }) => ({
 
   // icon color directly children
   "& > svg": {
-    color: alpha(theme.palette.text.secondary, ALPHA_VALUE),
+    color: "rgba(0, 0, 0, 0.37)",
   },
+
+  ...theme.applyStyles("dark", {
+    "& > svg": {
+      color: "rgba(255, 255, 255, 0.54)",
+    },
+  }),
 }));
 
 const LinkWrapper = styled(Link)(({ theme }) => ({
@@ -52,8 +56,14 @@ const LinkWrapper = styled(Link)(({ theme }) => ({
 
   // icon color
   "& svg": {
-    color: alpha(theme.palette.text.secondary, ALPHA_VALUE),
+    color: "rgba(0, 0, 0, 0.37)",
   },
+
+  ...theme.applyStyles("dark", {
+    "& > svg": {
+      color: "rgba(255, 255, 255, 0.54)",
+    },
+  }),
 }));
 
 const UserMenu = ({ user }: { user: FullUser | null }) => {

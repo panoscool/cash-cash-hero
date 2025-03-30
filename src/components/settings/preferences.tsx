@@ -7,8 +7,7 @@ import { CURRENCIES } from "@/lib/constants";
 import { PreferencesSchema } from "@/lib/schema/user";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Button, Card, Divider, MenuItem, Typography } from "@mui/material";
-import Grid from "@mui/material/Grid2";
+import { Box, Button, Card, Divider, Grid, MenuItem, Typography } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 
 type LayoutProps = {

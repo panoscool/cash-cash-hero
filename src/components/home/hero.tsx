@@ -1,18 +1,7 @@
 import { ArrowForwardRounded } from "@mui/icons-material";
-import { Button, Container, Stack, Typography } from "@mui/material";
-import Grid from "@mui/material/Grid2";
-import { styled } from "@mui/material/styles";
+import { Button, Container, Grid, Stack, Typography } from "@mui/material";
 import Image from "next/image";
-import { MAX_WIDTH, SECTION_PADDING_Y } from "./common";
-
-const Section = styled("section")(({ theme }) => ({
-  paddingBlock: theme.spacing(SECTION_PADDING_Y),
-  backgroundColor: theme.palette.background.default,
-
-  [theme.breakpoints.up("md")]: {
-    paddingBlock: theme.spacing(SECTION_PADDING_Y * 2),
-  },
-}));
+import { MAX_WIDTH, Section } from "./common";
 
 export const HeroSection = () => {
   const scrollTo = (id: string) => {
@@ -23,8 +12,8 @@ export const HeroSection = () => {
   };
 
   return (
-    <Section>
-      <Container maxWidth={MAX_WIDTH}>
+    <Section id="hero" sx={{ bgcolor: "background.paper" }}>
+      <Container maxWidth={MAX_WIDTH} component="section">
         <Grid container spacing={4} alignItems="center">
           <Grid size={{ xs: 12, md: 8 }}>
             <Stack spacing={4}>

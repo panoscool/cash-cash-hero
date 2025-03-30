@@ -1,25 +1,16 @@
-import React, { useState } from "react";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {
   Accordion,
-  AccordionSummary,
   AccordionDetails,
-  Typography,
-  Container,
+  AccordionSummary,
   Box,
+  Container,
+  Typography,
 } from "@mui/material";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import { styled } from "@mui/material/styles";
-import { faq, MAX_WIDTH, SECTION_PADDING_Y } from "./common";
+import React, { useState } from "react";
+import { faq, MAX_WIDTH, Section } from "./common";
 
-const Section = styled("section")(({ theme }) => ({
-  paddingBlock: theme.spacing(SECTION_PADDING_Y),
-
-  [theme.breakpoints.up("md")]: {
-    paddingBlock: theme.spacing(SECTION_PADDING_Y * 2),
-  },
-}));
-
-const FAQ = () => {
+const FAQSection = () => {
   const [expanded, setExpanded] = useState<string | false>("panel1");
 
   const handleChange = (panel: string) => (_: React.SyntheticEvent, isExpanded: boolean) => {
@@ -27,7 +18,7 @@ const FAQ = () => {
   };
 
   return (
-    <Section>
+    <Section id="faq">
       <Container component="section" maxWidth={MAX_WIDTH}>
         <Box sx={{ mb: 4, textAlign: "center" }}>
           <Typography variant="h4" fontWeight="bold">
@@ -59,4 +50,4 @@ const FAQ = () => {
   );
 };
 
-export default FAQ;
+export default FAQSection;
