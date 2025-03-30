@@ -6,7 +6,7 @@ export function stringifyQuery(query: Record<string, string | string[] | number 
 
 export function parseQuery<T = ParsedQuery<string | boolean>>(query: URLSearchParams): T {
   return queryString.parse(query.toString(), {
-    arrayFormat: "none",
+    arrayFormat: "comma",
     parseBooleans: true,
   }) as T;
 }

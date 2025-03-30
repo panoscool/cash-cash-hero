@@ -16,6 +16,10 @@ const TabsBg = styled(Box)(({ theme }) => ({
   marginBottom: theme.spacing(2),
   borderRadius: theme.shape.borderRadius,
   backgroundColor: alpha(theme.palette.primary.main, 0.03),
+
+  ...theme.applyStyles("dark", {
+    backgroundColor: alpha(theme.palette.primary.main, 0.5),
+  }),
 }));
 
 const tabs = [
@@ -49,10 +53,10 @@ export default function Settings() {
         <ProfilePreferences />
       </TabPanelContent>
       <TabPanelContent index={2} value={value}>
-        <Groups groups={[]} />
+        <Groups />
       </TabPanelContent>
       <TabPanelContent index={3} value={value}>
-        <Categories categories={[]} />
+        <Categories />
       </TabPanelContent>
     </Box>
   );

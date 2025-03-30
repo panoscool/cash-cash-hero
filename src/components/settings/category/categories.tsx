@@ -1,42 +1,27 @@
-"use client";
-
-import { Emoji } from "@/components/emoji";
-import { TCategory } from "@/lib/types/category";
-import { EDialogs } from "@/lib/types/common";
-import { Grid, Typography } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { FormDialog } from "@/components/form-dialog";
+import { AddRounded } from "@mui/icons-material";
+import { Button, Card, Stack, Typography } from "@mui/material";
 import Link from "next/link";
+import { CategoryForm } from "./form";
 
-const LinkItem = styled(Link)(({ theme }) => ({
-  position: "relative",
-  paddingBlock: theme.spacing(2),
-  paddingInline: theme.spacing(4),
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  justifyContent: "center",
-  border: `1px solid ${theme.palette.divider}`,
-  borderRadius: theme.shape.borderRadius,
-  boxShadow: theme.shadows[1],
-  textDecoration: "none",
-  transition: "background-color .24s ease-in-out",
-
-  "&:hover": { cursor: "pointer", backgroundColor: theme.palette.action.hover },
-}));
-
-export function Categories({ categories }: { categories: TCategory[] }) {
+export function Categories() {
   return (
-    <Grid container spacing={{ xs: 2, md: 3 }} columns={{ xs: 4, sm: 8, md: 12 }} sx={{ mt: 2 }}>
-      {categories?.map((category) => (
-        <Grid key={category.id}>
-          <LinkItem href={`?${EDialogs.Category}=${category.id}`}>
-            <Emoji symbol={category.icon} label={category.name} />
-            <Typography variant="caption" color="text.primary">
-              {category.name}
-            </Typography>
-          </LinkItem>
-        </Grid>
-      ))}
-    </Grid>
+    <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="center">
+        <div>
+          <Typography variant="h5" fontWeight="bold">
+            Categories
+          </Typography>
+          <Typography mb={2}>Manage your categories for expenses and income.</Typography>
+        </div>
+        <Button startIcon={<AddRounded />} component={Link} href="/settings?form=category">
+          New
+        </Button>
+      </Stack>
+
+      <FormDialog form="category" title="Create category">
+        <CategoryForm />
+      </FormDialog>
+    </Card>
   );
 }

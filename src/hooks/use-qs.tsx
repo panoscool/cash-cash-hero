@@ -1,4 +1,3 @@
-import { TQuery } from "@/lib/types/common";
 import { parseQuery } from "@/lib/utils/query-params";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
@@ -6,11 +5,11 @@ import { useCallback, useMemo } from "react";
 type TQueryValue = string | number | boolean | Date | null | undefined | false;
 type TQueryParams = Record<string, TQueryValue | TQueryValue[]>;
 
-export function useQs(): { qs: (obj: TQueryParams) => string; query: TQuery } {
+export function useQs() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const query: TQuery = useMemo(() => parseQuery(searchParams), [searchParams]);
+  const query = useMemo(() => parseQuery(searchParams), [searchParams]);
 
   const qs = useCallback(
     (obj: TQueryParams) => {

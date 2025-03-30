@@ -15,7 +15,3 @@ export const SETTINGS = [
   { value: "groups", label: "Groups" },
   { value: "categories", label: "Categories" },
 ];
-
-export const IMAGE_WIDTH = 320;
-export const IMAGE_HEIGHT = 320;
-export const IMAGE_RATIO = IMAGE_WIDTH / IMAGE_HEIGHT;

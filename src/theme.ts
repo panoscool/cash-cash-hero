@@ -64,13 +64,6 @@ const theme = createTheme({
         },
       },
     },
-    MuiDialog: {
-      styleOverrides: {
-        root: {
-          backdropFilter: "blur(3px)",
-        },
-      },
-    },
   },
 });
 

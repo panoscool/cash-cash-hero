@@ -1,39 +1,28 @@
-"use client";
-
-import { EGroupType, TGroup } from "@/lib/types/group";
-import { Divider, List, ListItem, ListItemButton, ListItemText, Typography } from "@mui/material";
+import { FormDialog } from "@/components/form-dialog";
+import { AddRounded } from "@mui/icons-material";
+import { Button, Card, Stack, Typography } from "@mui/material";
 import Link from "next/link";
-import { Fragment } from "react";
-import { MenuOptions } from "./menu-options";
-import { EDialogs } from "@/lib/types/common";
+import { GroupForm } from "./form";
 
-export function Groups({ groups }: { groups: TGroup[] }) {
+export function Groups() {
   return (
-    <List>
-      {groups?.map((group, index, self) => (
-        <Fragment key={group.id}>
-          <ListItem
-            disableGutters
-            component={Link}
-            href={`?${EDialogs.Group}=${group.id}`}
-            sx={{ textDecoration: "inherit", color: "inherit" }}
-            secondaryAction={
-              <MenuOptions groupId={group.id} disabled={group.type === EGroupType.Personal} />
-            }
-          >
-            <ListItemButton>
-              <ListItemText
-                color="text.primary"
-                primary={group.name}
-                secondary={
-                  <Typography variant="caption">members: {group.members?.length}</Typography>
-                }
-              />
-            </ListItemButton>
-          </ListItem>
-          {index < self.length - 1 && <Divider />}
-        </Fragment>
-      ))}
-    </List>
+    <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="center">
+        <div>
+          <Typography variant="h5" fontWeight="bold">
+            Groups
+          </Typography>
+          <Typography mb={2}>Manage your groups and their members.</Typography>
+        </div>
+
+        <Button startIcon={<AddRounded />} component={Link} href="/settings?form=group">
+          New
+        </Button>
+      </Stack>
+
+      <FormDialog form="group" title="Create group">
+        <GroupForm />
+      </FormDialog>
+    </Card>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useAppContext } from "@/context/app-context";
 import { useQs } from "@/hooks/use-qs";
-import { EDialogs } from "@/lib/types/common";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import MenuIcon from "@mui/icons-material/Menu";
 import MuiAppBar, { AppBarProps as MuiAppBarProps } from "@mui/material/AppBar";
@@ -65,7 +64,7 @@ export function TopBar() {
           variant="contained"
           startIcon={<AddRoundedIcon />}
           component={Link}
-          href={qs({ [EDialogs.Transaction]: true })}
+          href={qs({ form: "transaction" })}
           scroll={false}
         >
           Create
