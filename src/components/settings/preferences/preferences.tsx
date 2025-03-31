@@ -1,14 +1,13 @@
 "use client";
 
-import { Emoji } from "@/components/emoji";
-import { InputSelect } from "@/components/input-select";
 import { useCategories, useGroups } from "@/hooks/use-service";
 import { CURRENCIES } from "@/lib/constants";
-import { PreferencesSchema } from "@/lib/schema/user";
-import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
+import { PreferencesSchema, PreferencesSchemaType } from "@/lib/schema/user";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Button, Card, Divider, Grid, MenuItem, Typography } from "@mui/material";
+import { Box, Button, Card, Divider, Grid, Typography } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
+import { InputAutocomplete } from "../../input-autocomplete";
+import { RenderCategory, RenderCurrency, RenderGroup } from "./render-option";
 
 type LayoutProps = {
   children: React.ReactNode;
@@ -43,8 +42,18 @@ export function ProfilePreferences() {
     },
   });
 
+  const onSubmit = (data: PreferencesSchemaType) => {
+    console.log("submit", data);
+  };
+
   return (
-    <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
+    <Card
+      variant="outlined"
+      component="form"
+      autoComplete="off"
+      sx={{ py: 4, px: 2, mb: 2 }}
+      onSubmit={form.handleSubmit(onSubmit)}
+    >
       <Typography variant="h5" fontWeight="bold">
         Default options
       </Typography>
@@ -58,22 +67,18 @@ export function ProfilePreferences() {
           name="group"
           control={form.control}
           render={({ field: { onChange, value } }) => (
-            <InputSelect
-              displayEmpty
+            <InputAutocomplete
               value={value}
-              onChange={onChange}
+              placeholder="Select a group"
+              options={groups?.map((group) => ({
+                value: group.id,
+                label: group.name,
+              }))}
+              getOptionLabel={(option) => option.label}
+              onChange={(_, newValue) => onChange(newValue?.value)}
+              renderOptionComponent={({ option }) => <RenderGroup option={option} />}
               sx={{ maxWidth: 200 }}
-              renderValue={(value) => value || "None"}
-            >
-              <MenuItem value="">
-                <em>None</em>
-              </MenuItem>
-              {groups?.map((group) => (
-                <MenuItem key={group.id} value={group.id}>
-                  {capitalizeFirstLetter(group.name)}
-                </MenuItem>
-              ))}
-            </InputSelect>
+            />
           )}
         />
       </GridLayout>
@@ -88,23 +93,19 @@ export function ProfilePreferences() {
           name="category"
           control={form.control}
           render={({ field: { onChange, value } }) => (
-            <InputSelect
-              displayEmpty
+            <InputAutocomplete
               value={value}
-              onChange={onChange}
+              placeholder="Select a category"
+              options={categories?.map((category) => ({
+                key: category.id,
+                value: category.icon,
+                label: category.name,
+              }))}
+              getOptionLabel={(option) => option.label}
+              onChange={(_, newValue) => onChange(newValue?.key)}
+              renderOptionComponent={({ option }) => <RenderCategory option={option} />}
               sx={{ maxWidth: 200 }}
-              renderValue={(value) => value || "None"}
-            >
-              <MenuItem value="">
-                <em>None</em>
-              </MenuItem>
-              {categories?.map((category) => (
-                <MenuItem key={category.id} value={category.id}>
-                  <Emoji symbol={category.icon} sx={{ fontSize: 24, mr: 1 }} />
-                  <Typography>{capitalizeFirstLetter(category.name)}</Typography>
-                </MenuItem>
-              ))}
-            </InputSelect>
+            />
           )}
         />
       </GridLayout>
@@ -119,33 +120,23 @@ export function ProfilePreferences() {
           name="currency"
           control={form.control}
           render={({ field: { onChange, value } }) => (
-            <InputSelect
-              displayEmpty
+            <InputAutocomplete
               value={value}
-              onChange={onChange}
+              placeholder="Select a currency"
+              options={CURRENCIES}
+              getOptionLabel={(option) => option.value}
+              onChange={(_, newValue) => onChange(newValue?.value)}
+              renderOptionComponent={({ option }) => <RenderCurrency option={option} />}
               sx={{ maxWidth: 200 }}
-              renderValue={(value) => value || "None"}
-            >
-              <MenuItem value="">
-                <em>None</em>
-              </MenuItem>
-              {CURRENCIES?.map((currency) => (
-                <MenuItem
-                  key={currency.value}
-                  value={currency.value}
-                  sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}
-                >
-                  <Typography>{currency.value}</Typography>
-                  <Typography variant="body2">{currency.label}</Typography>
-                </MenuItem>
-              ))}
-            </InputSelect>
+            />
           )}
         />
       </GridLayout>
 
       <Box textAlign="right">
-        <Button variant="contained">Save</Button>
+        <Button type="submit" variant="contained">
+          Save
+        </Button>
       </Box>
     </Card>
   );

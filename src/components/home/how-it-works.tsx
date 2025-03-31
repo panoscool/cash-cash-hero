@@ -21,6 +21,10 @@ const tabs = [
 export const HowItWorksSection = () => {
   const [value, setValue] = useState(0);
 
+  const handleChange = (event: React.SyntheticEvent, newValue: number) => {
+    setValue(newValue);
+  };
+
   return (
     <Section id="how-it-works" sx={{ bgcolor: "background.paper" }}>
       <Container maxWidth={MAX_WIDTH} component="section">
@@ -30,7 +34,7 @@ export const HowItWorksSection = () => {
             scrollButtons="auto"
             tabs={tabs}
             value={value}
-            setValue={setValue}
+            onChange={handleChange}
           />
         </TabsBg>
 

@@ -15,7 +15,7 @@ export function Groups() {
           <Typography mb={2}>Manage your groups and their members.</Typography>
         </div>
 
-        <Button startIcon={<AddRounded />} component={Link} href="/settings?form=group">
+        <Button startIcon={<AddRounded />} component={Link} href="/settings?tab=groups&form=group">
           New
         </Button>
       </Stack>

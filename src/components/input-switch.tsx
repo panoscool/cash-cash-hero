@@ -1,5 +1,3 @@
-"use client";
-
 import Card from "@mui/material/Card";
 import FormControl from "@mui/material/FormControl";
 import FormHelperText from "@mui/material/FormHelperText";

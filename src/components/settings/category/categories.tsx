@@ -14,7 +14,11 @@ export function Categories() {
           </Typography>
           <Typography mb={2}>Manage your categories for expenses and income.</Typography>
         </div>
-        <Button startIcon={<AddRounded />} component={Link} href="/settings?form=category">
+        <Button
+          startIcon={<AddRounded />}
+          component={Link}
+          href="/settings?tab=categories&form=category"
+        >
           New
         </Button>
       </Stack>

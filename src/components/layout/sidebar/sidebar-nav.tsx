@@ -4,7 +4,6 @@ import { Empty } from "@/components/empty";
 import { useAppContext } from "@/context/app-context";
 import useIsDesktop from "@/hooks/use-is-desktop";
 import { useGroups } from "@/hooks/use-service";
-import { EDialogs } from "@/lib/types/common";
 import { DashboardOutlined } from "@mui/icons-material";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
@@ -101,7 +100,7 @@ export function SidebarNav() {
                   <Typography
                     variant="caption"
                     component={Link}
-                    href={`/settings/groups?${EDialogs.Group}`}
+                    href={`/settings?tab=groups&form=group`}
                   >
                     create one
                   </Typography>

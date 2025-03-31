@@ -1,10 +1,10 @@
 "use client";
 
-import { ModalDialog } from "@/components/modal-dialog";
 import { useGroup } from "@/hooks/use-service";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MembersForm } from "./members-form";
 import { EDialogs } from "@/lib/types/common";
+import { FormDialog } from "@/components/form-dialog";
 
 export function MembersDialog() {
   const router = useRouter();
@@ -16,11 +16,10 @@ export function MembersDialog() {
   const handleClose = () => {
     router.push(pathname);
   };
-  const open = searchParams.has(EDialogs.Member);
 
   return (
-    <ModalDialog title="Members" open={open} onClose={handleClose}>
+    <FormDialog title="Members" form="members" onClose={handleClose}>
       <MembersForm group={group} />
-    </ModalDialog>
+    </FormDialog>
   );
 }

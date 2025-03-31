@@ -1,13 +1,11 @@
-"use client";
-
 import FormControl from "@mui/material/FormControl";
 import FormHelperText from "@mui/material/FormHelperText";
 import FormLabel from "@mui/material/FormLabel";
 import Select, { SelectProps } from "@mui/material/Select";
 
-type InputSelectProps = SelectProps<string> & { helperText?: string };
+type Props = SelectProps<string> & { helperText?: string };
 
-export function InputSelect({ label, helperText, ...props }: InputSelectProps) {
+export function InputSelect({ label, helperText, children, ...props }: Props) {
   return (
     <FormControl required={props.required} disabled={props.disabled}>
       <FormLabel
@@ -18,7 +16,7 @@ export function InputSelect({ label, helperText, ...props }: InputSelectProps) {
         {label}
       </FormLabel>
       <Select {...props} id={`select-${props.name}-label`} labelId={`select-${props.name}-label`}>
-        {props.children}
+        {children}
       </Select>
       <FormHelperText error={props.error}>{helperText}</FormHelperText>
     </FormControl>

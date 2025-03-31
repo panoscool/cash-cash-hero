@@ -2,9 +2,9 @@ import currenciesJSON from "./data/currencies.json";
 
 const currenciesList: Record<string, string> = currenciesJSON;
 
-export const CURRENCIES = Object.keys(currenciesList).map((key) => ({
+export const CURRENCIES = Object.entries(currenciesList).map(([key, value]) => ({
   value: key,
-  label: currenciesList[key],
+  label: value,
 }));
 
 export const TRANSACTION_TYPES = ["expense", "income"] as const;

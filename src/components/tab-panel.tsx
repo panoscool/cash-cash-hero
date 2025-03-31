@@ -27,7 +27,7 @@ export function TabPanelContent(props: TabPanelContentProps) {
 
 type TabPanelProps = {
   value: number;
-  setValue: React.Dispatch<React.SetStateAction<number>>;
+  onChange: (event: React.SyntheticEvent, newValue: number) => void;
   tabs: { value: number; label: string }[];
 };
 
@@ -38,13 +38,9 @@ export function a11yProps(index: number) {
   };
 }
 
-export function TabPanel({ value, setValue, tabs, ...rest }: TabPanelProps & TabsProps) {
-  const handleChange = (event: React.SyntheticEvent, newValue: number) => {
-    setValue(newValue);
-  };
-
+export function TabPanel({ value, onChange, tabs, ...rest }: TabPanelProps & TabsProps) {
   return (
-    <Tabs value={value} onChange={handleChange} aria-label="content with tabs" {...rest}>
+    <Tabs value={value} onChange={onChange} aria-label="content with tabs" {...rest}>
       {tabs.map((tab) => (
         <Tab
           key={`tab-${tab.value}`}

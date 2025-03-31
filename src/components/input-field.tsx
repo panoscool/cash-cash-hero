@@ -1,5 +1,3 @@
-"use client";
-
 import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
 import TextField, { TextFieldProps } from "@mui/material/TextField";

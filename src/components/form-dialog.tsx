@@ -1,7 +1,8 @@
+import { useQs } from "@/hooks/use-qs";
 import { CloseRounded } from "@mui/icons-material";
-import { Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
-import { useRouter, useSearchParams } from "next/navigation";
 import type { DialogProps } from "@mui/material";
+import { Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
+import { useRouter } from "next/navigation";
 
 type TFunc = ((event: object, reason: "backdropClick" | "escapeKeyDown") => void) | undefined;
 
@@ -23,21 +24,20 @@ export const CloseDialog = ({ onClose }: { onClose: TFunc }) => {
 };
 
 type Props = Partial<DialogProps> & {
-  form: "group" | "category" | "transaction";
+  form: "group" | "category" | "transaction" | "members" | "settlements";
 };
 
 export function FormDialog({ children, form, title, onClose, ...rest }: Props) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const isDialogOpen = searchParams.get("form") === form;
+  const { query, qs } = useQs();
 
   const handleClose = () => {
-    router.back();
+    router.push(qs({ form: undefined }));
     onClose?.(new MouseEvent("click"), "backdropClick");
   };
 
   return (
-    <Dialog open={isDialogOpen} onClose={handleClose} {...rest}>
+    <Dialog open={query.form === form} onClose={handleClose} {...rest}>
       <DialogTitle>{title}</DialogTitle>
       <CloseDialog onClose={handleClose} />
       <DialogContent>{children}</DialogContent>

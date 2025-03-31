@@ -1,6 +1,5 @@
 "use client";
 
-import { ModalDialog } from "@/components/modal-dialog";
 import { useSettlements } from "@/hooks/use-service";
 import { Box, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
@@ -11,6 +10,7 @@ import { useState } from "react";
 import { SettlementsList } from "./settlements-list";
 import { Empty } from "@/components/empty";
 import { EDialogs } from "@/lib/types/common";
+import { FormDialog } from "@/components/form-dialog";
 
 const currentYear = dayjs();
 
@@ -37,12 +37,10 @@ export function SettlementsDialog() {
     router.push(pathname);
   };
 
-  const open = searchParams.has(EDialogs.Settlement);
-
   const totalRecords = settlements?.periods?.length || 0;
 
   return (
-    <ModalDialog title="Settlements" open={open} onClose={handleClose}>
+    <FormDialog title="Settlements" form="settlements" onClose={handleClose}>
       <Filters>
         <Typography noWrap variant="caption">
           records {totalRecords}
@@ -69,6 +67,6 @@ export function SettlementsDialog() {
           <SettlementsList data={settlements} />
         </Empty>
       </Box>
-    </ModalDialog>
+    </FormDialog>
   );
 }
