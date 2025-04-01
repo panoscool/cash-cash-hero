@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { mutate } from "swr";
 
-export function useActions(categoryId?: string) {
+export function useActions() {
   const { qs } = useQs();
   const router = useRouter();
   const { enqueueNotification } = useAppContext();
@@ -36,7 +36,7 @@ export function useActions(categoryId?: string) {
     }
   };
 
-  const onDeleteCategory = () => {
+  const onDeleteCategory = (categoryId: string) => {
     if (!categoryId) return;
 
     const userConfirm = confirm("Are you sure you want to delete this category?");
@@ -58,7 +58,7 @@ export function useActions(categoryId?: string) {
     });
   };
 
-  const onSubmitUpdate = (data: CategorySchemaType) => {
+  const onSubmitUpdate = (categoryId: string, data: CategorySchemaType) => {
     if (!categoryId) return;
 
     startTransition(() => {

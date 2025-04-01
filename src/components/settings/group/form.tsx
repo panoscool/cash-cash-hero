@@ -23,7 +23,7 @@ const INITIAL_VALUES = {
 };
 
 export function GroupForm({ group }: { group?: TGroup }) {
-  const { isPending, onSubmitCreate, onSubmitUpdate, onDeleteGroup } = useActions(group?.id);
+  const { isPending, onSubmitCreate, onSubmitUpdate } = useActions();
 
   const form = useForm({
     resolver: zodResolver(GroupSchema),
@@ -34,7 +34,7 @@ export function GroupForm({ group }: { group?: TGroup }) {
 
   const onSubmit = (data: GroupSchemaType) => {
     if (isEditing) {
-      onSubmitUpdate(data);
+      onSubmitUpdate(group.id, data);
     } else {
       onSubmitCreate(data);
     }
@@ -146,17 +146,6 @@ export function GroupForm({ group }: { group?: TGroup }) {
       </Grid>
 
       <Box sx={{ display: "flex", justifyContent: "flex-end", flex: 1, gap: 1, mt: 2 }}>
-        {isEditing && (
-          <Button
-            type="button"
-            color="error"
-            variant="outlined"
-            disabled={isPending}
-            onClick={onDeleteGroup}
-          >
-            Delete
-          </Button>
-        )}
         <Button type="submit" variant="contained" disabled={isPending}>
           {isEditing ? "Update" : "Create"}
         </Button>

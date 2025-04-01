@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { mutate } from "swr";
 
-export function useActions(groupId?: string) {
+export function useActions() {
   const { qs } = useQs();
   const router = useRouter();
   const { enqueueNotification } = useAppContext();
@@ -32,7 +32,7 @@ export function useActions(groupId?: string) {
     }
   };
 
-  const onDeleteGroup = () => {
+  const onDeleteGroup = (groupId: string) => {
     if (!groupId) return;
 
     const userConfirm = confirm(
@@ -56,7 +56,7 @@ export function useActions(groupId?: string) {
     });
   };
 
-  const onSubmitUpdate = (data: GroupSchemaType) => {
+  const onSubmitUpdate = (groupId: string, data: GroupSchemaType) => {
     if (!groupId) return;
 
     startTransition(() => {

@@ -11,6 +11,7 @@ import {
 import { Box, IconButton, Menu, MenuItem, Tooltip } from "@mui/material";
 import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
 import Link from "next/link";
+import { useActions } from "./use-actions";
 
 type Props = {
   groupId: string;
@@ -19,6 +20,7 @@ type Props = {
 
 export function GroupActions({ groupId, disabledSettlements }: Props) {
   const { qs } = useQs();
+  const { onDeleteGroup } = useActions();
   const popupState = usePopupState({ variant: "popover", popupId: "group-menu-options" });
 
   return (
@@ -69,7 +71,10 @@ export function GroupActions({ groupId, disabledSettlements }: Props) {
           Edit
         </MenuItem>
         <MenuItem
-          onClick={() => popupState.close()}
+          onClick={() => {
+            popupState.close();
+            onDeleteGroup(groupId);
+          }}
           sx={{ display: "flex", alignItems: "center", gap: 1, color: "error.main" }}
         >
           <DeleteRounded fontSize="small" />
