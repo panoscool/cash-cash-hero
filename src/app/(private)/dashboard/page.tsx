@@ -1,5 +1,7 @@
+import Dashboard from "@/components/dashboard/dashboard";
+
 const DashboardPage = () => {
-  return <div>Dashboard</div>;
+  return <Dashboard />;
 };
 
 export default DashboardPage;
