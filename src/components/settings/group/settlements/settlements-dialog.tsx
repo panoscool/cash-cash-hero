@@ -1,16 +1,16 @@
 "use client";
 
+import { Empty } from "@/components/empty";
+import { FormDialog } from "@/components/form-dialog";
+import { useQs } from "@/hooks/use-qs";
 import { useSettlements } from "@/hooks/use-service";
+import { parseFormQuery } from "@/lib/utils/query-params";
 import { Box, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { DatePicker } from "@mui/x-date-pickers";
 import dayjs from "dayjs";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { SettlementsList } from "./settlements-list";
-import { Empty } from "@/components/empty";
-import { EDialogs } from "@/lib/types/common";
-import { FormDialog } from "@/components/form-dialog";
 
 const currentYear = dayjs();
 
@@ -23,24 +23,17 @@ const Filters = styled(Box)(({ theme }) => ({
 }));
 
 export function SettlementsDialog() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const { query } = useQs();
   const [year, setYear] = useState<dayjs.Dayjs | null>(currentYear);
 
-  const { data: settlements, isLoading } = useSettlements(
-    searchParams.get(EDialogs.Settlement),
-    dayjs(year).format("YYYY")
-  );
+  const settlementId = parseFormQuery(query).id;
 
-  const handleClose = () => {
-    router.push(pathname);
-  };
+  const { data: settlements, isLoading } = useSettlements(settlementId, dayjs(year).format("YYYY"));
 
   const totalRecords = settlements?.periods?.length || 0;
 
   return (
-    <FormDialog title="Settlements" form="settlements" onClose={handleClose}>
+    <FormDialog title="Settlements" form="settlements">
       <Filters>
         <Typography noWrap variant="caption">
           records {totalRecords}

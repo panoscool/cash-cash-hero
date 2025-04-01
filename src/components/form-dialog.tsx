@@ -1,5 +1,6 @@
 import { useQs } from "@/hooks/use-qs";
-import { getFormAndId } from "@/lib/utils/query-params";
+import { DialogType } from "@/lib/types/common";
+import { parseFormQuery } from "@/lib/utils/query-params";
 import { CloseRounded } from "@mui/icons-material";
 import type { DialogProps } from "@mui/material";
 import { Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
@@ -25,7 +26,7 @@ export const CloseDialog = ({ onClose }: { onClose: TFunc }) => {
 };
 
 type Props = Partial<DialogProps> & {
-  form: "group" | "category" | "transaction" | "members" | "settlements";
+  form: DialogType;
 };
 
 export function FormDialog({ children, form, title, onClose, ...rest }: Props) {
@@ -37,7 +38,7 @@ export function FormDialog({ children, form, title, onClose, ...rest }: Props) {
     onClose?.(new MouseEvent("click"), "backdropClick");
   };
 
-  const { fm } = getFormAndId(query);
+  const { fm } = parseFormQuery(query);
 
   return (
     <Dialog open={fm === form} onClose={handleClose} {...rest}>

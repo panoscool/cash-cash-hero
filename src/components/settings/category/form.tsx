@@ -52,7 +52,7 @@ const INITIAL_VALUES = {
 export function CategoryForm({ category }: { category?: TCategory }) {
   const { mode } = useColorScheme();
   const popupState = usePopupState({ variant: "popover", popupId: "emoji-menu" });
-  const { isPending, onSubmitCreate, onSubmitUpdate, onDeleteCategory } = useActions(category?.id);
+  const { isPending, onSubmitCreate, onSubmitUpdate } = useActions();
 
   const form = useForm<CategorySchemaType>({
     resolver: zodResolver(CategorySchema),
@@ -63,7 +63,7 @@ export function CategoryForm({ category }: { category?: TCategory }) {
 
   const onSubmit = (data: CategorySchemaType) => {
     if (isEditing) {
-      onSubmitUpdate(data);
+      onSubmitUpdate(category.id, data);
     } else {
       onSubmitCreate(data);
     }
@@ -145,17 +145,6 @@ export function CategoryForm({ category }: { category?: TCategory }) {
       </Grid>
 
       <Box sx={{ display: "flex", justifyContent: "flex-end", flex: 1, gap: 1, mt: 2 }}>
-        {isEditing && (
-          <Button
-            type="button"
-            color="error"
-            variant="outlined"
-            disabled={isPending}
-            onClick={onDeleteCategory}
-          >
-            Delete
-          </Button>
-        )}
         <Button type="submit" variant="contained" disabled={isPending}>
           {isEditing ? "Update" : "Create"}
         </Button>

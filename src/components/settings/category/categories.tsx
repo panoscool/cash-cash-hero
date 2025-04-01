@@ -3,13 +3,17 @@ import { AddRounded } from "@mui/icons-material";
 import { Button, Card, Stack, Typography } from "@mui/material";
 import Link from "next/link";
 import { CategoryForm } from "./form";
-import { useCategories } from "@/hooks/use-service";
+import { useCategories, useCategory } from "@/hooks/use-service";
 import { CategoriesList } from "./categories-list";
 import { useQs } from "@/hooks/use-qs";
+import { parseFormQuery } from "@/lib/utils/query-params";
 
 export function Categories() {
-  const { qs } = useQs();
+  const { qs, query } = useQs();
+  const categoryId = parseFormQuery(query).id;
+
   const { data: categories } = useCategories();
+  const { data: category } = useCategory(categoryId);
 
   return (
     <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
@@ -28,7 +32,7 @@ export function Categories() {
       <CategoriesList categories={categories} />
 
       <FormDialog form="category" title="Create category">
-        <CategoryForm />
+        <CategoryForm category={category} />
       </FormDialog>
     </Card>
   );

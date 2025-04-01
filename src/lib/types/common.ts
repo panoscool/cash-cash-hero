@@ -18,13 +18,7 @@ export enum EVerificationToken {
   TwoFactor = "two-factor",
 }
 
-export enum EDialogs {
-  Group = "group",
-  Category = "category",
-  Member = "member",
-  Settlement = "settlement",
-  Transaction = "transaction",
-}
+export type DialogType = "group" | "category" | "transaction" | "members" | "settlements";
 
 export type TWithUserId<T> = T & { user_id: string };
 

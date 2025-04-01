@@ -1,7 +1,7 @@
 import { FormDialog } from "@/components/form-dialog";
 import { useQs } from "@/hooks/use-qs";
 import { useGroup, useGroups } from "@/hooks/use-service";
-import { getFormAndId } from "@/lib/utils/query-params";
+import { parseFormQuery } from "@/lib/utils/query-params";
 import { AddRounded } from "@mui/icons-material";
 import { Button, Card, Stack, Typography } from "@mui/material";
 import Link from "next/link";
@@ -11,7 +11,7 @@ import { MembersForm } from "./members/members-form";
 
 export function Groups() {
   const { qs, query } = useQs();
-  const groupId = getFormAndId(query).id;
+  const groupId = parseFormQuery(query).id;
 
   const { data: groups } = useGroups();
   const { data: group } = useGroup(groupId);
@@ -34,7 +34,7 @@ export function Groups() {
       <GroupsTable groups={groups} />
 
       <FormDialog form="group" title="Create group">
-        <GroupForm />
+        <GroupForm group={group} />
       </FormDialog>
 
       <FormDialog title="Members" form="members">

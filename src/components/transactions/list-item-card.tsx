@@ -2,7 +2,6 @@
 
 import { Emoji } from "@/components/emoji";
 import { useQs } from "@/hooks/use-qs";
-import { EDialogs } from "@/lib/types/common";
 import { TTransactionGrouped } from "@/lib/types/transaction";
 import { formatCurrency } from "@/lib/utils/format-number";
 import { stringToColorRGBA } from "@/lib/utils/string-to-color";
@@ -58,7 +57,7 @@ export const ListItemCard = ({ transactionGroup }: { transactionGroup: TTransact
   const { date, transactions, incomes, expenses, currency } = transactionGroup;
 
   const handleClick = (id: string) => {
-    router.push(qs({ [EDialogs.Transaction]: id }), { scroll: false });
+    router.push(qs({ form: `transaction-${id}` }), { scroll: false });
   };
 
   const avatarColor = (dayString: string) => {

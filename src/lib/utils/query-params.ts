@@ -11,8 +11,15 @@ export function parseQuery<T = ParsedQuery<string | boolean>>(query: URLSearchPa
   }) as T;
 }
 
-export function getFormAndId(query: ParsedQuery<string | boolean>) {
-  const [fm, id] = (query.form as string | undefined)?.split("-") || [];
+export function parseFormQuery(query: ParsedQuery<string | boolean>) {
+  const form = query.form as string | undefined;
+  if (!form) return { fm: null, id: null };
+
+  const sepIndex = form.indexOf("-");
+  if (sepIndex === -1) return { fm: form, id: null };
+
+  const fm = form.slice(0, sepIndex);
+  const id = form.slice(sepIndex + 1);
 
   return { fm, id };
 }
