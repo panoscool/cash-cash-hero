@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateUserSessionExpiration } from "./lib/auth/core/session/update-session-expiration";
-import { publicRoutes } from "./lib/auth/routes";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const response = NextResponse.next();
 
-  if (publicRoutes.includes(pathname)) {
+  // Skip specific API routes
+  if (pathname.startsWith("/api/auth") || pathname.startsWith("/api/user")) {
     return response;
   }
 
@@ -19,3 +19,7 @@ export async function middleware(request: NextRequest) {
 
   return response;
 }
+
+export const config = {
+  matcher: ["/dashboard/:path*", "/groups/:path*", "/settings/:path*", "/api/:path*"],
+};
