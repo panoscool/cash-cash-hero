@@ -6,8 +6,10 @@ import { deleteImageAction, uploadImageAction } from "@/server/actions/cloudinar
 import { Card, Typography } from "@mui/material";
 import { useState, useTransition } from "react";
 import { ProfileImageUpload } from "./image-upload";
+import { useRouter } from "next/navigation";
 
 export function ProfileImage() {
+  const router = useRouter();
   const { enqueueNotification, user: currentUser } = useAppContext();
   const [file, setFile] = useState<File | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -23,6 +25,7 @@ export function ProfileImage() {
           .then((res) => {
             if (res.success) {
               setFile(null);
+              router.refresh();
               enqueueNotification({
                 message: res.success,
                 options: { variant: "success" },

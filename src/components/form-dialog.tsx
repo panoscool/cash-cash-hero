@@ -1,4 +1,5 @@
 import { useQs } from "@/hooks/use-qs";
+import { getFormAndId } from "@/lib/utils/query-params";
 import { CloseRounded } from "@mui/icons-material";
 import type { DialogProps } from "@mui/material";
 import { Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
@@ -36,7 +37,7 @@ export function FormDialog({ children, form, title, onClose, ...rest }: Props) {
     onClose?.(new MouseEvent("click"), "backdropClick");
   };
 
-  const [fm] = (query.form as string | undefined)?.split("-") || [];
+  const { fm } = getFormAndId(query);
 
   return (
     <Dialog open={fm === form} onClose={handleClose} {...rest}>

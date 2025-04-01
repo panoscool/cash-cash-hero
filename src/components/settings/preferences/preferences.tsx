@@ -8,6 +8,7 @@ import { Box, Button, Card, Divider, Grid, Typography } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 import { InputAutocomplete } from "../../input-autocomplete";
 import { RenderCategory, RenderCurrency, RenderGroup } from "./render-option";
+import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 
 type LayoutProps = {
   children: React.ReactNode;
@@ -74,7 +75,7 @@ export function ProfilePreferences() {
                 value: group.id,
                 label: group.name,
               }))}
-              getOptionLabel={(option) => option.label}
+              getOptionLabel={(option) => capitalizeFirstLetter(option.label)}
               onChange={(_, newValue) => onChange(newValue?.value)}
               renderOptionComponent={({ option }) => <RenderGroup option={option} />}
               sx={{ maxWidth: 200 }}
@@ -97,12 +98,12 @@ export function ProfilePreferences() {
               value={value}
               placeholder="Select a category"
               options={categories?.map((category) => ({
-                key: category.id,
-                value: category.icon,
+                key: category.icon,
+                value: category.id,
                 label: category.name,
               }))}
-              getOptionLabel={(option) => option.label}
-              onChange={(_, newValue) => onChange(newValue?.key)}
+              getOptionLabel={(option) => capitalizeFirstLetter(option.label)}
+              onChange={(_, newValue) => onChange(newValue?.value)}
               renderOptionComponent={({ option }) => <RenderCategory option={option} />}
               sx={{ maxWidth: 200 }}
             />

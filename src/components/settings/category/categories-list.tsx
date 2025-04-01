@@ -1,8 +1,8 @@
 "use client";
 
 import { Emoji } from "@/components/emoji";
+import { useQs } from "@/hooks/use-qs";
 import { TCategory } from "@/lib/types/category";
-import { EDialogs } from "@/lib/types/common";
 import { Grid, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import Link from "next/link";
@@ -24,12 +24,14 @@ const LinkItem = styled(Link)(({ theme }) => ({
   "&:hover": { cursor: "pointer", backgroundColor: theme.palette.action.hover },
 }));
 
-export function Categories({ categories }: { categories: TCategory[] }) {
+export function CategoriesList({ categories }: { categories: TCategory[] }) {
+  const { qs } = useQs();
+
   return (
     <Grid container spacing={{ xs: 2, md: 3 }} columns={{ xs: 4, sm: 8, md: 12 }} sx={{ mt: 2 }}>
       {categories?.map((category) => (
         <Grid key={category.id}>
-          <LinkItem href={`?${EDialogs.Category}=${category.id}`}>
+          <LinkItem href={qs({ form: `category-${category.id}` })}>
             <Emoji symbol={category.icon} label={category.name} />
             <Typography variant="caption" color="text.primary">
               {category.name}

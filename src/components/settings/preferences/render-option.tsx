@@ -15,8 +15,8 @@ export function RenderCurrency({ option }: { option: OptionProps }) {
 
 export function RenderCategory({ option }: { option: OptionProps }) {
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
-      <Emoji symbol={option.value} sx={{ fontSize: 24 }} />
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+      <Emoji symbol={option.key!} sx={{ fontSize: 24 }} />
       <Typography>{capitalizeFirstLetter(option.label)}</Typography>
     </Box>
   );

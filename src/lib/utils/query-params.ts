@@ -10,3 +10,9 @@ export function parseQuery<T = ParsedQuery<string | boolean>>(query: URLSearchPa
     parseBooleans: true,
   }) as T;
 }
+
+export function getFormAndId(query: ParsedQuery<string | boolean>) {
+  const [fm, id] = (query.form as string | undefined)?.split("-") || [];
+
+  return { fm, id };
+}

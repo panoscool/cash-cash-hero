@@ -1,10 +1,21 @@
 import { FormDialog } from "@/components/form-dialog";
+import { useQs } from "@/hooks/use-qs";
+import { useGroup, useGroups } from "@/hooks/use-service";
+import { getFormAndId } from "@/lib/utils/query-params";
 import { AddRounded } from "@mui/icons-material";
 import { Button, Card, Stack, Typography } from "@mui/material";
 import Link from "next/link";
 import { GroupForm } from "./form";
+import GroupsTable from "./groups-table";
+import { MembersForm } from "./members/members-form";
 
 export function Groups() {
+  const { qs, query } = useQs();
+  const groupId = getFormAndId(query).id;
+
+  const { data: groups } = useGroups();
+  const { data: group } = useGroup(groupId);
+
   return (
     <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
@@ -15,13 +26,19 @@ export function Groups() {
           <Typography mb={2}>Manage your groups and their members.</Typography>
         </div>
 
-        <Button startIcon={<AddRounded />} component={Link} href="/settings?tab=groups&form=group">
+        <Button startIcon={<AddRounded />} component={Link} href={qs({ form: "group" })}>
           New
         </Button>
       </Stack>
 
+      <GroupsTable groups={groups} />
+
       <FormDialog form="group" title="Create group">
         <GroupForm />
+      </FormDialog>
+
+      <FormDialog title="Members" form="members">
+        <MembersForm group={group} />
       </FormDialog>
     </Card>
   );
