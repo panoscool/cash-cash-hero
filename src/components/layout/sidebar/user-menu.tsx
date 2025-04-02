@@ -90,7 +90,7 @@ const UserMenu = ({ user }: { user: FullUser | null }) => {
         onClick={handleClickListItem}
       >
         <AvatarWrapper>
-          <Avatar src={user?.image || ""}>{getInitials(user?.name) ?? <PersonOutline />}</Avatar>
+          <Avatar src={user?.picture || ""}>{getInitials(user?.name) ?? <PersonOutline />}</Avatar>
           <Box sx={{ textAlign: "left" }}>
             <Typography variant="body2">{user?.name}</Typography>
             <Typography variant="body2" fontSize={12}>

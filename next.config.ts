@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
         pathname: "/buttons/v2/**",
         search: "",
       },
+      {
+        protocol: "https",
+        hostname: "*.googleusercontent.com",
+        port: "",
+        pathname: "/**",
+        search: "",
+      },
     ],
   },
 };

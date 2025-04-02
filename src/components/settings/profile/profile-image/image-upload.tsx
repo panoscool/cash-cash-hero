@@ -37,8 +37,8 @@ const MAX_FILE_SIZE_MB = 5; // in MB
 export function ProfileImageUpload({ user, file, setFile, onUpload, onDelete, isPending }: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const showBadge = Boolean(file) || Boolean(user.image);
-  const imageSrc = user.image || (file ? URL.createObjectURL(file) : undefined);
+  const showBadge = Boolean(file) || Boolean(user.picture);
+  const imageSrc = user.picture || (file ? URL.createObjectURL(file) : undefined);
 
   const handleClear = () => {
     if (!file) {
@@ -80,7 +80,7 @@ export function ProfileImageUpload({ user, file, setFile, onUpload, onDelete, is
         anchorOrigin={{ vertical: "top", horizontal: "right" }}
         badgeContent={
           showBadge && (
-            <Tooltip title="Remove image" placement="right">
+            <Tooltip title="Remove picture" placement="right">
               <Card sx={{ borderRadius: "50%" }}>
                 <IconButton color="error" loading={isPending} onClick={handleClear}>
                   <ClearRounded />
@@ -104,7 +104,7 @@ export function ProfileImageUpload({ user, file, setFile, onUpload, onDelete, is
               onClick={onUpload}
               startIcon={<CloudUploadRounded />}
             >
-              Upload image
+              Upload
             </Button>
           ) : (
             <Button
@@ -114,7 +114,7 @@ export function ProfileImageUpload({ user, file, setFile, onUpload, onDelete, is
               tabIndex={-1}
               startIcon={<FileUploadRounded />}
             >
-              Import file
+              Import
               <VisuallyHiddenInput
                 ref={inputRef}
                 id="file"

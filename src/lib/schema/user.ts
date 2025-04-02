@@ -1,45 +1,17 @@
 import { z } from "zod";
 
-export const UserSchema = z
-  .object({
-    name: z.optional(z.string()),
-    image: z.optional(z.string().nullable()),
-    email: z.optional(z.string().email()),
-    password: z.optional(z.string().min(6)),
-    newPassword: z.optional(z.string().min(6)),
-  })
-  .refine(
-    (data) => {
-      if (data.password && !data.newPassword) {
-        return false;
-      }
+const PASSWORD_MIN_LENGTH = 8;
 
-      return true;
-    },
-    {
-      message: "New password is required!",
-      path: ["newPassword"],
-    }
-  )
-  .refine(
-    (data) => {
-      if (data.newPassword && !data.password) {
-        return false;
-      }
-
-      return true;
-    },
-    {
-      message: "Password is required!",
-      path: ["password"],
-    }
-  );
+export const UserSchema = z.object({
+  name: z.optional(z.string()),
+  email: z.optional(z.string().email()),
+});
 
 export const PasswordSchema = z
   .object({
-    password: z.string().min(8),
-    newPassword: z.string().min(8),
-    confirmPassword: z.string().min(8),
+    password: z.string().min(PASSWORD_MIN_LENGTH),
+    newPassword: z.string().min(PASSWORD_MIN_LENGTH),
+    confirmPassword: z.string().min(PASSWORD_MIN_LENGTH),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
     message: "Passwords must match",

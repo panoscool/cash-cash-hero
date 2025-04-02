@@ -33,7 +33,7 @@ export async function uploadImageAction(base64: string) {
       return { error: "Failed to upload image" };
     }
 
-    await updateUser(user.id, { image: uploaded.eager[0]?.secure_url || uploaded.secure_url });
+    await updateUser(user.id, { picture: uploaded.eager[0]?.secure_url || uploaded.secure_url });
 
     return { success: "Image uploaded successfully" };
   } catch (error) {
@@ -51,7 +51,7 @@ export async function deleteImageAction() {
 
     await Cloudinary.uploader.destroy(`user_images/${user.id}`);
 
-    await updateUser(user.id, { image: null });
+    await updateUser(user.id, { picture: null });
 
     return { success: "Image deleted successfully" };
   } catch (error) {

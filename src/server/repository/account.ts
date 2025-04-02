@@ -1,5 +1,13 @@
-import AccountModel from "@/server/models/account";
+import AccountModel, { IAccount } from "@/server/models/account";
+
+export async function update({ provider, provider_account_id, user_id, picture }: IAccount) {
+  return await AccountModel.updateOne(
+    { provider, provider_account_id, user_id },
+    { provider, provider_account_id, user_id, picture },
+    { upsert: true }
+  );
+}
 
 export async function getByUserId(id: string) {
-  return await AccountModel.findOne({ userId: { $eq: id } });
+  return await AccountModel.findOne({ user_id: { $eq: id } });
 }

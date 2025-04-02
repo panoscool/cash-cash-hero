@@ -2,7 +2,7 @@ import dbConnect from "@/config/db-connect";
 import { getOAuthClient } from "@/lib/auth/core/oauth/base";
 import { createUserSession } from "@/lib/auth/core/session/create-remove-session";
 import { AUTH_SUCCESS_REDIRECT } from "@/lib/auth/routes";
-import { oAuthProviders } from "@/lib/schema/auth";
+import { oAuthProviders, ParsedUser } from "@/lib/schema/auth";
 import AccountModel from "@/server/models/account";
 import UserModel from "@/server/models/user";
 import { cookies } from "next/headers";
@@ -38,15 +38,12 @@ export async function GET(
   redirect(AUTH_SUCCESS_REDIRECT);
 }
 
-async function connectUserToAccount(
-  { id, email, name }: { id: string; email: string; name: string },
-  provider: string
-) {
+async function connectUserToAccount({ id, email, name, picture }: ParsedUser, provider: string) {
   let user = await UserModel.findOne({ email }, { _id: 1, role: 1 });
   let isNewUser = false;
 
   if (!user) {
-    const createdUsers = await UserModel.create([{ email, name }]);
+    const createdUsers = await UserModel.create([{ email, name, picture }]);
     user = createdUsers[0];
     isNewUser = true;
   }
@@ -54,7 +51,7 @@ async function connectUserToAccount(
   try {
     await AccountModel.updateOne(
       { provider, provider_account_id: id, user_id: user._id },
-      { provider, provider_account_id: id, user_id: user._id },
+      { provider, provider_account_id: id, user_id: user._id, picture },
       { upsert: true }
     );
     return user;

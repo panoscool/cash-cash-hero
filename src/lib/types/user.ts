@@ -8,6 +8,6 @@ export type TUser = {
   id: string;
   name: string;
   email: string;
-  image: string | null;
+  picture: string | null;
   preferences: TPreferences;
 };

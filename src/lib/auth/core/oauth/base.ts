@@ -1,5 +1,5 @@
 import { env } from "@/config/env";
-import { OAuthProvider } from "@/lib/schema/auth";
+import { OAuthProvider, ParsedUser } from "@/lib/schema/auth";
 import { z } from "zod";
 import { generateHexString, hashSha256 } from "../crypto-utils";
 import { Cookies } from "../cookies";
@@ -22,7 +22,7 @@ type Constructor<T> = {
   };
   userInfo: {
     schema: z.ZodSchema<T>;
-    parser: (data: T) => { id: string; email: string; name: string };
+    parser: (data: T) => ParsedUser;
   };
 };
 
@@ -38,7 +38,7 @@ export class OAuthClient<T> {
   };
   private readonly userInfo: {
     schema: z.ZodSchema<T>;
-    parser: (data: T) => { id: string; email: string; name: string };
+    parser: (data: T) => ParsedUser;
   };
   private readonly tokenSchema = z.object({
     access_token: z.string(),

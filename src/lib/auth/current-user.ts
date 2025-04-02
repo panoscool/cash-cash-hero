@@ -28,7 +28,7 @@ async function _getCurrentUser({ withFullUser = false } = {}) {
       id: fullUser._id?.toString(),
       email: fullUser.email,
       name: fullUser.name,
-      image: fullUser.image,
+      picture: fullUser.picture,
     };
   }
 

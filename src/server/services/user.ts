@@ -4,8 +4,7 @@ import * as Repository from "../repository/user";
 import { mapUserForResponse } from "@/lib/utils/mappers";
 import { UserSchemaType } from "@/lib/schema/user";
 import { TPreferences } from "@/lib/types/user";
-
-type CreateUser = { name: string; email: string; password: string };
+import { RegisterSchemaType } from "@/lib/schema/auth";
 
 export async function getUsersByIds(userIds: string[]) {
   try {
@@ -43,7 +42,7 @@ export async function getUsersByEmail(emails: string[]) {
   }
 }
 
-export async function createUser(values: CreateUser) {
+export async function createUser(values: RegisterSchemaType) {
   try {
     return await Repository.create(values);
   } catch (error) {

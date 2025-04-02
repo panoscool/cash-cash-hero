@@ -1,15 +1,15 @@
 import UserModel from "@/server/models/user";
 import { UserSchemaType } from "@/lib/schema/user";
 import { TPreferences } from "@/lib/types/user";
+import { ParsedUser } from "@/lib/schema/auth";
 
-export async function create(user: { name: string; email: string; password: string }) {
+export async function create(
+  user: Partial<ParsedUser> | { name: string; email: string; password: string }
+) {
   return await UserModel.create(user);
 }
 
-export async function updateById(
-  id: string,
-  user: UserSchemaType & { emailVerified?: Date; isOAuth?: boolean; twoFactorId?: string | null }
-) {
+export async function updateById(id: string, user: UserSchemaType) {
   return await UserModel.updateOne({ _id: { $eq: id } }, user);
 }
 

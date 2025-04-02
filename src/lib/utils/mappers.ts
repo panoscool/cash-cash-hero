@@ -14,7 +14,7 @@ export const mapUserForResponse = (user: IUser): TUser => ({
   id: toString(user._id),
   name: user.name,
   email: user.email,
-  image: user.image,
+  picture: user.picture,
   preferences: user.preferences,
 });
 
@@ -104,7 +104,7 @@ export const mapUserDetailsToGroup = (group: TGroup, users: TUser[]): TGroupExte
         ...member,
         name: userMap.get(member.user_id)?.name || "Unknown",
         email: userMap.get(member.user_id)?.email || "",
-        image: userMap.get(member.user_id)?.image || "",
+        picture: userMap.get(member.user_id)?.picture || "",
       })) || null,
   };
 };
@@ -116,7 +116,7 @@ export const mapUserNameToSplits = (members: TMemberExtended[], splits: TSplitRe
     user_id,
     name: userMap.get(user_id)?.name || "Unknown",
     email: userMap.get(user_id)?.email || "",
-    image: userMap.get(user_id)?.image || "",
+    picture: userMap.get(user_id)?.picture || "",
     amount,
   }));
 };
