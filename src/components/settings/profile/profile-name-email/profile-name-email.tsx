@@ -2,7 +2,7 @@
 
 import { useAppContext } from "@/context/app-context";
 import { UserSchemaType } from "@/lib/schema/user";
-import { updateUserAction } from "@/server/actions/user";
+import { updateUserNameAction } from "@/server/actions/user";
 import { Card, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -15,7 +15,7 @@ export function ProfileForm() {
 
   const onSubmit = async (data: UserSchemaType) => {
     startTransition(() => {
-      updateUserAction(data)
+      updateUserNameAction(data)
         .then((res) => {
           if (res.success) {
             router.refresh();

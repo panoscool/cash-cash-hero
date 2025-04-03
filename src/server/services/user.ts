@@ -50,10 +50,7 @@ export async function createUser(values: RegisterSchemaType) {
   }
 }
 
-export async function updateUser(
-  id: string,
-  values: UserSchemaType & { emailVerified?: Date; isOAuth?: boolean; twoFactorId?: string | null }
-) {
+export async function updateUser(id: string, values: UserSchemaType) {
   try {
     await Repository.updateById(id, values);
   } catch (error) {

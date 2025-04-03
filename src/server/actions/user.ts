@@ -1,15 +1,40 @@
 "use server";
 
-import { sendVerificationTokenEmail } from "@/server/services/mail";
-import { UserSchema, UserSchemaType } from "@/lib/schema/user";
-import * as UserServices from "@/server/services/user";
-import { TPreferences } from "@/lib/types/user";
 import { comparePasswords, hashPassword } from "@/lib/auth/core/crypto-utils";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { PasswordSchema, PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
+import { TPreferences } from "@/lib/types/user";
+import * as UserServices from "@/server/services/user";
 
-export async function updateUserAction(values: UserSchemaType) {
+export async function updateUserNameAction(values: UserSchemaType) {
   try {
-    const validatedFields = UserSchema.safeParse(values);
+    const validatedFields = PasswordSchema.safeParse(values);
+
+    if (!validatedFields.success) {
+      return { error: "Invalid fields" };
+    }
+
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return { error: "User not found" };
+    }
+
+    const dbUser = await UserServices.getUserById(user.id);
+
+    if (!dbUser) {
+      return { error: "User not found" };
+    }
+
+    return { success: "User information updated" };
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function updateUserPasswordAction(values: PasswordSchemaType) {
+  try {
+    const validatedFields = PasswordSchema.safeParse(values);
 
     if (!validatedFields.success) {
       return { error: "Invalid fields" };
@@ -29,21 +54,6 @@ export async function updateUserAction(values: UserSchemaType) {
 
     const formValues = validatedFields.data;
 
-    if (formValues.email && formValues.email !== dbUser.email) {
-      const existingUser = await UserServices.getUserByEmail(formValues.email);
-
-      if (existingUser && existingUser.id !== dbUser.id) {
-        return { error: "Email already in use" };
-      }
-
-      // TODO: Implement email verification
-      const verificationToken = { token: "123456", email: formValues.email };
-
-      await sendVerificationTokenEmail(verificationToken.email, verificationToken.token);
-
-      return { success: "Confirmation email sent" };
-    }
-
     if (formValues.password && formValues.newPassword && dbUser.password) {
       const passwordMatch = await comparePasswords(formValues.password, dbUser.password);
 
@@ -53,13 +63,10 @@ export async function updateUserAction(values: UserSchemaType) {
 
       const hashedPassword = await hashPassword(formValues.newPassword);
 
-      formValues.password = hashedPassword;
-      formValues.newPassword = undefined;
+      console.log("hashedPassword", hashedPassword);
     }
 
-    await UserServices.updateUser(user.id, {
-      ...formValues,
-    });
+    console.log("formValues", formValues);
 
     return { success: "User information updated" };
   } catch (error) {
@@ -67,7 +74,7 @@ export async function updateUserAction(values: UserSchemaType) {
   }
 }
 
-export async function updateUserPreferences(preferences: TPreferences) {
+export async function updateUserPreferencesAction(preferences: TPreferences) {
   try {
     const user = await getCurrentUser();
 

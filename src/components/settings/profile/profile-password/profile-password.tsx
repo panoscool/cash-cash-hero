@@ -1,8 +1,8 @@
 "use client";
 
 import { useAppContext } from "@/context/app-context";
-import { UserSchemaType } from "@/lib/schema/user";
-import { updateUserAction } from "@/server/actions/user";
+import { PasswordSchemaType } from "@/lib/schema/user";
+import { updateUserPasswordAction } from "@/server/actions/user";
 import { Card, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -13,9 +13,9 @@ export function ProfilePasswordForm() {
   const { enqueueNotification } = useAppContext();
   const [isPending, startTransition] = useTransition();
 
-  const onSubmit = async (data: UserSchemaType) => {
+  const onSubmit = async (data: PasswordSchemaType) => {
     startTransition(() => {
-      updateUserAction(data)
+      updateUserPasswordAction(data)
         .then((res) => {
           if (res.success) {
             router.refresh();

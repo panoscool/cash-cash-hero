@@ -59,25 +59,39 @@ export const features = [
   },
 ];
 
-export const faq = [
+export const faqs = [
   {
-    title: "Is my data shared with third parties?",
-    content:
-      "Your data isn’t shared with third-party services and is only used to support the features of the app.",
+    question: "How does expense splitting work?",
+    answer:
+      "You can assign a percentage split to each member in a group, and the app will automatically calculate who owes what.",
   },
   {
-    title: "How is this service funded if it's free?",
-    content:
-      "The app is free to use. Some users choose to support it through optional donations. While there are no premium features at the moment, additional options may be introduced in the future. The core tools will remain free.",
+    question: "Can I use the app for both personal and group expenses?",
+    answer:
+      "Absolutely! The app is designed to manage both personal finances and shared group expenses. You can keep some transactions private while sharing others with specific groups.",
   },
   {
-    title: "Can I use the app on multiple devices?",
-    content:
-      "Yes, the app works across multiple devices. Your data stays in sync whether you're using a phone, tablet, or computer.",
+    question: "Can I use the app on multiple devices?",
+    answer: "Yes, your data stays in sync across all your devices—phone, tablet, or computer.",
   },
   {
-    title: "How does this app compare to other financial tools?",
-    content:
-      "Many financial apps offer similar features, but this one focuses on simplicity and ease of use. It’s a lightweight tool for tracking spending—without the complexity, and without needing to connect a bank account or share sensitive information.",
+    question: "How does the vehicle service tracking feature work?",
+    answer:
+      "You can log and track vehicle maintenance activities, including oil changes, tire rotations, inspections, and more. Each entry lets you record dates, costs, and notes for future reference.",
+  },
+  {
+    question: "How is this service funded if it's free?",
+    answer:
+      "The app is free to use and supported by optional donations from users who want to contribute. There are no premium features right now, but any future upgrades will not compromise access to core tools, which will always remain free.",
+  },
+  {
+    question: "Is my data shared with third parties?",
+    answer:
+      "No. Your data is not shared with third parties and is only used to provide and improve features within the app.",
+  },
+  {
+    question: "How does this app compare to other financial tools?",
+    answer:
+      "Unlike many financial apps, this one focuses on simplicity and privacy. There’s no need to connect a bank account or share sensitive information—just a lightweight way to track spending and shared costs.",
   },
 ];

@@ -5,6 +5,7 @@ const PASSWORD_MIN_LENGTH = 8;
 export const UserSchema = z.object({
   name: z.optional(z.string()),
   email: z.optional(z.string().email()),
+  picture: z.optional(z.string().url()).nullable(),
 });
 
 export const PasswordSchema = z

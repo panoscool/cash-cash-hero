@@ -1,14 +1,14 @@
 "use client";
 
 import { InputField } from "@/components/input-field";
-import { PasswordSchema, PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
+import { PasswordSchema, PasswordSchemaType } from "@/lib/schema/user";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Grid } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 
 type Props = {
   isPending: boolean;
-  onUpdate: (data: UserSchemaType) => Promise<void>;
+  onUpdate: (data: PasswordSchemaType) => Promise<void>;
 };
 
 export function PasswordForm({ onUpdate, isPending }: Props) {

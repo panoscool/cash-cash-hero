@@ -8,7 +8,7 @@ import {
   Typography,
 } from "@mui/material";
 import React, { useState } from "react";
-import { faq, MAX_WIDTH, Section } from "./common";
+import { faqs, MAX_WIDTH, Section } from "./common";
 
 const FAQSection = () => {
   const [expanded, setExpanded] = useState<string | false>("panel1");
@@ -27,7 +27,7 @@ const FAQSection = () => {
           <Typography>Before you get started, here’s everything you might want to know.</Typography>
         </Box>
 
-        {faq.map((panel, index) => (
+        {faqs.map((panel, index) => (
           <Accordion
             key={`panel${index + 1}`}
             expanded={expanded === `panel${index + 1}`}
@@ -38,10 +38,10 @@ const FAQSection = () => {
               aria-controls={`panel${index + 1}a-content`}
               id={`panel${index + 1}a-header`}
             >
-              <Typography>{panel.title}</Typography>
+              <Typography>{panel.question}</Typography>
             </AccordionSummary>
             <AccordionDetails>
-              <Typography>{panel.content}</Typography>
+              <Typography>{panel.answer}</Typography>
             </AccordionDetails>
           </Accordion>
         ))}
