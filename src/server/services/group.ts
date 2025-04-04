@@ -20,15 +20,19 @@ export async function getGroups(userId: string | undefined) {
   }
 }
 
+// Overloads
+export async function getGroup(groupId: string, mode: "extended"): Promise<TGroupExtended | null>;
+export async function getGroup(groupId: string, mode: "basic"): Promise<TGroup | null>;
 export async function getGroup(
-  groupId: string
-): Promise<TGroup | TGroupExtended | null | undefined> {
+  groupId: string,
+  mode: "extended" | "basic"
+): Promise<TGroup | TGroupExtended | null> {
   try {
     const data = await Repository.getById(groupId);
 
     if (!data) return null;
 
-    if (data.members) {
+    if (mode === "extended" && data.members) {
       const users = await getUsersByIds(data.members.map((member) => member.user_id));
 
       if (!users) return null;

@@ -13,7 +13,7 @@ import { ExpensesSplits } from "./expenses-split";
 import { getSplitMembers } from "@/lib/utils/form";
 import { filterBySearch } from "@/lib/utils/filter-by-search";
 
-export const TransactionsList = ({ group }: { group: TGroup }) => {
+export const Transactions = ({ group }: { group: TGroup | null }) => {
   const { query } = useQs();
   const params = useParams<{ group_id: string }>();
   const [search, setSearch] = useState("");
@@ -40,7 +40,7 @@ export const TransactionsList = ({ group }: { group: TGroup }) => {
   const isSplitEnabled = getSplitMembers(group?.members as TMemberExtended[]).length > 1;
 
   return (
-    <Box pt={1} pb={8}>
+    <Box pb={8}>
       {isSplitEnabled && <ExpensesSplits group={group} transactions={filteredTransactions} />}
 
       <TransactionsFilters

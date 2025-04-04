@@ -18,19 +18,46 @@ const LoadingBox = styled(Box)(({ theme }) => ({
   justifyContent: "center",
   alignItems: "center",
   gap: theme.spacing(2),
+  minWidth: "240px",
 }));
 
-function Loading({ loading, title }: { loading: boolean; title?: string }) {
-  return (
-    <LoadingBackdrop open={loading}>
-      <LoadingBox>
-        <CircularProgress />
+type WithBackdrop = {
+  withBackdrop: true;
+  loading: boolean;
+  title?: string;
+};
 
-        <Typography variant="h6" component="div">
-          {title}
-        </Typography>
-      </LoadingBox>
-    </LoadingBackdrop>
+type WithoutBackdrop = {
+  withBackdrop?: false;
+  loading?: boolean;
+  title?: string;
+};
+
+type Props = WithBackdrop | WithoutBackdrop;
+
+function Loading({ loading, title = "Loading...", withBackdrop }: Props) {
+  if (withBackdrop) {
+    return (
+      <LoadingBackdrop open={loading}>
+        <LoadingBox>
+          <CircularProgress />
+
+          <Typography variant="h6" component="div">
+            {title}
+          </Typography>
+        </LoadingBox>
+      </LoadingBackdrop>
+    );
+  }
+
+  return (
+    <LoadingBox>
+      <CircularProgress sx={{ color: "text.secondary" }} />
+
+      <Typography component="div" color="text.secondary">
+        {title}
+      </Typography>
+    </LoadingBox>
   );
 }
 

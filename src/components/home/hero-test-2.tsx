@@ -24,7 +24,7 @@ const float = keyframes`
   100% { transform: translateY(0px); }
 `;
 
-export const HeroTest = () => {
+export const HeroTest2 = () => {
   const { mode } = useColorScheme();
   const isDark = mode === "dark";
 

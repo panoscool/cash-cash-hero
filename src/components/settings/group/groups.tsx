@@ -8,13 +8,14 @@ import Link from "next/link";
 import { GroupForm } from "./form";
 import GroupsTable from "./groups-table";
 import { MembersForm } from "./members/members-form";
+import Loading from "@/components/loading";
 
 export function Groups() {
   const { qs, query } = useQs();
   const groupId = parseFormQuery(query).id;
 
   const { data: groups } = useGroups();
-  const { data: group } = useGroup(groupId);
+  const { data: group, isLoading } = useGroup(groupId);
 
   return (
     <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
@@ -34,11 +35,11 @@ export function Groups() {
       <GroupsTable groups={groups} />
 
       <FormDialog form="group" title="Create group">
-        <GroupForm group={group} />
+        {isLoading ? <Loading /> : <GroupForm group={group} />}
       </FormDialog>
 
       <FormDialog title="Members" form="members">
-        <MembersForm group={group} />
+        {isLoading ? <Loading /> : <MembersForm group={group} />}
       </FormDialog>
     </Card>
   );

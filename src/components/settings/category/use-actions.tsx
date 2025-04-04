@@ -21,7 +21,7 @@ export function useActions() {
   const handleResponse = (data: { success?: string; error?: string }) => {
     if (data.success) {
       mutate(`/api/categories`);
-      router.push(qs({ category: undefined }), { scroll: false });
+      router.push(qs({ form: undefined }), { scroll: false });
 
       enqueueNotification({
         message: data.success,

@@ -11,7 +11,7 @@ import {
   useTheme,
 } from "@mui/material";
 
-export const HeroTest = () => {
+export const HeroTest1 = () => {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
 

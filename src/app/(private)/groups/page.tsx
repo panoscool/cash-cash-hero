@@ -1,9 +1,11 @@
-const GroupPage = () => {
+import { Container } from "@mui/material";
+
+const GroupsPage = () => {
   return (
-    <div>
+    <Container sx={{ pt: 2 }}>
       <h1>Group</h1>
-    </div>
+    </Container>
   );
 };
 
-export default GroupPage;
+export default GroupsPage;

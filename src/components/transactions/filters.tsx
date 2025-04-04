@@ -37,7 +37,7 @@ const DrawerContent = styled(Box)(({ theme }) => ({
 }));
 
 type Props = {
-  group: TGroup | TGroupExtended;
+  group: TGroup | null;
   categories: TCategory[];
   search: string;
   setSearch: React.Dispatch<React.SetStateAction<string>>;
@@ -111,7 +111,7 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
   const members = getSplitMembers(group?.members as TGroupExtended["members"]);
 
   return (
-    <Box mt={4} mb={2}>
+    <Box mb={2}>
       <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
         <InputField
           type="search"

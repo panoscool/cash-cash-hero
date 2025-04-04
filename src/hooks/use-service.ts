@@ -43,9 +43,9 @@ export function useGroup(groupId: string | null): TReturn<TGroupExtended> {
   };
 }
 
-export function useCategories(type?: string): TReturn<TCategory[]> {
+export function useCategories(): TReturn<TCategory[]> {
   const { data, error, isLoading, isValidating, mutate } = useSWR(
-    withParams("/api/categories", { type }),
+    "/api/categories",
     (url: string) => fetcher(url)
   );
 

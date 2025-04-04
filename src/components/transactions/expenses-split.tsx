@@ -3,7 +3,7 @@
 import { updateSettlementAction } from "@/server/actions/settlement";
 import { useAppContext } from "@/context/app-context";
 import { useSettlement } from "@/hooks/use-service";
-import { TGroup, TGroupExtended, TMemberExtended } from "@/lib/types/group";
+import { TGroup, TMemberExtended } from "@/lib/types/group";
 import { TExpense, TTransactionGrouped } from "@/lib/types/transaction";
 import { calculateExpensesSplit } from "@/lib/utils/calculate-expenses-split";
 import { formatCurrency } from "@/lib/utils/format-number";
@@ -27,7 +27,7 @@ import { useTransition } from "react";
 
 type Props = {
   transactions: TTransactionGrouped[];
-  group?: TGroup | TGroupExtended;
+  group: TGroup | null;
 };
 
 type TSplits = { user_id: string; name: string; amount: number };

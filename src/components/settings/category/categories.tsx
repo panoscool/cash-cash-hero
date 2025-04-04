@@ -7,13 +7,14 @@ import { useCategories, useCategory } from "@/hooks/use-service";
 import { CategoriesList } from "./categories-list";
 import { useQs } from "@/hooks/use-qs";
 import { parseFormQuery } from "@/lib/utils/query-params";
+import Loading from "@/components/loading";
 
 export function Categories() {
   const { qs, query } = useQs();
   const categoryId = parseFormQuery(query).id;
 
   const { data: categories } = useCategories();
-  const { data: category } = useCategory(categoryId);
+  const { data: category, isLoading } = useCategory(categoryId);
 
   return (
     <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
@@ -32,7 +33,7 @@ export function Categories() {
       <CategoriesList categories={categories} />
 
       <FormDialog form="category" title="Create category">
-        <CategoryForm category={category} />
+        {isLoading ? <Loading /> : <CategoryForm category={category} />}
       </FormDialog>
     </Card>
   );
