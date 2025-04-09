@@ -4,6 +4,8 @@ import { comparePasswords, hashPassword } from "@/lib/auth/core/crypto-utils";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { PasswordSchema, PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
 import { TPreferences } from "@/lib/types/user";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import * as UserServices from "@/server/services/user";
 
 export async function updateUserNameAction(values: UserSchemaType) {
@@ -17,7 +19,7 @@ export async function updateUserNameAction(values: UserSchemaType) {
     const user = await getCurrentUser();
 
     if (!user) {
-      return { error: "User not found" };
+      throw unauthorizedError();
     }
 
     const dbUser = await UserServices.getUserById(user.id);
@@ -27,8 +29,9 @@ export async function updateUserNameAction(values: UserSchemaType) {
     }
 
     return { success: "User information updated" };
-  } catch (error) {
-    throw error;
+  } catch (err) {
+    const { error } = handleError(err);
+    return { error: error.message, status: error.status };
   }
 }
 
@@ -69,8 +72,9 @@ export async function updateUserPasswordAction(values: PasswordSchemaType) {
     console.log("formValues", formValues);
 
     return { success: "User information updated" };
-  } catch (error) {
-    throw error;
+  } catch (err) {
+    const { error } = handleError(err);
+    return { error: error.message, status: error.status };
   }
 }
 
@@ -85,7 +89,8 @@ export async function updateUserPreferencesAction(preferences: TPreferences) {
     await UserServices.updateUserPreferences(user.id, preferences);
 
     return { success: "Preferences updated" };
-  } catch (error) {
-    throw error;
+  } catch (err) {
+    const { error } = handleError(err);
+    return { error: error.message, status: error.status };
   }
 }

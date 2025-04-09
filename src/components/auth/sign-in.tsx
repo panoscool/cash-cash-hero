@@ -1,6 +1,5 @@
 "use client";
 
-// import { loginAction } from "@/server/actions/auth";
 import { LoginSchema, LoginSchemaType } from "@/lib/schema/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Stack, Typography } from "@mui/material";
@@ -11,7 +10,7 @@ import { Controller, useForm } from "react-hook-form";
 import { InputField } from "@/components/input-field";
 import { Header } from "./header";
 import { Social } from "./social";
-import { loginAction } from "@/server/actions/auth";
+import { signinAction } from "@/server/actions/auth";
 
 const OAUTH_NOT_LINKED_ERROR = "OAuthAccountNotLinked";
 
@@ -35,13 +34,9 @@ export default function SignIn() {
 
   const onSubmit = (values: LoginSchemaType) => {
     startTransition(() => {
-      loginAction(values)
+      signinAction(values)
         .then((data) => {
-          if (data?.error) {
-            console.log("LOGIN_ERROR", data);
-          }
-
-          if (data?.reason === "otp_sent") {
+          if (data && "reason" in data && data.reason === "otp_sent") {
             setShowOtp(true);
           }
         })

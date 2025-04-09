@@ -1,67 +1,47 @@
 import "server-only";
 
 import * as Repository from "../repository/user";
-import { mapUserForResponse } from "@/lib/utils/mappers";
+import { mapUserForResponse } from "@/lib/utils/mappers/user";
 import { UserSchemaType } from "@/lib/schema/user";
 import { TPreferences } from "@/lib/types/user";
 import { RegisterSchemaType } from "@/lib/schema/auth";
+import dbConnect from "@/config/db-connect";
 
 export async function getUsersByIds(userIds: string[]) {
-  try {
-    const data = await Repository.getAllByIds(userIds);
+  await dbConnect();
+  const data = await Repository.getAllByIds(userIds);
 
-    return data.map(mapUserForResponse);
-  } catch (error) {
-    console.error("getUsers", error);
-  }
+  return data.map(mapUserForResponse);
 }
 
 export async function getUserById(id: string) {
-  try {
-    return await Repository.getById(id);
-  } catch (error) {
-    console.error("getUser", error);
-  }
+  await dbConnect();
+  return await Repository.getById(id);
 }
 
 export async function getUserByEmail(email: string) {
-  try {
-    return await Repository.getByEmail(email);
-  } catch (error) {
-    console.error("getUserByEmail", error);
-  }
+  await dbConnect();
+  return await Repository.getByEmail(email);
 }
 
 export async function getUsersByEmail(emails: string[]) {
-  try {
-    const data = await Repository.getAllByEmails(emails);
+  await dbConnect();
+  const data = await Repository.getAllByEmails(emails);
 
-    return data.map(mapUserForResponse);
-  } catch (error) {
-    console.error("getUsersByEmail", error);
-  }
+  return data.map(mapUserForResponse);
 }
 
 export async function createUser(values: RegisterSchemaType) {
-  try {
-    return await Repository.create(values);
-  } catch (error) {
-    console.error("createUser", error);
-  }
+  await dbConnect();
+  return await Repository.create(values);
 }
 
 export async function updateUser(id: string, values: UserSchemaType) {
-  try {
-    await Repository.updateById(id, values);
-  } catch (error) {
-    console.error("updateUser", error);
-  }
+  await dbConnect();
+  await Repository.updateById(id, values);
 }
 
 export async function updateUserPreferences(id: string, preferences: TPreferences) {
-  try {
-    await Repository.updatePreferences(id, preferences);
-  } catch (error) {
-    console.error("updateUserPreferences", error);
-  }
+  await dbConnect();
+  await Repository.updatePreferences(id, preferences);
 }

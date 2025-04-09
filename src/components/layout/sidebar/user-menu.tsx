@@ -3,7 +3,7 @@
 import ThemeModeSwitcher from "@/components/theme-mode/theme-mode-switcher";
 import { FullUser } from "@/lib/auth/current-user";
 import { getInitials } from "@/lib/utils/text-transform";
-import { logOutAction } from "@/server/actions/auth";
+import { signoutAction } from "@/server/actions/auth";
 import { ExitToAppOutlined, PersonOutline, SettingsOutlined } from "@mui/icons-material";
 import { Avatar, Button, Divider, Menu, MenuItem, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
@@ -130,7 +130,7 @@ const UserMenu = ({ user }: { user: FullUser | null }) => {
         <MenuItem
           onClick={async () => {
             handleClose();
-            await logOutAction();
+            await signoutAction();
           }}
         >
           <ItemWrapper>

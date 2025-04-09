@@ -6,7 +6,7 @@ const OTP_EXPIRATION_SECONDS = 600;
 // Two minutes in seconds cool down period before sending another OTP
 const OTP_COOLDOWN_SECONDS = 120;
 
-export async function generateAndStoreOTP(email: string) {
+export async function createOTP(email: string) {
   const existingCooldown = await redisClient.get(`otpcooldown:${email}`);
 
   if (existingCooldown) {

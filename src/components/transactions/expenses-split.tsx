@@ -7,7 +7,7 @@ import { TGroup, TMemberExtended } from "@/lib/types/group";
 import { TExpense, TTransactionGrouped } from "@/lib/types/transaction";
 import { calculateExpensesSplit } from "@/lib/utils/calculate-expenses-split";
 import { formatCurrency } from "@/lib/utils/format-number";
-import { mapUserNameToSplits } from "@/lib/utils/mappers";
+import { mapUserNameToSplits } from "@/lib/utils/mappers/transaction";
 import {
   Accordion,
   AccordionDetails,

@@ -5,8 +5,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  const user = await getCurrentUser();
+
   try {
-    const user = await getCurrentUser();
     const { year, period }: { year: string; period?: string } = parseQuery(
       request.nextUrl.searchParams
     );

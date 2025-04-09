@@ -1,19 +1,23 @@
 "use client";
 
-// import { registerAction } from "@/server/actions/auth";
+import { InputField } from "@/components/input-field";
+import { useAppContext } from "@/context/app-context";
+import { useQs } from "@/hooks/use-qs";
 import { RegisterSchema, RegisterSchemaType } from "@/lib/schema/auth";
+import { signupAction } from "@/server/actions/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Stack, Typography } from "@mui/material";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { InputField } from "@/components/input-field";
 import { Header } from "./header";
 import { Social } from "./social";
-import { registerAction } from "@/server/actions/auth";
 
 export default function SignUp() {
-  const [showOtp, setShowOtp] = useState(false);
+  const router = useRouter();
+  const { qs, query } = useQs();
+  const { enqueueNotification } = useAppContext();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<RegisterSchemaType>({
@@ -28,20 +32,21 @@ export default function SignUp() {
 
   const onSubmit = (values: RegisterSchemaType) => {
     startTransition(() => {
-      registerAction(values)
+      signupAction(values)
         .then((data) => {
-          if (data?.error) {
-            console.log("REGISTER_ERROR", data);
-          }
-          if (data?.reason === "otp_sent") {
-            setShowOtp(true);
+          if (data && "reason" in data && data.reason === "otp_sent") {
+            router.push(qs({ otp_step: true }));
+            enqueueNotification({ message: "OTP sent", options: { variant: "info" } });
           }
         })
         .catch((err) => {
           console.error("AUTH_ERROR", err);
+          enqueueNotification({ message: "An error occurred", options: { variant: "error" } });
         });
     });
   };
+
+  const showOtp = query.otp_step;
 
   return (
     <Stack noValidate component="form" spacing={2} onSubmit={form.handleSubmit(onSubmit)}>

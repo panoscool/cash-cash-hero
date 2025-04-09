@@ -5,8 +5,9 @@ import { getTransactionsGrouped } from "@/server/services/transaction";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {
+  const user = await getCurrentUser();
+
   try {
-    const user = await getCurrentUser();
     const query: TQuery = parseQuery(request.nextUrl.searchParams);
 
     if (!user) {

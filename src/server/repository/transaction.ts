@@ -10,6 +10,7 @@ import {
   TTransactionTotalPerType,
   TTransactionUserTotal,
 } from "../../lib/types/transaction";
+import dbConnect from "@/config/db-connect";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -18,6 +19,7 @@ function GET_BY_ID(id: string) {
 export async function create(
   transaction: TWithUserId<TransactionSchemaType>
 ): Promise<ITransaction> {
+  await dbConnect();
   return await TransactionModel.create({
     _id: crypto.randomUUID(),
     user_id: transaction.user_id,
@@ -38,6 +40,7 @@ export async function updateById(
   id: string,
   transaction: TWithUserId<TransactionSchemaType>
 ): Promise<ITransaction | null> {
+  await dbConnect();
   return await TransactionModel.findOneAndUpdate(
     GET_BY_ID(id),
     {
@@ -59,20 +62,24 @@ export async function updateById(
 }
 
 export async function removeById(id: string): Promise<ITransaction | null> {
+  await dbConnect();
   return await TransactionModel.findOneAndDelete(GET_BY_ID(id));
 }
 
 export async function getById(id: string): Promise<ITransaction | null> {
+  await dbConnect();
   return await TransactionModel.findOne(GET_BY_ID(id));
 }
 
 export async function getAllByUserId(userId: string): Promise<ITransaction[]> {
+  await dbConnect();
   const query = { user_id: { $eq: userId } };
 
   return await TransactionModel.find(query);
 }
 
 export async function getAllByGroupId(groupId: string): Promise<ITransaction[]> {
+  await dbConnect();
   const query = { group_id: { $eq: groupId } };
 
   return await TransactionModel.find(query);
@@ -82,6 +89,7 @@ export async function getGroupedTransactions(
   groupId: string,
   params: TQuery
 ): Promise<ITransactionGrouped[]> {
+  await dbConnect();
   const { member, category, type, from, to } = params;
 
   const query: FilterQuery<ITransaction> = {
@@ -146,6 +154,7 @@ export async function getTotalAmountPerDayAndPeriod(
   groupId: string,
   date: TDateRange
 ): Promise<TTransactionDailyTotal[]> {
+  await dbConnect();
   return await TransactionModel.aggregate([
     {
       $match: {
@@ -192,6 +201,7 @@ export async function getTotalAmountPerCategoryAndPeriod(
   type: ETransactionType,
   date: TDateRange
 ): Promise<TTransactionCategoryTotal[]> {
+  await dbConnect();
   return await TransactionModel.aggregate([
     {
       $match: {
@@ -228,6 +238,7 @@ export async function getTotalAmountPerTypeAndPeriod(
   groupId: string,
   date: TDateRange
 ): Promise<TTransactionTotalPerType> {
+  await dbConnect();
   const results = await TransactionModel.aggregate([
     {
       $match: {
@@ -272,6 +283,7 @@ export async function getTotalAmountPerUserAndPeriod(
   groupId: string,
   date: TDateRange
 ): Promise<TTransactionUserTotal[]> {
+  await dbConnect();
   return await TransactionModel.aggregate([
     {
       $match: {

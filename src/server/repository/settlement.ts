@@ -1,7 +1,9 @@
 import SettlementModel from "@/server/models/settlement";
 import { TSettlementCreate, TSettlementUpdate } from "@/lib/types/settlements";
+import dbConnect from "@/config/db-connect";
 
 export async function create(data: TSettlementCreate) {
+  await dbConnect();
   return await SettlementModel.create({
     group_id: data.group_id,
     year: data.year,
@@ -12,6 +14,7 @@ export async function create(data: TSettlementCreate) {
 }
 
 export async function update(data: TSettlementUpdate) {
+  await dbConnect();
   return await SettlementModel.findOneAndUpdate(
     {
       group_id: { $eq: data.group_id },
@@ -31,6 +34,7 @@ export async function update(data: TSettlementUpdate) {
 }
 
 export async function getByGroupIdAndYear(groupId: string, year: string) {
+  await dbConnect();
   return await SettlementModel.findOne({
     group_id: { $eq: groupId },
     year: { $eq: year },
@@ -38,6 +42,7 @@ export async function getByGroupIdAndYear(groupId: string, year: string) {
 }
 
 export async function getByGroupIdAndPeriod(groupId: string, year: string, period: string) {
+  await dbConnect();
   return await SettlementModel.findOne({
     group_id: { $eq: groupId },
     year: { $eq: year },

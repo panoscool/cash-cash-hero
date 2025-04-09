@@ -1,27 +1,36 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { getGroup } from "@/server/services/group";
+import { TGroup, TGroupExtended } from "@/lib/types/group";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { unauthorizedError } from "@/lib/utils/errors/type-error";
+import { mapGroupForResponse } from "@/lib/utils/mappers/group";
+import { getGroup, getGroupExtended } from "@/server/services/group";
 import { NextResponse, type NextRequest } from "next/server";
 
-export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
-  const params = await props.params;
-  try {
-    const user = await getCurrentUser();
+type Params = { id: string; extended: boolean };
 
+export async function GET(request: NextRequest, props: { params: Promise<Params> }) {
+  const params = await props.params;
+  const user = await getCurrentUser();
+
+  try {
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      throw unauthorizedError("Unauthorized");
     }
 
-    const group = await getGroup(params.id);
+    let data: TGroup | TGroupExtended;
+    if (params.extended) {
+      data = await getGroupExtended(params.id);
+    } else {
+      const group = await getGroup(params.id);
+      data = mapGroupForResponse(group);
+    }
 
     return NextResponse.json(
-      { data: group },
+      { data: data },
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
-  } catch (error) {
-    console.error("Error fetching group:", error);
-    return NextResponse.json(
-      { error: "Internal Server Error" },
-      { status: 500, headers: { "Content-Type": "application/json" } }
-    );
+  } catch (err) {
+    const { error } = handleError(err);
+    return NextResponse.json({ error: error.message }, { status: error.status });
   }
 }

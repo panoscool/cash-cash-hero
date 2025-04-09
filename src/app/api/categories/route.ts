@@ -1,4 +1,7 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { unauthorizedError } from "@/lib/utils/errors/type-error";
+import { mapCategoryForResponse } from "@/lib/utils/mappers/category";
 import { getCategories } from "@/server/services/category";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -8,20 +11,17 @@ export async function GET(request: NextRequest) {
     const query = Object.fromEntries(request.nextUrl.searchParams);
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      throw unauthorizedError("Unauthorized");
     }
 
     const categories = await getCategories(user.id, query.type);
 
     return NextResponse.json(
-      { data: categories },
+      { data: categories.map(mapCategoryForResponse) },
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
-  } catch (error) {
-    console.error("Error fetching categories:", error);
-    return NextResponse.json(
-      { error: "Internal Server Error" },
-      { status: 500, headers: { "Content-Type": "application/json" } }
-    );
+  } catch (err) {
+    const { error } = handleError(err);
+    return NextResponse.json({ error: error.message }, { status: error.status });
   }
 }

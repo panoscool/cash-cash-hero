@@ -1,3 +1,4 @@
+import { UserSession } from "@/lib/auth/core/cookies";
 import { model, Model, models, Schema, Document } from "mongoose";
 
 export interface IUser {
@@ -6,6 +7,7 @@ export interface IUser {
   email: string;
   password: string | null;
   picture: string | null;
+  role: UserSession["role"];
   preferences: {
     group: string | undefined;
     category: string | undefined;
@@ -19,6 +21,7 @@ const UserSchema: Schema = new Schema(
     email: { type: String, required: true, lowercase: true, trim: true, unique: true, index: true },
     password: { type: String, required: false, trim: true, default: null },
     picture: { type: String, default: null },
+    role: { type: String, enum: ["user", "admin"], default: "user" },
     preferences: {
       group: { type: String, default: undefined },
       category: { type: String, default: undefined },
@@ -27,6 +30,22 @@ const UserSchema: Schema = new Schema(
   },
   {
     timestamps: true,
+    toJSON: {
+      virtuals: true,
+      transform(doc, ret) {
+        ret.id = ret._id.toString();
+        delete ret._id;
+        delete ret.__v;
+      },
+    },
+    toObject: {
+      virtuals: true,
+      transform(doc, ret) {
+        ret.id = ret._id.toString();
+        delete ret._id;
+        delete ret.__v;
+      },
+    },
   }
 );
 

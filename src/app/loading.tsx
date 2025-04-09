@@ -1,4 +1,4 @@
-import Loading from "@/components/loading/loading";
+import Loading from "@/components/loading";
 
 const LoadingPage = () => {
   return <Loading />;

@@ -3,7 +3,7 @@ import { Container } from "@mui/material";
 
 const DashboardPage = () => {
   return (
-    <Container sx={{ pt: 2 }}>
+    <Container maxWidth="xl" sx={{ pt: 2 }}>
       <Dashboard />
     </Container>
   );

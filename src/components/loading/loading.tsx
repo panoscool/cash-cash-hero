@@ -6,20 +6,12 @@ import { Box, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useEffect, useState } from "react";
 
-const Wrapper = styled(Box)(({ theme }) => ({
-  position: "absolute",
-  inset: 0,
-  zIndex: 9999,
-  textAlign: "center",
+const Wrapper = styled(Box)(({}) => ({
+  height: "calc(100vh - 64px)",
   display: "flex",
   flexDirection: "column",
   justifyContent: "center",
   alignItems: "center",
-  backgroundColor: "#fff",
-  ...theme.applyStyles("dark", {
-    backgroundColor: "rgba(0, 0, 0, 0.9)",
-    backdropFilter: "blur(10px)",
-  }),
 }));
 
 const CoinsWrapper = styled(Box)(({}) => ({

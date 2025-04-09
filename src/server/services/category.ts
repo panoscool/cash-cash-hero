@@ -1,61 +1,51 @@
 import "server-only";
 
-import { mapCategoryForResponse } from "@/lib/utils/mappers";
 import * as Repository from "../repository/category";
 import { CategorySchemaType } from "@/lib/schema/category";
+import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
 
-export async function getCategories(userId: string | undefined, type?: string) {
-  if (!userId) return [];
-
-  try {
-    const data = await Repository.getAll(userId, type);
-
-    return data.map(mapCategoryForResponse);
-  } catch (error) {
-    console.error("getCategories", error);
-  }
+export async function getCategories(userId: string, type?: string) {
+  return await Repository.getAll(userId, type);
 }
 
 export async function getCategory(id: string) {
-  try {
-    const data = await Repository.getById(id);
+  const data = await Repository.getById(id);
 
-    if (!data) return null;
-
-    return mapCategoryForResponse(data);
-  } catch (error) {
-    console.error("getCategory", error);
+  if (!data) {
+    throw notFoundError("Category not found");
   }
+
+  return data;
 }
 
 export async function createCategory(userId: string, category: CategorySchemaType) {
-  if (!userId) return { error: "User not found" };
-
-  try {
-    const data = await Repository.create({ ...category, user_id: userId });
-
-    return mapCategoryForResponse(data);
-  } catch (error) {
-    console.error("createCategory", error);
-  }
+  return await Repository.create({ ...category, user_id: userId });
 }
 
-export async function updateCategory(id: string, category: CategorySchemaType) {
-  try {
-    const data = await Repository.updateById(id, category);
+export async function updateCategory(userId: string, id: string, category: CategorySchemaType) {
+  const foundCategory = await Repository.getById(id);
 
-    if (!data) return null;
-
-    return mapCategoryForResponse(data);
-  } catch (error) {
-    console.error("updateCategory", error);
+  if (!foundCategory) {
+    throw notFoundError("Category not found");
   }
+
+  if (userId !== foundCategory.user_id) {
+    throw forbiddenError("You are not allowed to update this category");
+  }
+
+  return await Repository.updateById(id, category);
 }
 
-export async function deleteCategory(id: string) {
-  try {
-    await Repository.removeById(id);
-  } catch (error) {
-    console.error("deleteCategory", error);
+export async function deleteCategory(userId: string, id: string) {
+  const foundCategory = await Repository.getById(id);
+
+  if (!foundCategory) {
+    throw notFoundError("Category not found");
   }
+
+  if (userId !== foundCategory.user_id) {
+    throw forbiddenError("You are not allowed to update this category");
+  }
+
+  return await Repository.removeById(id);
 }

@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { redirect } from "next/navigation";
 
 export default async function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const user = await getCurrentUser({ withFullUser: true });
+  const user = await getCurrentUser({ withFullUser: true, withRedirect: true });
 
   if (!user) {
     redirect("/sign-in");

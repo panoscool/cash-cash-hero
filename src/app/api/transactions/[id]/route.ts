@@ -4,9 +4,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  try {
-    const user = await getCurrentUser();
+  const user = await getCurrentUser();
 
+  try {
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

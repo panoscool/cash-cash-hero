@@ -1,129 +1,127 @@
 import "server-only";
 
-import * as Repository from "../repository/group";
-import { mapGroupForResponse, mapUserDetailsToGroup } from "@/lib/utils/mappers";
 import { GroupMemberSchemaType, GroupSchemaType } from "@/lib/schema/group";
-import { getUsersByIds, getUsersByEmail } from "./user";
+import { EGroupType } from "@/lib/types/group";
+import { badRequestError, forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
+import { mapGroupForResponse, mapUserDetailsToGroup } from "@/lib/utils/mappers/group";
 import { validateTotalPercentage } from "@/lib/utils/validate-percentage";
-import { EGroupType, TGroup, TGroupExtended } from "@/lib/types/group";
+import * as Repository from "../repository/group";
+import { getUsersByEmail, getUsersByIds } from "./user";
 
-export async function getGroups(userId: string | undefined) {
-  if (!userId) return [];
-
-  try {
-    const data = await Repository.getAll(userId);
-
-    return data.map(mapGroupForResponse);
-  } catch (error) {
-    console.error("getGroups", error);
-    throw error;
-  }
+export async function getGroups(userId: string) {
+  return await Repository.getAll(userId);
 }
 
-// Overloads
-export async function getGroup(groupId: string, mode: "extended"): Promise<TGroupExtended | null>;
-export async function getGroup(groupId: string, mode: "basic"): Promise<TGroup | null>;
-export async function getGroup(
-  groupId: string,
-  mode: "extended" | "basic"
-): Promise<TGroup | TGroupExtended | null> {
-  try {
-    const data = await Repository.getById(groupId);
+export async function getGroup(groupId: string) {
+  const data = await Repository.getById(groupId);
 
-    if (!data) return null;
-
-    if (mode === "extended" && data.members) {
-      const users = await getUsersByIds(data.members.map((member) => member.user_id));
-
-      if (!users) return null;
-
-      return mapUserDetailsToGroup(mapGroupForResponse(data), users);
-    }
-
-    return mapGroupForResponse(data);
-  } catch (error) {
-    console.error("getGroup", error);
-    throw error;
+  if (!data) {
+    throw notFoundError("Group not found");
   }
+
+  return data;
 }
 
 export async function createGroup(userId: string, values: GroupSchemaType) {
-  try {
-    const isShared = values.type === EGroupType.Shared;
+  const isShared = values.type === EGroupType.Shared;
 
-    const payload = {
-      ...values,
-      members: isShared ? [{ user_id: userId, expense_split_percentage: 100 }] : null,
-      user_id: userId,
+  const payload = {
+    ...values,
+    members: isShared ? [{ user_id: userId, expense_split_percentage: 100 }] : null,
+    user_id: userId,
+  };
+  return await Repository.create(payload);
+}
+
+export async function updateGroup(userId: string, id: string, values: GroupSchemaType) {
+  const foundGroup = await Repository.getById(id);
+
+  if (!foundGroup) {
+    throw notFoundError("Category not found");
+  }
+
+  if (userId !== foundGroup.user_id) {
+    throw forbiddenError("You are not allowed to update this group");
+  }
+
+  return await Repository.updateById(id, values);
+}
+
+export async function deleteGroup(userId: string, groupId: string) {
+  const group = await Repository.getById(groupId);
+
+  if (!group) {
+    throw notFoundError("Group not found");
+  }
+
+  if (userId !== group.user_id) {
+    throw forbiddenError("You are not allowed to update this group");
+  }
+
+  return await Repository.removeById(groupId);
+}
+
+export async function addOrUpdateMembers(
+  userId: string,
+  groupId: string,
+  members: GroupMemberSchemaType[]
+) {
+  const group = await Repository.getById(groupId);
+
+  if (!group) {
+    throw notFoundError("Group not found");
+  }
+
+  if (userId !== group.user_id) {
+    throw forbiddenError("You are not allowed to update this group");
+  }
+
+  const { isValid, difference } = validateTotalPercentage(members);
+
+  if (!isValid) {
+    throw badRequestError(
+      `Total expense split percentage is ${
+        difference > 0 ? "exceeds by" : "short by"
+      } ${Math.abs(difference)}%`
+    );
+  }
+
+  const emails = members.map((member) => member.email);
+  const users = await getUsersByEmail(emails);
+
+  if (!users || users.length === 0) {
+    return { error: "Users with the provided emails do not exist" };
+  }
+
+  if (users.length !== members.length) {
+    const missingEmails = emails.filter((email) => !users.some((user) => user.email === email));
+
+    return { error: `Users with the following emails do not exist: ${missingEmails.join(", ")}` };
+  }
+
+  const emailToUserIdMap = new Map(users.map((user) => [user.email, user.id]));
+
+  const structuredMembers = members.map((member) => {
+    const userId = emailToUserIdMap.get(member.email);
+    return {
+      user_id: userId as string,
+      expense_split_percentage: member.expense_split_percentage,
     };
-    const group = await Repository.create(payload);
+  });
 
-    return mapGroupForResponse(group);
-  } catch (error) {
-    console.error("createGroup", error);
-    throw error;
-  }
+  return await Repository.addOrUpdateMembers(groupId, structuredMembers);
 }
 
-export async function updateGroup(id: string, values: GroupSchemaType) {
-  try {
-    const group = await Repository.updateById(id, values);
+export async function getGroupExtended(groupId: string) {
+  const data = await Repository.getById(groupId);
 
-    if (!group) return null;
-
-    return mapGroupForResponse(group);
-  } catch (error) {
-    console.error("updateGroup", error);
+  if (!data || !data.members) {
+    throw notFoundError("Group or members not found");
   }
-}
 
-export async function deleteGroup(groupId: string) {
-  try {
-    return await Repository.removeById(groupId);
-  } catch (error) {
-    console.error("deleteGroup", error);
-    throw error;
-  }
-}
+  const users = await getUsersByIds(data.members.map((member) => member.user_id));
 
-export async function addOrUpdateMembers(groupId: string, members: GroupMemberSchemaType[]) {
-  try {
-    const { isValid, difference } = validateTotalPercentage(members);
+  if (!users) throw notFoundError("Users not found");
 
-    if (!isValid) {
-      return {
-        error: `Total expense split percentage is ${
-          difference > 0 ? "exceeds by" : "short by"
-        } ${Math.abs(difference)}%`,
-      };
-    }
-
-    const emails = members.map((member) => member.email);
-    const users = await getUsersByEmail(emails);
-
-    if (!users || users.length === 0) {
-      return { error: "Users with the provided emails do not exist" };
-    }
-
-    if (users.length !== members.length) {
-      const missingEmails = emails.filter((email) => !users.some((user) => user.email === email));
-
-      return { error: `Users with the following emails do not exist: ${missingEmails.join(", ")}` };
-    }
-
-    const emailToUserIdMap = new Map(users.map((user) => [user.email, user.id]));
-
-    const structuredMembers = members.map((member) => {
-      const userId = emailToUserIdMap.get(member.email);
-      return {
-        user_id: userId as string,
-        expense_split_percentage: member.expense_split_percentage,
-      };
-    });
-
-    await Repository.addOrUpdateMembers(groupId, structuredMembers);
-  } catch (error) {
-    console.error("addOrUpdateMembers", error);
-    throw error;
-  }
+  return mapUserDetailsToGroup(mapGroupForResponse(data), users);
 }

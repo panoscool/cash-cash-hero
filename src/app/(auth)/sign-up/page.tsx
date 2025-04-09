@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<Loading loading />}>
+    <Suspense fallback={<Loading />}>
       <SignUp />
     </Suspense>
   );

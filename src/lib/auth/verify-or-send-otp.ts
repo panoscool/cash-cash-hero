@@ -1,5 +1,5 @@
 import { sendOtpEmail } from "@/server/services/mail";
-import { deleteOTP, generateAndStoreOTP, getOTP, getTTL, validateOTP } from "./core/otp";
+import { deleteOTP, createOTP, getOTP, getTTL, validateOTP } from "./core/otp";
 
 type OtpResult =
   | { ok: true }
@@ -26,7 +26,7 @@ export async function verifyOrSendOtp(email: string, otp?: string): Promise<OtpR
       };
     }
 
-    const newOtp = await generateAndStoreOTP(email);
+    const newOtp = await createOTP(email);
     await sendOtpEmail(email, newOtp);
 
     const ttl = await getTTL(email);

@@ -2,16 +2,18 @@
 
 import Cloudinary from "@/config/cloudinary";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import { updateUser } from "@/server/services/user";
 
 export async function uploadImageAction(base64: string) {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    throw unauthorizedError();
+  }
+
   try {
-    const user = await getCurrentUser();
-
-    if (!user) {
-      return { error: "User not found" };
-    }
-
     const uploaded = await Cloudinary.uploader.upload(base64, {
       resource_type: "image",
       format: "webp",
@@ -36,8 +38,9 @@ export async function uploadImageAction(base64: string) {
     await updateUser(user.id, { picture: uploaded.eager[0]?.secure_url || uploaded.secure_url });
 
     return { success: "Image uploaded successfully" };
-  } catch (error) {
-    throw error;
+  } catch (err) {
+    const { error } = handleError(err);
+    return { error: error.message, status: error.status };
   }
 }
 
@@ -46,7 +49,7 @@ export async function deleteImageAction() {
     const user = await getCurrentUser();
 
     if (!user) {
-      return { error: "User not found" };
+      throw unauthorizedError();
     }
 
     await Cloudinary.uploader.destroy(`user_images/${user.id}`);
@@ -54,7 +57,8 @@ export async function deleteImageAction() {
     await updateUser(user.id, { picture: null });
 
     return { success: "Image deleted successfully" };
-  } catch (error) {
-    throw error;
+  } catch (err) {
+    const { error } = handleError(err);
+    return { error: error.message, status: error.status };
   }
 }

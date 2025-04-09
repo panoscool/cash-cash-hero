@@ -56,7 +56,7 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
   const formValues = form.watch();
 
   const { data: groups } = useGroups();
-  const { data: categories } = useCategories(formValues.type);
+  const { data: categories } = useCategories(); // TODO: filter by transaction type
   const { data: group } = useGroup(formValues.group_id);
 
   const members = getSplitMembers(group?.members);

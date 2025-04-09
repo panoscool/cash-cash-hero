@@ -1,14 +1,12 @@
 "use server";
 
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { TransactionSchema, TransactionSchemaType } from "@/lib/schema/transaction";
 import { ETransactionType } from "@/lib/types/transaction";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import * as TransactionServices from "@/server/services/transaction";
-import * as SettlementService from "@/server/services/settlement";
-import * as GroupService from "@/server/services/group";
 import { revalidatePath } from "next/cache";
-import { EGroupType } from "@/lib/types/group";
-import dayjs from "dayjs";
-import { getCurrentUser } from "@/lib/auth/current-user";
 
 export async function createTransactionAction(values: TransactionSchemaType) {
   try {
@@ -21,39 +19,21 @@ export async function createTransactionAction(values: TransactionSchemaType) {
     const user = await getCurrentUser();
 
     if (!user) {
-      return { error: "User not found" };
+      throw unauthorizedError();
     }
 
-    await TransactionServices.createTransaction({
+    await TransactionServices.createTransaction(user.id, {
       ...data,
       user_id: data?.user_id || user.id,
       created_by: user.id,
     });
 
-    const group = await GroupService.getGroup(data.group_id);
-
-    if (data.type === ETransactionType.Expense && group?.type === EGroupType.Shared) {
-      const existingSettlement = await SettlementService.getSettlement(
-        data.group_id,
-        dayjs(data.date).format("YYYY"),
-        dayjs(data.date).format("YYYY-MM")
-      );
-
-      if (!existingSettlement) {
-        await SettlementService.createSettlement({
-          group_id: data.group_id,
-          year: dayjs(data.date).format("YYYY"),
-          periods: [{ period: dayjs(data.date).format("YYYY-MM"), is_settled: false }],
-          created_by: user.id,
-        });
-      }
-    }
-
     revalidatePath("/groups");
 
     return { success: "Transaction created successfully" };
-  } catch (error) {
-    throw error;
+  } catch (err) {
+    const { error } = handleError(err);
+    return { error: error.message, status: error.status };
   }
 }
 
@@ -68,10 +48,10 @@ export async function updateTransactionAction(id: string, values: TransactionSch
     const user = await getCurrentUser();
 
     if (!user) {
-      return { error: "User not found" };
+      throw unauthorizedError();
     }
 
-    await TransactionServices.updateTransaction(id, {
+    await TransactionServices.updateTransaction(user.id, id, {
       ...data,
       user_id: data?.user_id || user.id,
       expense_split: data.type === ETransactionType.Expense ? data.expense_split : null,
@@ -81,8 +61,9 @@ export async function updateTransactionAction(id: string, values: TransactionSch
     revalidatePath("/groups");
 
     return { success: "Transaction updated successfully" };
-  } catch (error) {
-    throw error;
+  } catch (err) {
+    const { error } = handleError(err);
+    return { error: error.message, status: error.status };
   }
 }
 
@@ -91,15 +72,16 @@ export async function deleteTransactionAction(id: string) {
     const user = await getCurrentUser();
 
     if (!user) {
-      return { error: "User not found" };
+      throw unauthorizedError();
     }
 
-    await TransactionServices.deleteTransaction(id);
+    await TransactionServices.deleteTransaction(user.id, id);
 
     revalidatePath("/groups");
 
     return { success: "Transaction deleted successfully" };
-  } catch (error) {
-    throw error;
+  } catch (err) {
+    const { error } = handleError(err);
+    return { error: error.message, status: error.status };
   }
 }
