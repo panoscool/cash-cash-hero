@@ -4,13 +4,15 @@ import { useAppContext } from "@/context/app-context";
 import { ResetPasswordSchema, ResetPasswordSchemaType } from "@/lib/schema/auth";
 import { resetPasswordAction } from "@/server/actions/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, FormControl, FormLabel, Stack, TextField } from "@mui/material";
-import { useSearchParams } from "next/navigation";
+import { Button, Stack } from "@mui/material";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import { InputField } from "../input-field";
 import { Header } from "./header";
 
 export function ResetPassword() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
   const { enqueueNotification } = useAppContext();
@@ -20,6 +22,7 @@ export function ResetPassword() {
     resolver: zodResolver(ResetPasswordSchema),
     defaultValues: {
       password: "",
+      confirmPassword: "",
     },
   });
 
@@ -27,6 +30,9 @@ export function ResetPassword() {
     startTransition(() => {
       resetPasswordAction(values, token)
         .then((data) => {
+          if (data && data.redirect) {
+            router.push(data.redirect);
+          }
           if (data.error) {
             enqueueNotification({ message: data.error, options: { variant: "error" } });
           } else {
@@ -41,18 +47,39 @@ export function ResetPassword() {
   };
 
   return (
-    <Stack component="form" spacing={2} onSubmit={form.handleSubmit(onSubmit)}>
+    <Stack noValidate component="form" spacing={2} onSubmit={form.handleSubmit(onSubmit)}>
       <Header label="Reset password" />
 
-      <FormControl>
-        <FormLabel htmlFor="password">Email</FormLabel>
-        <TextField
-          type="password"
-          {...form.register("password")}
-          error={Boolean(form.formState.errors.password)}
-          helperText={form.formState.errors.password?.message}
-        />
-      </FormControl>
+      <Controller
+        name="password"
+        control={form.control}
+        render={({ field: { onChange, value }, formState }) => (
+          <InputField
+            name="password"
+            type="password"
+            label="New password"
+            value={value}
+            onChange={onChange}
+            error={Boolean(formState.errors.password)}
+            helperText={formState.errors.password?.message}
+          />
+        )}
+      />
+      <Controller
+        name="confirmPassword"
+        control={form.control}
+        render={({ field: { onChange, value }, formState }) => (
+          <InputField
+            name="confirmPassword"
+            type="password"
+            label="Confirm password"
+            value={value}
+            onChange={onChange}
+            error={Boolean(formState.errors.confirmPassword)}
+            helperText={formState.errors.confirmPassword?.message}
+          />
+        )}
+      />
       <Button fullWidth type="submit" variant="contained" disabled={isPending}>
         Reset password
       </Button>

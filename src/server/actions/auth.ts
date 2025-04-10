@@ -2,7 +2,6 @@
 
 import { getOAuthClient } from "@/lib/auth/core/oauth/base";
 import { removeUserSession } from "@/lib/auth/core/session/create-remove-session";
-import { AUTH_SUCCESS_REDIRECT } from "@/lib/auth/routes";
 import {
   ForgotPasswordSchema,
   ForgotPasswordSchemaType,
@@ -14,10 +13,10 @@ import {
   ResetPasswordSchema,
   ResetPasswordSchemaType,
 } from "@/lib/schema/auth";
+import { handleError } from "@/lib/utils/errors/handle-error";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { forgotPassword, resetPassword, signin, signup } from "../services/auth";
-import { handleError } from "@/lib/utils/errors/handle-error";
 
 export const signupAction = async (unsafeData: RegisterSchemaType) => {
   try {
@@ -25,13 +24,20 @@ export const signupAction = async (unsafeData: RegisterSchemaType) => {
 
     if (!success) return { error: "Invalid fields" };
 
-    await signup(data, await cookies());
+    const otpResult = await signup(data, await cookies());
+
+    if (otpResult?.reason) {
+      const { error, reason, expiresIn } = otpResult;
+      if (["rate_limited", "otp_sent", "invalid_otp"].includes(reason)) {
+        return { error, reason, expiresIn };
+      }
+    }
+
+    return { redirect: "/dashboard" };
   } catch (err) {
     const { error } = handleError(err);
     return { error: error.message, status: error.status };
   }
-
-  redirect(AUTH_SUCCESS_REDIRECT);
 };
 
 export const signinAction = async (unsafeData: LoginSchemaType) => {
@@ -40,31 +46,31 @@ export const signinAction = async (unsafeData: LoginSchemaType) => {
 
     if (!success) return { error: "Invalid fields" };
 
-    const otpResult = await signin(data, await cookies());
+    const result = await signin(data, await cookies());
 
-    if (otpResult?.reason) {
-      const { error, reason, expiresIn } = otpResult;
+    if (result?.reason) {
+      const { error, reason, expiresIn } = result;
       if (["rate_limited", "otp_sent", "invalid_otp"].includes(reason)) {
         return { error, reason, expiresIn };
       }
     }
+
+    return { redirect: "/dashboard" };
   } catch (err) {
     const { error } = handleError(err);
     return { error: error.message, status: error.status };
   }
-
-  redirect(AUTH_SUCCESS_REDIRECT);
 };
 
-export const forgotPasswordAction = async (values: ForgotPasswordSchemaType) => {
+export const forgotPasswordAction = async (unsafeData: ForgotPasswordSchemaType) => {
   try {
-    const validatedFields = ForgotPasswordSchema.safeParse(values);
+    const { success, data } = ForgotPasswordSchema.safeParse(unsafeData);
 
-    if (!validatedFields.success) {
+    if (!success) {
       return { error: "Invalid email" };
     }
 
-    await forgotPassword(validatedFields.data.email);
+    await forgotPassword(data.email);
 
     return { success: "Reset email sent" };
   } catch (err) {
@@ -74,18 +80,19 @@ export const forgotPasswordAction = async (values: ForgotPasswordSchemaType) => 
 };
 
 export const resetPasswordAction = async (
-  values: ResetPasswordSchemaType,
+  unsafeData: ResetPasswordSchemaType,
   token: string | null
 ) => {
   try {
-    const validatedFields = ResetPasswordSchema.safeParse(values);
+    const { success, data } = ResetPasswordSchema.safeParse(unsafeData);
 
-    if (!validatedFields.success) {
+    if (!success) {
       return { error: "Invalid email" };
     }
 
-    await resetPassword(validatedFields.data.password, token);
-    redirect("/sign-in");
+    await resetPassword(data.password, token);
+
+    return { redirect: "/sign-in" };
   } catch (err) {
     const { error } = handleError(err);
     return { error: error.message, status: error.status };

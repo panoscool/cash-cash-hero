@@ -1,26 +1,28 @@
 "use client";
 
+import { InputField } from "@/components/input-field";
+import { useQs } from "@/hooks/use-qs";
 import { LoginSchema, LoginSchemaType } from "@/lib/schema/auth";
+import { signinAction } from "@/server/actions/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Stack, Typography } from "@mui/material";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { InputField } from "@/components/input-field";
 import { Header } from "./header";
 import { Social } from "./social";
-import { signinAction } from "@/server/actions/auth";
 
 const OAUTH_NOT_LINKED_ERROR = "OAuthAccountNotLinked";
 
 export default function SignIn() {
+  const router = useRouter();
+  const { qs, query } = useQs();
   const searchParams = useSearchParams();
   const urlAuthError = searchParams.get("error") === OAUTH_NOT_LINKED_ERROR;
 
   console.log("urlAuthError", urlAuthError); // TODO: Remove and display the error message not with a toast
 
-  const [showOtp, setShowOtp] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<LoginSchemaType>({
@@ -36,8 +38,11 @@ export default function SignIn() {
     startTransition(() => {
       signinAction(values)
         .then((data) => {
-          if (data && "reason" in data && data.reason === "otp_sent") {
-            setShowOtp(true);
+          if (data && data.reason === "otp_sent") {
+            router.push(qs({ otp_step: true }));
+          }
+          if (data && data.redirect) {
+            router.push(data.redirect);
           }
         })
         .catch((err) => {
@@ -46,11 +51,12 @@ export default function SignIn() {
     });
   };
 
+  const showOtp = query.otp_step;
+
   return (
     <Stack noValidate component="form" spacing={2} onSubmit={form.handleSubmit(onSubmit)}>
       <Header label="Sign in" />
-
-      <Social />
+      {!showOtp && <Social />}
 
       {showOtp && (
         <Controller
@@ -112,7 +118,7 @@ export default function SignIn() {
       </Button>
       <Typography sx={{ textAlign: "center" }}>
         Don&apos;t have an account?{" "}
-        <Button component={Link} href="/sign-up" sx={{ alignSelf: "center" }}>
+        <Button type="button" component={Link} href="/sign-up" sx={{ alignSelf: "center" }}>
           Sign up
         </Button>
       </Typography>

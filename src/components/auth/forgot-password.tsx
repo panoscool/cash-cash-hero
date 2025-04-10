@@ -1,13 +1,14 @@
 "use client";
 
-import { forgotPasswordAction } from "@/server/actions/auth";
-import { ForgotPasswordSchema, ForgotPasswordSchemaType } from "@/lib/schema/auth";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, FormControl, FormLabel, Stack, TextField } from "@mui/material";
-import { useTransition } from "react";
-import { useForm } from "react-hook-form";
-import { Header } from "./header";
 import { useAppContext } from "@/context/app-context";
+import { ForgotPasswordSchema, ForgotPasswordSchemaType } from "@/lib/schema/auth";
+import { forgotPasswordAction } from "@/server/actions/auth";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button, Stack } from "@mui/material";
+import { useTransition } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { InputField } from "../input-field";
+import { Header } from "./header";
 
 export function ForgotPassword() {
   const { enqueueNotification } = useAppContext();
@@ -42,15 +43,21 @@ export function ForgotPassword() {
     <Stack noValidate spacing={2} component="form" onSubmit={form.handleSubmit(onSubmit)}>
       <Header label="Forgot password" />
 
-      <FormControl>
-        <FormLabel htmlFor="email">Email</FormLabel>
-        <TextField
-          type="email"
-          {...form.register("email")}
-          error={Boolean(form.formState.errors.email)}
-          helperText={form.formState.errors.email?.message}
-        />
-      </FormControl>
+      <Controller
+        name="email"
+        control={form.control}
+        render={({ field: { onChange, value }, formState }) => (
+          <InputField
+            name="email"
+            type="email"
+            label="Email"
+            value={value}
+            onChange={onChange}
+            error={Boolean(formState.errors.email)}
+            helperText={formState.errors.email?.message}
+          />
+        )}
+      />
       <Button type="submit" variant="contained" disabled={isPending}>
         Send reset link
       </Button>

@@ -7,14 +7,14 @@ export const oAuthProviders = ["google"] as const;
 export type OAuthProvider = (typeof oAuthProviders)[number];
 export type ParsedUser = { id: string; email: string; name: string; picture?: string };
 
+const passwordField = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, { message: "Minimum of 6 characters required" });
+
 export const ResetPasswordSchema = z
   .object({
-    password: z.string().min(PASSWORD_MIN_LENGTH, {
-      message: "Minimum of 6 characters required",
-    }),
-    confirmPassword: z.string().min(PASSWORD_MIN_LENGTH, {
-      message: "Minimum of 6 characters required",
-    }),
+    password: passwordField,
+    confirmPassword: passwordField,
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords must match",
@@ -41,9 +41,7 @@ export const RegisterSchema = z.object({
   email: z.string().email({
     message: "Email is required",
   }),
-  password: z.string().min(PASSWORD_MIN_LENGTH, {
-    message: "Minimum of 8 characters required",
-  }),
+  password: passwordField,
   name: z.string().min(1, {
     message: "Name is required",
   }),

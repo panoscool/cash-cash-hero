@@ -8,7 +8,11 @@ import { LoginSchemaType, RegisterSchemaType } from "@/lib/schema/auth";
 import { toString } from "@/lib/utils/object-transform";
 import { sendResetPasswordTokenEmail } from "./mail";
 import { createUser, getUserByEmail, getUserById } from "./user";
-import { createPasswordResetToken, validatePasswordResetToken } from "@/lib/auth/core/reset-token";
+import {
+  createPasswordResetToken,
+  invalidateResetToken,
+  validatePasswordResetToken,
+} from "@/lib/auth/core/reset-token";
 import { badRequestError } from "@/lib/utils/errors/type-error";
 
 export async function signup(data: RegisterSchemaType, cookies: Cookies) {
@@ -39,7 +43,9 @@ export async function signin(data: LoginSchemaType, cookies: Cookies) {
   const { email, password, otp } = data;
 
   const existingUser = await getUserByEmail(email);
-  if (!existingUser || !existingUser.password) return { error: "Unable to log in" };
+  if (!existingUser || !existingUser.password) {
+    throw badRequestError("Unable to log in, check your email and password");
+  }
 
   const isPasswordValid = await comparePasswords(password, existingUser.password);
 
@@ -87,6 +93,8 @@ export async function resetPassword(password: string, token: string | null) {
   if (!existingUser) {
     throw badRequestError("Unable to update password");
   }
+
+  await invalidateResetToken(token);
 
   const hashedPassword = await hashPassword(password);
 

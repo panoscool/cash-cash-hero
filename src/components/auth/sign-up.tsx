@@ -1,7 +1,6 @@
 "use client";
 
 import { InputField } from "@/components/input-field";
-import { useAppContext } from "@/context/app-context";
 import { useQs } from "@/hooks/use-qs";
 import { RegisterSchema, RegisterSchemaType } from "@/lib/schema/auth";
 import { signupAction } from "@/server/actions/auth";
@@ -17,7 +16,6 @@ import { Social } from "./social";
 export default function SignUp() {
   const router = useRouter();
   const { qs, query } = useQs();
-  const { enqueueNotification } = useAppContext();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<RegisterSchemaType>({
@@ -34,14 +32,15 @@ export default function SignUp() {
     startTransition(() => {
       signupAction(values)
         .then((data) => {
-          if (data && "reason" in data && data.reason === "otp_sent") {
+          if (data && data.reason === "otp_sent") {
             router.push(qs({ otp_step: true }));
-            enqueueNotification({ message: "OTP sent", options: { variant: "info" } });
+          }
+          if (data && data.redirect) {
+            router.push(data.redirect);
           }
         })
         .catch((err) => {
           console.error("AUTH_ERROR", err);
-          enqueueNotification({ message: "An error occurred", options: { variant: "error" } });
         });
     });
   };
@@ -51,8 +50,7 @@ export default function SignUp() {
   return (
     <Stack noValidate component="form" spacing={2} onSubmit={form.handleSubmit(onSubmit)}>
       <Header label="Sign up" />
-
-      <Social />
+      {!showOtp && <Social />}
 
       {showOtp && (
         <Controller
@@ -124,7 +122,7 @@ export default function SignUp() {
       </Button>
       <Typography sx={{ textAlign: "center" }}>
         Already have an account?{" "}
-        <Button component={Link} href="/sign-in" sx={{ alignSelf: "center" }}>
+        <Button type="button" component={Link} href="/sign-in" sx={{ alignSelf: "center" }}>
           Sign in
         </Button>
       </Typography>

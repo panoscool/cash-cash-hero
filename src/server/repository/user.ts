@@ -18,7 +18,7 @@ export async function updateById(id: string, user: UserSchemaType) {
 
 export async function getById(id: string) {
   await dbConnect();
-  return await UserModel.findById(id);
+  return await UserModel.findOne({ _id: { $eq: id } });
 }
 
 export async function getByEmail(email: string) {

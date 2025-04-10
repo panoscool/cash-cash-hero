@@ -1,4 +1,6 @@
-export const constructUpdateObject = <T>(
+import { Types } from "mongoose";
+
+export const objectToUpdate = <T>(
   updateData: Partial<T>,
   prefix?: string
 ): Record<string, unknown> => {
@@ -19,8 +21,9 @@ export const toString = (data: unknown): string => {
   if (typeof data === "string") return data;
   if (typeof data === "number") return data.toString();
   if (typeof data === "object") {
-    if (Array.isArray(data)) return data.join(", ");
+    if (Array.isArray(data)) return data.map(toString).join(", ");
     if (data instanceof Date) return data.toISOString();
+    if (data instanceof Types.ObjectId) return data.toString();
     return JSON.stringify(data);
   }
   return String(data);
