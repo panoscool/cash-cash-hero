@@ -12,6 +12,7 @@ import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Header } from "./header";
 import { Social } from "./social";
+import { enqueueSnackbar } from "notistack";
 
 export default function SignUp() {
   const router = useRouter();
@@ -41,6 +42,7 @@ export default function SignUp() {
         })
         .catch((err) => {
           console.error("AUTH_ERROR", err);
+          enqueueSnackbar(err.message, { variant: "error" });
         });
     });
   };

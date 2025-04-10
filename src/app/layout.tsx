@@ -5,6 +5,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import { Roboto } from "next/font/google";
 import theme from "../theme";
 import { CssBaseline } from "@mui/material";
+import { NotificationProvider } from "@/context/notification-provider";
 
 const roboto = Roboto({
   weight: ["300", "400", "500", "700"],
@@ -38,7 +39,7 @@ export default function RootLayout({
           <InitColorSchemeScript attribute="class" />
           <ThemeProvider theme={theme} defaultMode="system">
             <CssBaseline enableColorScheme />
-            {children}
+            <NotificationProvider>{children}</NotificationProvider>
           </ThemeProvider>
         </AppRouterCacheProvider>
       </body>

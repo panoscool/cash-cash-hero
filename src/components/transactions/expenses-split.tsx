@@ -1,13 +1,12 @@
 "use client";
 
-import { updateSettlementAction } from "@/server/actions/settlement";
-import { useAppContext } from "@/context/app-context";
 import { useSettlement } from "@/hooks/use-service";
 import { TGroup, TMemberExtended } from "@/lib/types/group";
 import { TExpense, TTransactionGrouped } from "@/lib/types/transaction";
 import { calculateExpensesSplit } from "@/lib/utils/calculate-expenses-split";
 import { formatCurrency } from "@/lib/utils/format-number";
 import { mapUserNameToSplits } from "@/lib/utils/mappers/transaction";
+import { updateSettlementAction } from "@/server/actions/settlement";
 import {
   Accordion,
   AccordionDetails,
@@ -23,6 +22,7 @@ import {
 } from "@mui/material";
 import dayjs from "dayjs";
 import { useParams, useSearchParams } from "next/navigation";
+import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 
 type Props = {
@@ -60,7 +60,6 @@ const formatDate = (date: string | null, fmt: "MMMM YYYY" | "YYYY-MM" | "YYYY") 
 
 export function ExpensesSplits({ group, transactions }: Props) {
   const { group_id } = useParams<{ group_id: string }>();
-  const { enqueueNotification } = useAppContext();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
@@ -82,27 +81,18 @@ export function ExpensesSplits({ group, transactions }: Props) {
 
     startTransition(() => {
       updateSettlementAction(payload)
-        .then((data) => {
-          if (data.success) {
+        .then((res) => {
+          if (res.success) {
             mutate();
-            enqueueNotification({
-              message: data.success,
-              options: { variant: "success" },
-            });
+            enqueueSnackbar(res.success, { variant: "success" });
           }
-          if (data.error) {
-            enqueueNotification({
-              message: data.error,
-              options: { variant: "error" },
-            });
+          if (res.error) {
+            enqueueSnackbar(res.error, { variant: "error" });
           }
         })
-        .catch((error) => {
-          console.error(error);
-          enqueueNotification({
-            message: "An error occurred. Please try again.",
-            options: { variant: "error" },
-          });
+        .catch((err) => {
+          console.error(err);
+          enqueueSnackbar(err.message, { variant: "error" });
         });
     });
   };

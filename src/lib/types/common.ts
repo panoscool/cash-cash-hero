@@ -22,19 +22,6 @@ export type DialogType = "group" | "category" | "transaction" | "members" | "set
 
 export type TWithUserId<T> = T & { user_id: string };
 
-export type TNotification = {
-  message: string;
-  options: {
-    key: number;
-    variant: "success" | "error" | "info" | "warning" | "default";
-    autoHideDuration?: number;
-  };
-};
-
-export type TSnackbar = Omit<TNotification, "options"> & {
-  options: Omit<TNotification["options"], "key">;
-};
-
 export type TQuery = {
   group_id?: string;
   period?: string;

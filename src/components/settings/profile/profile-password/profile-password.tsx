@@ -1,16 +1,15 @@
 "use client";
 
-import { useAppContext } from "@/context/app-context";
 import { PasswordSchemaType } from "@/lib/schema/user";
 import { updateUserPasswordAction } from "@/server/actions/user";
 import { Card, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { PasswordForm } from "./form";
+import { enqueueSnackbar } from "notistack";
 
 export function ProfilePasswordForm() {
   const router = useRouter();
-  const { enqueueNotification } = useAppContext();
   const [isPending, startTransition] = useTransition();
 
   const onSubmit = async (data: PasswordSchemaType) => {
@@ -19,24 +18,15 @@ export function ProfilePasswordForm() {
         .then((res) => {
           if (res.success) {
             router.refresh();
-            enqueueNotification({
-              message: res.success,
-              options: { variant: "success" },
-            });
+            enqueueSnackbar(res.success, { variant: "success" });
           }
           if (res.error) {
-            enqueueNotification({
-              message: res.error,
-              options: { variant: "error" },
-            });
+            enqueueSnackbar(res.error, { variant: "error" });
           }
         })
-        .catch((error) => {
-          console.error(error);
-          enqueueNotification({
-            message: "An unexpected error occurred",
-            options: { variant: "error" },
-          });
+        .catch((err) => {
+          console.error(err);
+          enqueueSnackbar(err.message, { variant: "error" });
         });
     });
   };

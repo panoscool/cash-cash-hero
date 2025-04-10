@@ -16,6 +16,7 @@ import { useTransition } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { mutate } from "swr";
 import { PercentageFeedback } from "./percentage-feedback";
+import { enqueueSnackbar } from "notistack";
 
 const GridContainer = styled(Grid)(({ theme }) => ({
   alignItems: "center",
@@ -42,7 +43,7 @@ const getInitValues = (user: FullUser | undefined) => ({
 
 export function MembersForm({ group }: { group: TGroupExtended }) {
   const router = useRouter();
-  const { enqueueNotification, user: currentUser } = useAppContext();
+  const { user: currentUser } = useAppContext();
   const [isPending, startTransition] = useTransition();
   const form = useForm({
     resolver: zodResolver(GroupMembersSchema),
@@ -68,29 +69,19 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
   const onSubmit = (data: { members: GroupMemberSchemaType[] }) => {
     startTransition(() => {
       addOrUpdateGroupMembersAction(group.id, data.members)
-        .then((data) => {
-          if (data.success) {
+        .then((res) => {
+          if (res.success) {
             mutate(`/api/groups`);
             router.push("/settings/groups");
-
-            enqueueNotification({
-              message: "Members updated successfully",
-              options: { variant: "success" },
-            });
+            enqueueSnackbar(res.success, { variant: "error" });
           }
-          if (data.error) {
-            enqueueNotification({
-              message: data.error,
-              options: { variant: "error" },
-            });
+          if (res.error) {
+            enqueueSnackbar(res.error, { variant: "error" });
           }
         })
-        .catch((error) => {
-          console.error(error);
-          enqueueNotification({
-            message: "An error occurred, please try again",
-            options: { variant: "error" },
-          });
+        .catch((err) => {
+          console.error(err);
+          enqueueSnackbar(err.message, { variant: "error" });
         });
     });
   };

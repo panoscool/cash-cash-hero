@@ -1,11 +1,11 @@
 "use client";
 
-import { useAppContext } from "@/context/app-context";
 import { ResetPasswordSchema, ResetPasswordSchemaType } from "@/lib/schema/auth";
 import { resetPasswordAction } from "@/server/actions/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Stack } from "@mui/material";
 import { useRouter, useSearchParams } from "next/navigation";
+import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { InputField } from "../input-field";
@@ -15,7 +15,6 @@ export function ResetPassword() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
-  const { enqueueNotification } = useAppContext();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<ResetPasswordSchemaType>({
@@ -33,15 +32,10 @@ export function ResetPassword() {
           if (data && data.redirect) {
             router.push(data.redirect);
           }
-          if (data.error) {
-            enqueueNotification({ message: data.error, options: { variant: "error" } });
-          } else {
-            enqueueNotification({ message: "Password updated", options: { variant: "success" } });
-          }
         })
         .catch((err) => {
           console.error("AUTH_ERROR", err);
-          enqueueNotification({ message: "An error occurred", options: { variant: "error" } });
+          enqueueSnackbar(err.message, { variant: "error" });
         });
     });
   };

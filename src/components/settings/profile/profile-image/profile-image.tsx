@@ -7,10 +7,11 @@ import { Card, Typography } from "@mui/material";
 import { useState, useTransition } from "react";
 import { ProfileImageUpload } from "./image-upload";
 import { useRouter } from "next/navigation";
+import { enqueueSnackbar } from "notistack";
 
 export function ProfileImage() {
   const router = useRouter();
-  const { enqueueNotification, user: currentUser } = useAppContext();
+  const { user: currentUser } = useAppContext();
   const [file, setFile] = useState<File | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -26,31 +27,22 @@ export function ProfileImage() {
             if (res.success) {
               setFile(null);
               router.refresh();
-              enqueueNotification({
-                message: res.success,
-                options: { variant: "success" },
-              });
+              enqueueSnackbar(res.success, { variant: "success" });
             }
             if (res.error) {
-              enqueueNotification({
-                message: res.error,
-                options: { variant: "error" },
-              });
+              enqueueSnackbar(res.error, { variant: "error" });
             }
           })
-          .catch((error) => {
-            console.error(error);
-            enqueueNotification({
-              message: "Something went wrong. Please try again.",
-              options: { variant: "error" },
-            });
+          .catch((err) => {
+            console.error(err);
+            enqueueSnackbar(err.message, { variant: "error" });
           });
       });
     } catch (error) {
       console.error("handleUploadImage", error);
-      enqueueNotification({
+      enqueueSnackbar({
         message: "Failed to read the file. Please try again.",
-        options: { variant: "error" },
+        variant: "error",
       });
     }
   };
@@ -61,23 +53,17 @@ export function ProfileImage() {
         .then((res) => {
           if (res.success) {
             setFile(null);
-            enqueueNotification({
-              message: res.success,
-              options: { variant: "success" },
-            });
+            enqueueSnackbar(res.success, { variant: "success" });
           }
           if (res.error) {
-            enqueueNotification({
-              message: res.error,
-              options: { variant: "error" },
-            });
+            enqueueSnackbar(res.error, { variant: "error" });
           }
         })
         .catch((error) => {
           console.error(error);
-          enqueueNotification({
+          enqueueSnackbar({
             message: "Something went wrong",
-            options: { variant: "error" },
+            variant: "error",
           });
         });
     });

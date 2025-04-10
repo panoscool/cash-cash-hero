@@ -12,6 +12,7 @@ import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Header } from "./header";
 import { Social } from "./social";
+import { enqueueSnackbar } from "notistack";
 
 const OAUTH_NOT_LINKED_ERROR = "OAuthAccountNotLinked";
 
@@ -47,6 +48,7 @@ export default function SignIn() {
         })
         .catch((err) => {
           console.error("AUTH_ERROR", err);
+          enqueueSnackbar(err.message, { variant: "error" });
         });
     });
   };

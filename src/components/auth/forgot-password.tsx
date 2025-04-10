@@ -1,17 +1,16 @@
 "use client";
 
-import { useAppContext } from "@/context/app-context";
 import { ForgotPasswordSchema, ForgotPasswordSchemaType } from "@/lib/schema/auth";
 import { forgotPasswordAction } from "@/server/actions/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Stack } from "@mui/material";
+import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { InputField } from "../input-field";
 import { Header } from "./header";
 
 export function ForgotPassword() {
-  const { enqueueNotification } = useAppContext();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<ForgotPasswordSchemaType>({
@@ -25,16 +24,13 @@ export function ForgotPassword() {
     startTransition(() => {
       forgotPasswordAction(values)
         .then((data) => {
-          if (data.error) {
-            enqueueNotification({ message: data.error, options: { variant: "error" } });
-          }
           if (data.success) {
-            enqueueNotification({ message: data.success, options: { variant: "success" } });
+            // TODO: Show a success message
           }
         })
         .catch((err) => {
           console.error("AUTH_ERROR", err);
-          enqueueNotification({ message: "An error occurred", options: { variant: "error" } });
+          enqueueSnackbar(err.message, { variant: "error" });
         });
     });
   };

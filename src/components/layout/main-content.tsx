@@ -2,7 +2,6 @@
 
 import { useAppContext } from "@/context/app-context";
 import useIsDesktop from "@/hooks/use-is-desktop";
-import { useNotification } from "@/hooks/use-notification";
 import { styled } from "@mui/material/styles";
 import { drawerWidth } from "./sidebar/drawer";
 
@@ -31,7 +30,6 @@ const Main = styled("main", { shouldForwardProp: (prop) => prop !== "open" })<Ma
 );
 
 export function MainContent({ children }: { children: React.ReactNode }) {
-  useNotification();
   const isDesktop = useIsDesktop();
   const { drawerOpen } = useAppContext();
 

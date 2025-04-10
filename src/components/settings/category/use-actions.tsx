@@ -1,38 +1,30 @@
 "use client";
 
+import { useQs } from "@/hooks/use-qs";
+import { CategorySchemaType } from "@/lib/schema/category";
 import {
   createCategoryAction,
   deleteCategoryAction,
   updateCategoryAction,
 } from "@/server/actions/category";
-import { useAppContext } from "@/context/app-context";
-import { useQs } from "@/hooks/use-qs";
-import { CategorySchemaType } from "@/lib/schema/category";
 import { useRouter } from "next/navigation";
+import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { mutate } from "swr";
 
 export function useActions() {
   const { qs } = useQs();
   const router = useRouter();
-  const { enqueueNotification } = useAppContext();
   const [isPending, startTransition] = useTransition();
 
   const handleResponse = (data: { success?: string; error?: string }) => {
     if (data.success) {
       mutate(`/api/categories`);
       router.push(qs({ form: undefined }), { scroll: false });
-
-      enqueueNotification({
-        message: data.success,
-        options: { variant: "success" },
-      });
+      enqueueSnackbar(data.success, { variant: "success" });
     }
     if (data.error) {
-      enqueueNotification({
-        message: data.error,
-        options: { variant: "error" },
-      });
+      enqueueSnackbar(data.error, { variant: "error" });
     }
   };
 
@@ -48,12 +40,9 @@ export function useActions() {
         .then((res) => {
           handleResponse(res);
         })
-        .catch((error) => {
-          console.error(error);
-          enqueueNotification({
-            message: "Something went wrong. Please try again.",
-            options: { variant: "error" },
-          });
+        .catch((err) => {
+          console.error(err);
+          enqueueSnackbar(err.message, { variant: "error" });
         });
     });
   };
@@ -66,12 +55,9 @@ export function useActions() {
         .then((res) => {
           handleResponse(res);
         })
-        .catch((error) => {
-          console.error(error);
-          enqueueNotification({
-            message: "Something went wrong. Please try again.",
-            options: { variant: "error" },
-          });
+        .catch((err) => {
+          console.error(err);
+          enqueueSnackbar(err.message, { variant: "error" });
         });
     });
   };
@@ -82,12 +68,9 @@ export function useActions() {
         .then((res) => {
           handleResponse(res);
         })
-        .catch((error) => {
-          console.error(error);
-          enqueueNotification({
-            message: "Something went wrong. Please try again.",
-            options: { variant: "error" },
-          });
+        .catch((err) => {
+          console.error(err);
+          enqueueSnackbar(err.message, { variant: "error" });
         });
     });
   };
