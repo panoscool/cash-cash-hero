@@ -1,9 +1,9 @@
-import { Document, model, Model, models, Schema } from "mongoose";
+import { model, Model, models, Schema, Types } from "mongoose";
 
 export interface IAccount {
   provider_account_id: string;
   provider: string;
-  user_id: Document["_id"];
+  user_id: Types.ObjectId;
   picture?: string;
 }
 
@@ -22,6 +22,6 @@ const AccountSchema: Schema = new Schema(
 AccountSchema.index({ provider: 1, provider_account_id: 1 }, { unique: true });
 AccountSchema.index({ user_id: 1, provider: 1 }, { unique: true });
 
-const AccountModel: Model<IAccount> = models?.Account || model("Account", AccountSchema);
+const AccountModel: Model<IAccount> = models.Account ?? model<IAccount>("Account", AccountSchema);
 
 export default AccountModel;

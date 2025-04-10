@@ -19,3 +19,7 @@ export function unknownError(message = "Something went wrong") {
 export function forbiddenError(message = "Forbidden") {
   return new AppError("FORBIDDEN", message, 403);
 }
+
+export function conflictError(message = "Conflict") {
+  return new AppError("CONFLICT", message, 409);
+}

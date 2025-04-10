@@ -1,13 +1,33 @@
 import dbConnect from "@/config/db-connect";
 import AccountModel, { IAccount } from "@/server/models/account";
 
-export async function update({ provider, provider_account_id, user_id, picture }: IAccount) {
+export async function createOrUpdate(accountData: IAccount) {
+  const { provider, provider_account_id, user_id, picture } = accountData;
+
   await dbConnect();
   return await AccountModel.updateOne(
-    { provider, provider_account_id, user_id },
-    { provider, provider_account_id, user_id, picture },
+    {
+      provider: { $eq: provider },
+      provider_account_id: { $eq: provider_account_id },
+    },
+    {
+      $set: {
+        provider,
+        provider_account_id,
+        user_id,
+        picture,
+      },
+    },
     { upsert: true }
   );
+}
+
+export async function getByProviderId(provider: string, providerAccountId: string) {
+  await dbConnect();
+  return await AccountModel.findOne({
+    provider: { $eq: provider },
+    provider_account_id: { $eq: providerAccountId },
+  });
 }
 
 export async function getByUserId(id: string) {

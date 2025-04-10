@@ -2,6 +2,7 @@ import { ArrowForwardRounded } from "@mui/icons-material";
 import { Button, Container, Grid, Stack, Typography } from "@mui/material";
 import Image from "next/image";
 import { MAX_WIDTH, Section } from "./common";
+import Link from "next/link";
 
 export const HeroSection = () => {
   const scrollTo = (id: string) => {
@@ -31,7 +32,13 @@ export const HeroSection = () => {
                 spacing={2}
                 justifyContent={{ xs: "center", md: "flex-start" }}
               >
-                <Button size="large" variant="contained" endIcon={<ArrowForwardRounded />}>
+                <Button
+                  size="large"
+                  variant="contained"
+                  endIcon={<ArrowForwardRounded />}
+                  component={Link}
+                  href="/sign-up"
+                >
                   Start for free
                 </Button>
                 <Button size="large" variant="outlined" onClick={() => scrollTo("how-it-works")}>

@@ -1,11 +1,12 @@
 "use client";
 
+import { links } from "@/components/home/common";
 import FAQSection from "@/components/home/faq";
 import { FeaturesSection } from "@/components/home/features";
 import { HeroSection } from "@/components/home/hero";
 import { HowItWorksSection } from "@/components/home/how-it-works";
 import ThemeModeSwitcher from "@/components/theme-mode/theme-mode-switcher";
-import { Alert, Box, Container, Typography } from "@mui/material";
+import { Alert, Box, Button, Container, Typography } from "@mui/material";
 import MuiAppBar from "@mui/material/AppBar";
 import MuiToolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
@@ -88,12 +89,11 @@ export default function LandingPage() {
           </Typography>
 
           <Box sx={{ display: "flex", gap: 2 }}>
-            {/* {links.map((link) => (
+            {links.map((link) => (
               <Button key={link.href} variant={link.variant} component={Link} href={link.href}>
                 {link.text}
               </Button>
-            ))} */}
-            <Alert severity="success">Coming Soon</Alert>
+            ))}
           </Box>
         </Toolbar>
       </AppBar>

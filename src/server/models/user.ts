@@ -1,8 +1,7 @@
 import { UserSession } from "@/lib/auth/core/cookies";
-import { model, Model, models, Schema, Document } from "mongoose";
+import { model, Model, models, Schema } from "mongoose";
 
 export interface IUser {
-  _id: Document["_id"];
   name: string;
   email: string;
   password: string | null;
@@ -49,6 +48,6 @@ const UserSchema: Schema = new Schema(
   }
 );
 
-const UserModel: Model<IUser> = models?.User || model("User", UserSchema);
+const UserModel: Model<IUser> = models.User ?? model<IUser>("User", UserSchema);
 
 export default UserModel;
