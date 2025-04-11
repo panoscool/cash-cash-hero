@@ -3,6 +3,7 @@ import "server-only";
 import { GroupMemberSchemaType, GroupSchemaType } from "@/lib/schema/group";
 import { EGroupType } from "@/lib/types/group";
 import { badRequestError, forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
+import { hasAccess } from "@/lib/utils/has-access";
 import { mapGroupForResponse, mapUserDetailsToGroup } from "@/lib/utils/mappers/group";
 import { validateTotalPercentage } from "@/lib/utils/validate-percentage";
 import * as Repository from "../repository/group";
@@ -37,10 +38,10 @@ export async function updateGroup(userId: string, id: string, values: GroupSchem
   const foundGroup = await Repository.getById(id);
 
   if (!foundGroup) {
-    throw notFoundError("Category not found");
+    throw notFoundError("Group not found");
   }
 
-  if (userId !== foundGroup.user_id) {
+  if (!hasAccess(userId, foundGroup.user_id)) {
     throw forbiddenError("You are not allowed to update this group");
   }
 
@@ -54,8 +55,8 @@ export async function deleteGroup(userId: string, groupId: string) {
     throw notFoundError("Group not found");
   }
 
-  if (userId !== group.user_id) {
-    throw forbiddenError("You are not allowed to update this group");
+  if (!hasAccess(userId, group.user_id)) {
+    throw forbiddenError("You are not allowed to delete this group");
   }
 
   return await Repository.removeById(groupId);
@@ -72,7 +73,7 @@ export async function addOrUpdateMembers(
     throw notFoundError("Group not found");
   }
 
-  if (userId !== group.user_id) {
+  if (!hasAccess(userId, group.user_id)) {
     throw forbiddenError("You are not allowed to update this group");
   }
 

@@ -1,5 +1,5 @@
 import { GROUP_TYPES } from "@/lib/constants";
-import { Document, model, Model, models, Schema } from "mongoose";
+import { Document, model, Model, models, Schema, Types } from "mongoose";
 import { EGroupType } from "@/lib/types/group";
 
 export interface IMember {
@@ -7,9 +7,8 @@ export interface IMember {
   expense_split_percentage: number;
 }
 
-export interface IGroup extends Document {
-  _id: string;
-  user_id: string;
+export interface IGroup extends Document<string> {
+  user_id: Types.ObjectId;
   type: EGroupType;
   name: string;
   currency: string;

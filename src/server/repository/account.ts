@@ -1,7 +1,7 @@
 import dbConnect from "@/config/db-connect";
 import AccountModel, { IAccount } from "@/server/models/account";
 
-export async function createOrUpdate(accountData: IAccount) {
+export async function createOrUpdate(accountData: Partial<IAccount>) {
   const { provider, provider_account_id, user_id, picture } = accountData;
 
   await dbConnect();

@@ -47,5 +47,9 @@
     "eslint": "^9.23.0",
     "eslint-config-next": "15.2.4",
     "typescript": "^5.8.2"
-  }
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "packageManager": "bun@1.2.9"
 }

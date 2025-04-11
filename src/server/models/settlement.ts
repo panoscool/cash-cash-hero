@@ -1,16 +1,16 @@
-import { Document, model, Model, models, Schema } from "mongoose";
+import { Document, model, Model, models, Schema, Types } from "mongoose";
 
 interface IPeriod {
   period: string; // "YYYY-MM"
   is_settled: boolean;
 }
 
-interface ISettlement extends Document {
+interface ISettlement extends Document<string> {
   group_id: string;
   year: string; // "YYYY"
   periods: IPeriod[];
-  created_by: Document["_id"];
-  updated_by: Document["_id"] | null;
+  created_by: Types.ObjectId;
+  updated_by: Types.ObjectId | null;
 }
 
 const SettlementSchema = new Schema<ISettlement>(

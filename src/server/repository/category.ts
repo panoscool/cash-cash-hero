@@ -9,7 +9,7 @@ function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
 }
 
-export async function create(category: TWithUserId<CategorySchemaType>): Promise<ICategory> {
+export async function create(category: TWithUserId<CategorySchemaType>) {
   await dbConnect();
   return await CategoryModel.create({
     _id: crypto.randomUUID(),
@@ -20,25 +20,22 @@ export async function create(category: TWithUserId<CategorySchemaType>): Promise
   });
 }
 
-export async function updateById(
-  id: string,
-  category: Partial<CategorySchemaType>
-): Promise<ICategory | null> {
+export async function updateById(id: string, category: Partial<CategorySchemaType>) {
   await dbConnect();
   return await CategoryModel.findOneAndUpdate(GET_BY_ID(id), category);
 }
 
-export async function removeById(id: string): Promise<ICategory | null> {
+export async function removeById(id: string) {
   await dbConnect();
   return await CategoryModel.findOneAndDelete(GET_BY_ID(id));
 }
 
-export async function getById(id: string): Promise<ICategory | null> {
+export async function getById(id: string) {
   await dbConnect();
   return await CategoryModel.findOne(GET_BY_ID(id));
 }
 
-export async function getAll(userId: string, type?: string): Promise<ICategory[]> {
+export async function getAll(userId: string, type?: string) {
   await dbConnect();
   const query: FilterQuery<ICategory> = { user_id: { $eq: userId } };
 

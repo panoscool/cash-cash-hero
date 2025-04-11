@@ -1,15 +1,14 @@
 import { TRANSACTION_TYPES } from "@/lib/constants";
-import { Document, Model, Schema, model, models } from "mongoose";
+import { Document, Model, Schema, model, models, Types } from "mongoose";
 import { ETransactionType } from "@/lib/types/transaction";
 
 interface IExpenseSplit {
-  user_id: Document["_id"];
+  user_id: Types.ObjectId;
   percentage: number;
 }
 
-export interface ITransaction extends Document {
-  _id: string;
-  user_id: Document["_id"];
+export interface ITransaction extends Document<string> {
+  user_id: Types.ObjectId;
   group_id: string;
   type: ETransactionType;
   category: string;

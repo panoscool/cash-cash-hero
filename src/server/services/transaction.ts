@@ -17,6 +17,7 @@ import * as SettlementService from "@/server/services/settlement";
 import * as UserService from "@/server/services/user";
 import dayjs from "dayjs";
 import * as Repository from "../repository/transaction";
+import { hasAccess } from "@/lib/utils/has-access";
 
 export async function createTransaction(userId: string, data: TWithUserId<TransactionSchemaType>) {
   await Repository.create({
@@ -55,7 +56,7 @@ export async function updateTransaction(
     throw notFoundError("Transaction not found");
   }
 
-  if (userId !== foundTransaction.user_id) {
+  if (!hasAccess(userId, foundTransaction.user_id)) {
     throw forbiddenError("You are not allowed to update this transaction");
   }
 
@@ -69,7 +70,7 @@ export async function deleteTransaction(userId: string, id: string) {
     throw notFoundError("Transaction not found");
   }
 
-  if (userId !== foundTransaction.user_id) {
+  if (!hasAccess(userId, foundTransaction.user_id)) {
     throw forbiddenError("You are not allowed to delete this transaction");
   }
 

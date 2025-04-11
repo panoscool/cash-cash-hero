@@ -1,10 +1,9 @@
 import { TRANSACTION_TYPES } from "@/lib/constants";
-import { Document, Model, Schema, model, models } from "mongoose";
+import { Document, Model, Schema, Types, model, models } from "mongoose";
 import { ETransactionType } from "@/lib/types/transaction";
 
-export interface ICategory extends Document {
-  _id: string;
-  user_id: Document["_id"];
+export interface ICategory extends Document<string> {
+  user_id: Types.ObjectId;
   name: string;
   type: ETransactionType;
   icon: string;

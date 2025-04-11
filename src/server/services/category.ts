@@ -3,6 +3,7 @@ import "server-only";
 import * as Repository from "../repository/category";
 import { CategorySchemaType } from "@/lib/schema/category";
 import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
+import { hasAccess } from "@/lib/utils/has-access";
 
 export async function getCategories(userId: string, type?: string) {
   return await Repository.getAll(userId, type);
@@ -29,7 +30,7 @@ export async function updateCategory(userId: string, id: string, category: Categ
     throw notFoundError("Category not found");
   }
 
-  if (userId !== foundCategory.user_id) {
+  if (!hasAccess(userId, foundCategory.user_id)) {
     throw forbiddenError("You are not allowed to update this category");
   }
 
@@ -43,8 +44,8 @@ export async function deleteCategory(userId: string, id: string) {
     throw notFoundError("Category not found");
   }
 
-  if (userId !== foundCategory.user_id) {
-    throw forbiddenError("You are not allowed to update this category");
+  if (!hasAccess(userId, foundCategory.user_id)) {
+    throw forbiddenError("You are not allowed to delete this category");
   }
 
   return await Repository.removeById(id);

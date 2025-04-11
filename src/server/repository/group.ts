@@ -1,14 +1,14 @@
-import crypto from "crypto";
-import GroupModel, { IGroup, IMember } from "@/server/models/group";
+import dbConnect from "@/config/db-connect";
 import { GroupSchemaType } from "@/lib/schema/group";
 import { TWithUserId } from "@/lib/types/common";
-import dbConnect from "@/config/db-connect";
+import GroupModel, { IMember } from "@/server/models/group";
+import crypto from "crypto";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
 }
 
-export async function create(group: TWithUserId<GroupSchemaType>): Promise<IGroup> {
+export async function create(group: TWithUserId<GroupSchemaType>) {
   await dbConnect();
   return await GroupModel.create({
     _id: crypto.randomUUID(),
@@ -22,22 +22,22 @@ export async function create(group: TWithUserId<GroupSchemaType>): Promise<IGrou
   });
 }
 
-export async function updateById(id: string, group: GroupSchemaType): Promise<IGroup | null> {
+export async function updateById(id: string, group: GroupSchemaType) {
   await dbConnect();
   return await GroupModel.findOneAndUpdate(GET_BY_ID(id), group);
 }
 
-export async function removeById(id: string): Promise<IGroup | null> {
+export async function removeById(id: string) {
   await dbConnect();
   return await GroupModel.findOneAndDelete(GET_BY_ID(id));
 }
 
-export async function getById(id: string): Promise<IGroup | null> {
+export async function getById(id: string) {
   await dbConnect();
   return await GroupModel.findOne(GET_BY_ID(id));
 }
 
-export async function getAll(userId: string): Promise<IGroup[]> {
+export async function getAll(userId: string) {
   await dbConnect();
   return await GroupModel.find({
     $or: [
