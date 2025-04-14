@@ -1,6 +1,6 @@
 import { fetcher, withParams } from "@/config/fetcher";
 import { TCategory } from "@/lib/types/category";
-import { TQuery } from "@/lib/types/common";
+import { FloatRateResponse, TQuery } from "@/lib/types/common";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { TSettlement } from "@/lib/types/settlements";
 import { TTransaction, TTransactionGrouped } from "@/lib/types/transaction";
@@ -140,6 +140,26 @@ export function useSettlement(query: {
 }): TReturn<TSettlement> {
   const { data, error, isLoading, isValidating, mutate } = useSWR(
     query.group_id ? withParams(`/api/groups/${query.group_id}/settlements`, query) : null,
+    (url: string) => fetcher(url)
+  );
+
+  return {
+    data: data?.data,
+    isLoading,
+    isValidating,
+    error,
+    mutate,
+  };
+}
+
+export function useCurrencyExchange(
+  fromCurrency?: string,
+  toCurrency?: string
+): TReturn<FloatRateResponse[string]> {
+  const { data, error, isLoading, isValidating, mutate } = useSWR(
+    fromCurrency &&
+      toCurrency &&
+      withParams("/api/currency-exchange", { fromCurrency, toCurrency }),
     (url: string) => fetcher(url)
   );
 

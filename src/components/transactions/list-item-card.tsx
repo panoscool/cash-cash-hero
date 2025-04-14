@@ -91,7 +91,7 @@ export const ListItemCard = ({ transactionGroup }: { transactionGroup: TTransact
                   </ListItemIcon>
                   <ListItemText
                     primary={capitalizeFirstLetter(transaction.description)}
-                    secondary={capitalizeFirstLetter(transaction.details || transaction.category)}
+                    secondary={capitalizeFirstLetter(transaction.category)}
                   />
                   <Typography>{formatCurrency(transaction.amount, currency)}</Typography>
                 </ListItemButton>

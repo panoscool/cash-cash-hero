@@ -5,6 +5,12 @@ import { localGet, localSet } from "@/lib/utils/browser/local-storage";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { createContext, useContext, useEffect, useState } from "react";
+import dayjs from "dayjs";
+import localeData from "dayjs/plugin/localeData";
+import "dayjs/locale/en-gb";
+
+dayjs.extend(localeData);
+dayjs.locale("en-gb");
 
 type TAppProvider = {
   children: React.ReactNode;
@@ -69,7 +75,9 @@ export const AppContextProvider = ({ children, user }: TAppProvider) => {
 
   return (
     <AppContext.Provider value={values}>
-      <LocalizationProvider dateAdapter={AdapterDayjs}>{children}</LocalizationProvider>
+      <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
+        {children}
+      </LocalizationProvider>
     </AppContext.Provider>
   );
 };

@@ -1,8 +1,8 @@
 "use client";
 
-import { InputField } from "@/components/input-field";
-import { InputSelect } from "@/components/input-select";
-import { InputSwitch } from "@/components/input-switch";
+import { InputField } from "@/components/form-fields/input-field";
+import { InputSelect } from "@/components/form-fields/input-select";
+import { InputSwitch } from "@/components/form-fields/input-switch";
 import { CURRENCIES, GROUP_TYPES } from "@/lib/constants";
 import { mapGroupToFormValues } from "@/lib/utils/form";
 import { GroupSchema, GroupSchemaType } from "@/lib/schema/group";

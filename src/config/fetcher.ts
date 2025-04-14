@@ -1,41 +1,124 @@
-import { TQuery } from "@/lib/types/common";
-import { stringifyQuery } from "@/lib/utils/query-params";
+// --- Types ---
 
-type FetchError = Error & { info?: unknown; status?: number };
+type TMimeTypes =
+  | "application/json"
+  | "application/xml"
+  | "text/plain"
+  | "text/html"
+  | "application/pdf"
+  | "image/png"
+  | "image/jpeg"
+  | "multipart/form-data"
+  | "application/x-www-form-urlencoded";
 
-export const fetcher = async (url: string, options?: RequestInit) => {
-  const res = await fetch(url, options);
+type THttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH" | "OPTIONS" | "HEAD";
 
-  // If the status code is not in the range 200-299,
-  // we still try to parse and throw it.
-  if (!res.ok) {
-    const error: FetchError = new Error("Fetch bad response");
-    // Attach extra info to the error object.
-    error.info = await res.json();
-    error.status = res.status;
-    throw error;
-  }
+type TMethodsWithBody = "POST" | "PUT" | "PATCH" | "DELETE";
+type TMethodsWithoutBody = Exclude<THttpMethod, TMethodsWithBody>;
 
-  return res.json();
+type TBaseHeaders = {
+  Accept?: TMimeTypes;
+  "Content-Type"?: TMimeTypes;
+  Authorization?: `Bearer ${string}`;
+  [key: string]: string | undefined;
 };
 
-export const headersObj = (args: Record<string, string | undefined>): HeadersInit => {
-  const headers = new Headers();
+type TTypedHeaders = HeadersInit & TBaseHeaders;
 
+type TTypedRequestWithBody = {
+  method: TMethodsWithBody;
+  body: BodyInit | null;
+};
+
+type TTypedRequestWithoutBody = {
+  method?: TMethodsWithoutBody;
+  body?: never;
+};
+
+type TRequestOptions = {
+  headers?: TTypedHeaders;
+  cache?: RequestInit["cache"];
+  credentials?: RequestInit["credentials"];
+  mode?: RequestInit["mode"];
+  signal?: AbortSignal;
+} & (TTypedRequestWithBody | TTypedRequestWithoutBody);
+
+type TQueryValue = string | number | boolean | null | undefined | Array<string | number | boolean>;
+type TQueryParams = Record<string, TQueryValue>;
+
+// --- Error class ---
+
+export class FetchError extends Error {
+  constructor(
+    public message: string,
+    public status: number,
+    public info?: unknown
+  ) {
+    super(message);
+    this.name = "FetchError";
+  }
+}
+
+// --- Headers builder utility ---
+
+export const createHeaders = (args: TBaseHeaders): Headers => {
+  const headers = new Headers();
   Object.entries(args).forEach(([key, value]) => {
-    if (value) {
+    if (value !== undefined) {
       headers.append(key, value);
     }
   });
-
   return headers;
 };
 
-export const withParams = (endpoint: string, query: TQuery): string => {
-  return `${endpoint}?${stringifyQuery(query)}`;
+// --- Query params builder ---
+
+export const withParams = (url: string | URL, params: TQueryParams): string => {
+  const searchParams = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null) continue;
+
+    if (Array.isArray(value)) {
+      value.forEach((item) => {
+        if (item !== undefined && item !== null) {
+          searchParams.append(key, String(item));
+        }
+      });
+    } else {
+      searchParams.append(key, String(value));
+    }
+  }
+
+  const baseUrl = typeof url === "string" ? url : url.toString();
+  const separator = baseUrl.includes("?") ? "&" : "?";
+
+  return `${baseUrl}${searchParams.toString() ? separator + searchParams.toString() : ""}`;
 };
 
-// https://www.youtube.com/watch?v=xyQSRy0XsPM
+// --- Typed fetcher ---
 
-// export const fetcher = (...args: [input: RequestInfo, init?: RequestInit]) =>
-//   fetch(...args).then((res) => res.json());
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function fetcher<TResponse = any>(
+  url: string | URL,
+  options: TRequestOptions = {}
+): Promise<TResponse> {
+  const response = await fetch(url, options);
+
+  const contentType = response.headers.get("Content-Type");
+  let json = null;
+
+  if (contentType?.includes("application/json")) {
+    try {
+      json = await response.json();
+    } catch {
+      json = null;
+    }
+  }
+
+  if (!response.ok) {
+    throw new FetchError(json?.error || response.statusText, response.status, json);
+  }
+
+  return json as TResponse;
+}

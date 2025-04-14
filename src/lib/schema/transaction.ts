@@ -23,9 +23,11 @@ export const TransactionSchema = z.object({
   type: z.enum(TRANSACTION_TYPES),
   category: z.string().min(1, { message: "Category is required" }),
   amount: z.string().min(1, { message: "Amount is required" }),
-  // currency: z.string().min(1, { message: "Currency is required" }),
-  description: z.string().min(1, { message: "Description is required" }),
-  details: z.string().optional(),
+  currency: z.string().min(1, { message: "Currency is required" }),
+  original_amount: z.string().optional(),
+  original_currency: z.string().optional(),
+  exchange_rate: z.string().optional(),
+  description: z.string().optional(),
   expense_split: z
     .array(z.object({ user_id: z.string(), percentage: z.number() }))
     .optional()

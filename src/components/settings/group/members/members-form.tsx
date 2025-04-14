@@ -1,6 +1,6 @@
 "use client";
 
-import { InputField } from "@/components/input-field";
+import { InputField } from "@/components/form-fields/input-field";
 import { useAppContext } from "@/context/app-context";
 import { FullUser } from "@/lib/auth/current-user";
 import { GroupMemberSchemaType, GroupMembersSchema } from "@/lib/schema/group";

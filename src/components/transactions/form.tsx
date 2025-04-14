@@ -1,31 +1,46 @@
 "use client";
 
 import { CalculatorDialog } from "@/components/calculator/calculator-dialog";
-import { Emoji } from "@/components/emoji";
-import { useCategories, useGroup, useGroups } from "@/hooks/use-service";
-import { TRANSACTION_TYPES } from "@/lib/constants";
+import { useAppContext } from "@/context/app-context";
+import { useCategories, useCurrencyExchange, useGroup, useGroups } from "@/hooks/use-service";
+import { CURRENCIES, TRANSACTION_TYPES } from "@/lib/constants";
 import { TransactionSchema, TransactionSchemaType } from "@/lib/schema/transaction";
 import { ETransactionType, TTransaction } from "@/lib/types/transaction";
 import { getSplitMembers, mapTransactionToFormValues } from "@/lib/utils/form";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalculateOutlined } from "@mui/icons-material";
+import {
+  CalculateOutlined,
+  CurrencyExchangeRounded,
+  InfoOutlineRounded,
+} from "@mui/icons-material";
 import {
   Box,
   Button,
+  Card,
   Grid,
   IconButton,
   InputAdornment,
   MenuItem,
   Select,
-  TextField,
+  ToggleButton,
+  Tooltip,
+  Typography,
 } from "@mui/material";
-import { DatePicker } from "@mui/x-date-pickers";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { InputAutocomplete } from "../form-fields/input-autocomplete";
+import {
+  RenderCategory,
+  RenderCurrency,
+  RenderGroup,
+} from "../form-fields/input-autocomplete-render-option";
+import { InputDate } from "../form-fields/input-date";
+import { InputField } from "../form-fields/input-field";
+import { ToggleGroup } from "../toggle-group";
+import { CurrencyExchangeTooltip } from "./currency-exchange-tooltip";
 import { useActions } from "./use-actions";
-import { useAppContext } from "@/context/app-context";
 
 const INITIAL_VALUES = {
   user_id: "",
@@ -36,12 +51,12 @@ const INITIAL_VALUES = {
   amount: "",
   currency: "AED",
   description: "",
-  details: "",
 };
 
 export function TransactionForm({ transaction }: { transaction?: TTransaction }) {
   const { user: currentUser } = useAppContext();
-  const [openCalc, setOpenCalc] = useState(false);
+  const [isCalcOpen, setIsCalcOpen] = useState(false);
+  const [isExchangeRateOpen, setIsExchangeRateOpen] = useState(false);
   const { isPending, onSubmitCreate, onSubmitUpdate, onDeleteTransaction } = useActions(
     transaction?.id
   );
@@ -58,12 +73,20 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
   const { data: groups } = useGroups();
   const { data: categories } = useCategories(); // TODO: filter by transaction type
   const { data: group } = useGroup(formValues.group_id);
+  const { data: exchange } = useCurrencyExchange(formValues?.original_currency, group?.currency);
 
   const members = getSplitMembers(group?.members);
 
   const isEditing = !!transaction?.id;
   const isSplitEnabled = members.length > 1;
   const isExpense = formValues.type === ETransactionType.Expense;
+
+  const onToggleExchangeRate = () => {
+    setIsExchangeRateOpen(!isExchangeRateOpen);
+    form.setValue("amount", "");
+    form.setValue("original_amount", "");
+    form.setValue("original_currency", "");
+  };
 
   const buildTransaction = (data: TransactionSchemaType) => {
     return {
@@ -87,6 +110,8 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
     }
   };
 
+  const filteredCurrencies = CURRENCIES.filter((currency) => currency.value !== group?.currency);
+
   return (
     <Grid
       container
@@ -96,12 +121,77 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
       autoComplete="off"
       onSubmit={form.handleSubmit(onSubmit)}
     >
+      <Grid size={12} sx={{ mb: 2 }}>
+        <Controller
+          name="type"
+          control={form.control}
+          render={({ field: { onChange, value } }) => (
+            <ToggleGroup
+              exclusive
+              value={value}
+              onChange={onChange}
+              options={TRANSACTION_TYPES.map((type) => ({ value: type, label: type }))}
+            />
+          )}
+        />
+      </Grid>
+
+      <Grid size={{ xs: 12, md: 6 }}>
+        <Controller
+          name="group_id"
+          control={form.control}
+          render={({ field: { onChange, value }, formState }) => (
+            <InputAutocomplete
+              value={value}
+              options={groups?.map((group) => ({
+                value: group.id,
+                label: group.name,
+              }))}
+              inputProps={{
+                label: "Group",
+                placeholder: "Select a group",
+                error: Boolean(formState.errors.group_id),
+              }}
+              getOptionLabel={(option) => capitalizeFirstLetter(option.label)}
+              onChange={(_, newValue) => onChange(newValue?.value)}
+              renderOptionComponent={({ option }) => <RenderGroup option={option} />}
+            />
+          )}
+        />
+      </Grid>
+
+      <Grid size={{ xs: 12, md: 6 }}>
+        <Controller
+          name="category"
+          control={form.control}
+          render={({ field: { onChange, value }, formState }) => (
+            <InputAutocomplete
+              value={value}
+              options={categories?.map((category) => ({
+                key: category.icon,
+                value: category.id,
+                label: category.name,
+              }))}
+              inputProps={{
+                label: "Category",
+                placeholder: "Select a category",
+                error: Boolean(formState.errors.category),
+              }}
+              getOptionLabel={(option) => `${option.key}  ${capitalizeFirstLetter(option.label)}`}
+              onChange={(_, newValue) => onChange(newValue?.value)}
+              renderOptionComponent={({ option }) => <RenderCategory option={option} />}
+            />
+          )}
+        />
+      </Grid>
+
       <Grid size={{ xs: 12, md: 6 }}>
         <Controller
           name="date"
           control={form.control}
           render={({ field: { onChange, value }, formState }) => (
-            <DatePicker
+            <InputDate
+              label="Date"
               format="DD/MM/YYYY"
               value={value ? dayjs(value) : dayjs()}
               onChange={(date) => onChange(dayjs(date).format("YYYY-MM-DD"))}
@@ -114,132 +204,151 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
           )}
         />
       </Grid>
+
       <Grid size={{ xs: 12, md: 6 }}>
-        <Controller
-          name="amount"
-          control={form.control}
-          render={({ field: { onChange, value }, formState }) => (
-            <TextField
-              type="number"
-              placeholder="Amount"
-              value={value}
-              onChange={onChange}
-              error={Boolean(formState.errors.amount)}
-              slotProps={{
-                input: {
-                  endAdornment: (
-                    <InputAdornment position="start">
-                      <IconButton
-                        type="button"
-                        edge="end"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOpenCalc(true);
-                        }}
-                      >
-                        <CalculateOutlined />
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                },
-              }}
+        <Box sx={{ display: "flex", alignItems: "flex-end", gap: 1 }}>
+          <Controller
+            name="amount"
+            control={form.control}
+            render={({ field: { onChange, value }, formState }) => (
+              <InputField
+                label="Amount"
+                type="number"
+                placeholder="Amount"
+                value={value}
+                onChange={onChange}
+                error={Boolean(formState.errors.amount)}
+                slotProps={{
+                  input: {
+                    readOnly: isExchangeRateOpen,
+                    endAdornment: (
+                      <InputAdornment position="start">
+                        <IconButton
+                          type="button"
+                          edge="end"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsCalcOpen(true);
+                          }}
+                        >
+                          <CalculateOutlined />
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+              />
+            )}
+          />
+          <Tooltip
+            title={isExchangeRateOpen ? undefined : "Group is required to use currency exchange"}
+          >
+            <div>
+              <ToggleButton
+                disabled={!group?.currency}
+                selected={isExchangeRateOpen}
+                value={isExchangeRateOpen}
+                onClick={onToggleExchangeRate}
+              >
+                <CurrencyExchangeRounded />
+              </ToggleButton>
+            </div>
+          </Tooltip>
+        </Box>
+      </Grid>
+
+      {isExchangeRateOpen && (
+        <Grid
+          container
+          size={12}
+          component={Card}
+          variant="outlined"
+          sx={(theme) => ({
+            padding: theme.spacing(2),
+            ...theme.applyStyles("light", {
+              bgcolor: theme.palette.grey[100],
+            }),
+            ...theme.applyStyles("dark", {
+              bgcolor: theme.palette.grey[900],
+            }),
+          })}
+        >
+          <Grid size={12}>
+            <Typography fontWeight="bold" sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              Currency exchange
+              <Tooltip
+                title={
+                  <CurrencyExchangeTooltip
+                    exchangeRate={exchange}
+                    originalCurrency={formValues.original_currency}
+                  />
+                }
+              >
+                <InfoOutlineRounded fontSize="small" color="action" />
+              </Tooltip>
+            </Typography>
+          </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Controller
+              name="original_currency"
+              control={form.control}
+              render={({ field: { onChange, value } }) => (
+                <InputAutocomplete
+                  disableClearable
+                  value={value}
+                  options={filteredCurrencies}
+                  inputProps={{
+                    label: "Currency",
+                    error: Boolean(form.formState.errors.original_currency),
+                    placeholder: "Select a currency",
+                  }}
+                  getOptionLabel={(option) => option.value}
+                  onChange={(_, newValue) => onChange(newValue?.value)}
+                  renderOptionComponent={({ option }) => <RenderCurrency option={option} />}
+                />
+              )}
             />
-          )}
-        />
-      </Grid>
-
-      <Grid size={{ xs: 6 }}>
-        <Controller
-          name="type"
-          control={form.control}
-          render={({ field: { onChange, value }, formState }) => (
-            <Select
-              value={value}
-              onChange={onChange}
-              error={Boolean(formState.errors.type)}
-              renderValue={(value: string) => capitalizeFirstLetter(value)}
-            >
-              {TRANSACTION_TYPES.map((type) => (
-                <MenuItem key={type} value={type}>
-                  {capitalizeFirstLetter(type)}
-                </MenuItem>
-              ))}
-            </Select>
-          )}
-        />
-      </Grid>
-
-      {/* <Grid size={{ xs: 6 }}>
-        <Controller
-          name="currency"
-          control={form.control}
-          render={({ field: { onChange, value }, formState }) => (
-            <Select
-              value={value}
-              onChange={onChange}
-              renderValue={(value: string) => value}
-              error={Boolean(formState.errors.currency)}
-            >
-              {CURRENCIES.map((currency) => (
-                <MenuItem
-                  key={currency.value}
-                  value={currency.value}
-                  sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}
-                >
-                  <Typography>{currency.value}</Typography>
-                  <Typography variant="body2">{currency.label}</Typography>
-                </MenuItem>
-              ))}
-            </Select>
-          )}
-        />
-      </Grid> */}
-
-      <Grid size={{ xs: 12, md: 6 }}>
-        <Controller
-          name="group_id"
-          control={form.control}
-          render={({ field: { onChange, value }, formState }) => (
-            <Select
-              value={value}
-              onChange={onChange}
-              error={Boolean(formState.errors.group_id)}
-              renderValue={(value: string) => {
-                const groupName = groups?.find((g) => g.id === value)?.name;
-                return groupName ? capitalizeFirstLetter(groupName) : "Select group";
-              }}
-            >
-              {groups?.map((group) => (
-                <MenuItem key={group.id} value={group.id} disabled={!group.is_active}>
-                  {group.name}
-                </MenuItem>
-              ))}
-            </Select>
-          )}
-        />
-      </Grid>
-
-      <Grid size={{ xs: 12, md: 6 }}>
-        <Controller
-          name="category"
-          control={form.control}
-          render={({ field: { onChange, value }, formState }) => (
-            <Select
-              value={value}
-              onChange={onChange}
-              error={Boolean(formState.errors.category)}
-              renderValue={(value: string) => capitalizeFirstLetter(value)}
-            >
-              {categories?.map((category) => (
-                <MenuItem key={category.id} value={category.name}>
-                  <Emoji symbol={category.icon} sx={{ fontSize: "24px", mr: 1 }} />
-                  {capitalizeFirstLetter(category.name)}
-                </MenuItem>
-              ))}
-            </Select>
-          )}
-        />
-      </Grid>
+            <Typography variant="caption">exchanged to: {group?.currency || "-"}</Typography>
+          </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Controller
+              name="original_amount"
+              control={form.control}
+              render={({ field: { onChange, value }, formState }) => (
+                <InputField
+                  type="number"
+                  label="Currency amount"
+                  placeholder="Currency amount"
+                  value={value}
+                  onChange={onChange}
+                  error={Boolean(formState.errors.original_amount)}
+                  slotProps={{
+                    input: {
+                      endAdornment: (
+                        <InputAdornment position="start">
+                          <IconButton
+                            type="button"
+                            edge="end"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setIsCalcOpen(true);
+                            }}
+                          >
+                            <CalculateOutlined />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    },
+                  }}
+                />
+              )}
+            />
+            <Typography variant="caption">
+              exchange rate: {exchange?.rate?.toFixed(5) || "-"}
+            </Typography>
+          </Grid>
+        </Grid>
+      )}
 
       {isExpense && isSplitEnabled && (
         <Grid size={12}>
@@ -264,29 +373,14 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
           name="description"
           control={form.control}
           render={({ field: { onChange, value }, formState }) => (
-            <TextField
+            <InputField
+              multiline
+              rows={3}
               value={value}
+              label="Description"
               onChange={onChange}
               placeholder="Description"
               error={Boolean(formState.errors.description)}
-            />
-          )}
-        />
-      </Grid>
-
-      <Grid size={12}>
-        <Controller
-          name="details"
-          control={form.control}
-          render={({ field: { onChange, value }, formState }) => (
-            <TextField
-              multiline
-              rows={2}
-              value={value}
-              onChange={onChange}
-              placeholder="Add more details..."
-              error={Boolean(formState.errors.details)}
-              helperText={formState.errors.details?.message}
             />
           )}
         />
@@ -310,13 +404,17 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
       </Box>
 
       <CalculatorDialog
-        open={openCalc}
-        onClose={() => setOpenCalc(false)}
+        open={isCalcOpen}
+        onClose={() => setIsCalcOpen(false)}
         onConfirm={(amount: string | null) => {
           if (amount) {
-            form.setValue("amount", amount);
+            if (isExchangeRateOpen) {
+              form.setValue("amount", amount);
+            } else {
+              form.setValue("amount", amount);
+            }
           }
-          setOpenCalc(false);
+          setIsCalcOpen(false);
         }}
       />
     </Grid>

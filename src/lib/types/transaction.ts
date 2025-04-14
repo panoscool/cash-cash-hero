@@ -11,12 +11,11 @@ export type TTransaction = {
   category: string;
   date: string;
   amount: number;
-  details: string;
-  // currency: string;
-  expense_split?: { user_id: string; percentage: number }[] | null;
+  currency: string;
+  expense_split?: { user_id: string; percentage: number }[];
   description: string;
   created_by: string;
-  updated_by: string | null;
+  updated_by?: string;
   created_at: string;
   updated_at: string;
 };

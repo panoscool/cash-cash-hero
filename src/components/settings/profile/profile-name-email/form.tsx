@@ -1,6 +1,6 @@
 "use client";
 
-import { InputField } from "@/components/input-field";
+import { InputField } from "@/components/form-fields/input-field";
 import { FullUser } from "@/lib/auth/current-user";
 import { UserSchema, UserSchemaType } from "@/lib/schema/user";
 import { zodResolver } from "@hookform/resolvers/zod";

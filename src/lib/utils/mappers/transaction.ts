@@ -13,13 +13,12 @@ export const mapTransactionForResponse = (transaction: ITransaction): TTransacti
   category: transaction.category,
   date: transaction.date,
   amount: transaction.amount,
-  details: transaction.details,
+  currency: transaction.currency,
   description: transaction.description,
-  expense_split:
-    transaction.expense_split?.map((split) => ({
-      user_id: toString(split.user_id),
-      percentage: split.percentage,
-    })) || null,
+  expense_split: transaction.expense_split?.map((split) => ({
+    user_id: toString(split.user_id),
+    percentage: split.percentage,
+  })),
   created_by: toString(transaction.created_by),
   updated_by: transaction.updated_by ? toString(transaction.updated_by) : transaction.updated_by,
   created_at: toString(transaction.created_at),

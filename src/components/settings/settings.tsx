@@ -7,7 +7,6 @@ import { alpha, styled } from "@mui/material/styles";
 import { useRouter } from "next/navigation";
 import { Categories } from "./category/categories";
 import { Groups } from "./group/groups";
-import { ProfilePreferences } from "./preferences/preferences";
 import { ProfileImage } from "./profile/profile-image/profile-image";
 import { ProfileForm } from "./profile/profile-name-email/profile-name-email";
 import { ProfilePasswordForm } from "./profile/profile-password/profile-password";
@@ -24,10 +23,20 @@ const TabsBg = styled(Box)(({ theme }) => ({
 }));
 
 const tabs = [
-  { key: "profile", value: 0, label: "Profile" },
-  { key: "preferences", value: 1, label: "Preferences" },
-  { key: "groups", value: 2, label: "Groups" },
-  { key: "categories", value: 3, label: "Categories" },
+  {
+    key: "profile",
+    value: 0,
+    label: "Profile",
+    content: (
+      <>
+        <ProfileImage />
+        <ProfileForm />
+        <ProfilePasswordForm />
+      </>
+    ),
+  },
+  { key: "groups", value: 1, label: "Groups", content: <Groups /> },
+  { key: "categories", value: 2, label: "Categories", content: <Categories /> },
 ];
 
 export default function Settings() {
@@ -53,20 +62,11 @@ export default function Settings() {
         />
       </TabsBg>
 
-      <TabPanelContent index={0} value={value}>
-        <ProfileImage />
-        <ProfileForm />
-        <ProfilePasswordForm />
-      </TabPanelContent>
-      <TabPanelContent index={1} value={value}>
-        <ProfilePreferences />
-      </TabPanelContent>
-      <TabPanelContent index={2} value={value}>
-        <Groups />
-      </TabPanelContent>
-      <TabPanelContent index={3} value={value}>
-        <Categories />
-      </TabPanelContent>
+      {tabs.map((tab) => (
+        <TabPanelContent key={tab.key} index={tab.value} value={value}>
+          {tab.content}
+        </TabPanelContent>
+      ))}
     </Box>
   );
 }

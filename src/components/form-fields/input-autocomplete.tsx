@@ -1,7 +1,7 @@
 import Autocomplete, { AutocompleteProps } from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
-import { InputField } from "./input-field";
 import { useId } from "react";
+import { InputField } from "./input-field";
 
 type Option = { key?: string; value: string; label: string };
 
@@ -11,9 +11,14 @@ type Props<T extends Option> = {
   options: T[];
   getOptionLabel: (option: T) => string;
   renderOptionComponent: React.ComponentType<{ option: T }>;
-  placeholder?: string;
+  inputProps?: {
+    label?: string;
+    placeholder?: string;
+    error?: boolean;
+    helperText?: string;
+  };
 } & Omit<
-  AutocompleteProps<T, false, false, false>,
+  AutocompleteProps<T, false, boolean, false>,
   | "value"
   | "onChange"
   | "options"
@@ -24,11 +29,12 @@ type Props<T extends Option> = {
 >;
 
 export function InputAutocomplete<T extends Option>(props: Props<T>) {
-  const { value, options, getOptionLabel, renderOptionComponent: Component, ...rest } = props;
   const id = useId();
 
+  const { value, options, renderOptionComponent: Component, inputProps, ...rest } = props;
+
   const resolvedValue =
-    typeof value === "string" ? (options.find((o) => o.value === value) ?? null) : (value ?? null);
+    typeof value === "string" ? (options?.find((o) => o.value === value) ?? null) : (value ?? null);
 
   return (
     <Autocomplete
@@ -40,7 +46,7 @@ export function InputAutocomplete<T extends Option>(props: Props<T>) {
       onChange={(event, newValue) => {
         props.onChange?.(event, newValue);
       }}
-      getOptionLabel={getOptionLabel}
+      getOptionLabel={(option) => props.getOptionLabel(option)}
       filterOptions={(options, { inputValue }) =>
         options.filter(
           (option) =>
@@ -59,7 +65,7 @@ export function InputAutocomplete<T extends Option>(props: Props<T>) {
       renderInput={(params) => (
         <InputField
           {...params}
-          placeholder={props.placeholder}
+          {...inputProps}
           slotProps={{
             htmlInput: {
               ...params.inputProps,

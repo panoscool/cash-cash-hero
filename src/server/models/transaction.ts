@@ -14,12 +14,15 @@ export interface ITransaction extends Document<string> {
   category: string;
   date: string;
   amount: number;
-  details: string;
+  currency: string;
   description: string;
-  expense_split: IExpenseSplit[] | null;
-  created_by: string;
-  updated_by: string | null;
+  original_amount?: number;
+  original_currency?: string;
+  exchange_rate?: number;
+  expense_split?: IExpenseSplit[];
+  created_by: Types.ObjectId;
   created_at: Date;
+  updated_by?: Types.ObjectId;
   updated_at: Date;
 }
 
@@ -40,8 +43,11 @@ const TransactionSchema: Schema = new Schema(
     category: { type: String, required: true },
     date: { type: String, required: true },
     amount: { type: Number, required: true },
+    currency: { type: String, required: true },
     description: { type: String, trim: true },
-    details: { type: String, trim: true },
+    original_amount: { type: Number },
+    original_currency: { type: String },
+    exchange_rate: { type: Number },
     expense_split: {
       type: [
         {
@@ -49,10 +55,9 @@ const TransactionSchema: Schema = new Schema(
           percentage: { type: Number, required: true },
         },
       ],
-      default: null,
     },
     created_by: { type: Schema.Types.ObjectId, ref: "User" },
-    updated_by: { type: Schema.Types.ObjectId, ref: "User", default: null },
+    updated_by: { type: Schema.Types.ObjectId, ref: "User" },
   },
   {
     timestamps: {

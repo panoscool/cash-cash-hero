@@ -1,3 +1,15 @@
+export type FloatRateResponse = {
+  [key: string]: {
+    code: string;
+    alphaCode: string;
+    numericCode: string;
+    name: string;
+    rate: number;
+    date: Date;
+    inverseRate: number;
+  };
+};
+
 export type ThemeMode = "light" | "dark" | "system";
 
 export type TDateRange = {

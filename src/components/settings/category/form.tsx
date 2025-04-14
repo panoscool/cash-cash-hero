@@ -1,7 +1,7 @@
 "use client";
 
-import { InputField } from "@/components/input-field";
-import { InputSelect } from "@/components/input-select";
+import { InputField } from "@/components/form-fields/input-field";
+import { InputSelect } from "@/components/form-fields/input-select";
 import { TRANSACTION_TYPES } from "@/lib/constants";
 import { CategorySchema, CategorySchemaType } from "@/lib/schema/category";
 import { TCategory } from "@/lib/types/category";

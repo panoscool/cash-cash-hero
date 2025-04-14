@@ -20,7 +20,7 @@ import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Emoji } from "../emoji";
-import { InputField } from "../input-field";
+import { InputField } from "../form-fields/input-field";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 
 const DrawerContent = styled(Box)(({ theme }) => ({

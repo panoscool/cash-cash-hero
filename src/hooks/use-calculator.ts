@@ -65,6 +65,36 @@ export const reducer: Reducer<State, Action> = (state, action) => {
         currentOperand: null,
       };
 
+    case Actions.PERCENT:
+      if (state.currentOperand == null) return state;
+
+      const current = parseFloat(state.currentOperand);
+      if (isNaN(current)) return state;
+
+      if (state.previousOperand != null && state.operation != null) {
+        const previous = parseFloat(state.previousOperand);
+        const percentValue = (previous * current) / 100;
+        return {
+          ...state,
+          currentOperand: percentValue.toString(),
+        };
+      }
+
+      return {
+        ...state,
+        currentOperand: (current / 100).toString(),
+      };
+
+    case Actions.TOGGLE_SIGN:
+      if (state.currentOperand == null) return state;
+
+      const toggled = parseFloat(state.currentOperand) * -1;
+
+      return {
+        ...state,
+        currentOperand: toggled === 0 ? "0" : toggled.toString(),
+      };
+
     case Actions.EVALUATE:
       if (
         state.operation == null ||

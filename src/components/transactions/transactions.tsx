@@ -26,7 +26,6 @@ export const Transactions = ({ group }: { group: TGroup | null }) => {
   const filteredTransactions = transactions.filter((transaction) =>
     filterBySearch(transaction.transactions, search, [
       { field: "description", type: "string" },
-      { field: "details", type: "string" },
       { field: "category", type: "string" },
       { field: "type", type: "string" },
       { field: "amount", type: "number" },

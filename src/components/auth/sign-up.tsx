@@ -1,6 +1,6 @@
 "use client";
 
-import { InputField } from "@/components/input-field";
+import { InputField } from "@/components/form-fields/input-field";
 import { useQs } from "@/hooks/use-qs";
 import { RegisterSchema, RegisterSchemaType } from "@/lib/schema/auth";
 import { signupAction } from "@/server/actions/auth";

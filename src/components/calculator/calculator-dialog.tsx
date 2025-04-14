@@ -1,12 +1,13 @@
 "use client";
 
+import { useCalculator } from "@/hooks/use-calculator";
+import { Actions } from "@/lib/types/calculator";
+import { DialogTitle } from "@mui/material";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
+import { CloseDialog } from "../form-dialog";
 import { CalculatorView } from "./calculator-view";
-import { Actions } from "@/lib/types/calculator";
-import { useCalculator } from "@/hooks/use-calculator";
 
 type CalculatorDialogProps = {
   open: boolean;
@@ -25,22 +26,19 @@ export const CalculatorDialog: React.FC<CalculatorDialogProps> = ({ open, onClos
 
   return (
     <Dialog open={open}>
-      <Box padding={1}>
+      <CloseDialog onClose={onClose} />
+      <DialogTitle>Calculator</DialogTitle>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 3, px: 2, pb: 3 }}>
         <CalculatorView
           currentOperand={currentOperand}
           previousOperand={previousOperand}
           operation={operation}
           dispatch={dispatch}
         />
+        <Button variant="contained" onClick={handleConfirm}>
+          Apply
+        </Button>
       </Box>
-      <DialogActions>
-        <Button color="inherit" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button color="inherit" onClick={handleConfirm}>
-          Done
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 };

@@ -6,8 +6,12 @@ import { PreferencesSchema, PreferencesSchemaType } from "@/lib/schema/user";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Button, Card, Divider, Grid, Typography } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
-import { InputAutocomplete } from "../../input-autocomplete";
-import { RenderCategory, RenderCurrency, RenderGroup } from "./render-option";
+import { InputAutocomplete } from "../form-fields/input-autocomplete";
+import {
+  RenderCategory,
+  RenderCurrency,
+  RenderGroup,
+} from "../form-fields/input-autocomplete-render-option";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 
 type LayoutProps = {
@@ -15,6 +19,8 @@ type LayoutProps = {
   title: string;
   subtitle: string;
 };
+
+const MAX_WIDTH = 240;
 
 function GridLayout({ children, title, subtitle }: LayoutProps) {
   return (
@@ -70,15 +76,17 @@ export function ProfilePreferences() {
           render={({ field: { onChange, value } }) => (
             <InputAutocomplete
               value={value}
-              placeholder="Select a group"
               options={groups?.map((group) => ({
                 value: group.id,
                 label: group.name,
               }))}
+              inputProps={{
+                placeholder: "Select a group",
+              }}
               getOptionLabel={(option) => capitalizeFirstLetter(option.label)}
               onChange={(_, newValue) => onChange(newValue?.value)}
               renderOptionComponent={({ option }) => <RenderGroup option={option} />}
-              sx={{ maxWidth: 200 }}
+              sx={{ maxWidth: MAX_WIDTH }}
             />
           )}
         />
@@ -96,16 +104,18 @@ export function ProfilePreferences() {
           render={({ field: { onChange, value } }) => (
             <InputAutocomplete
               value={value}
-              placeholder="Select a category"
               options={categories?.map((category) => ({
                 key: category.icon,
                 value: category.id,
                 label: category.name,
               }))}
-              getOptionLabel={(option) => capitalizeFirstLetter(option.label)}
+              inputProps={{
+                placeholder: "Select a category",
+              }}
+              getOptionLabel={(option) => `${option.key}  ${capitalizeFirstLetter(option.label)}`}
               onChange={(_, newValue) => onChange(newValue?.value)}
               renderOptionComponent={({ option }) => <RenderCategory option={option} />}
-              sx={{ maxWidth: 200 }}
+              sx={{ maxWidth: MAX_WIDTH }}
             />
           )}
         />
@@ -123,12 +133,14 @@ export function ProfilePreferences() {
           render={({ field: { onChange, value } }) => (
             <InputAutocomplete
               value={value}
-              placeholder="Select a currency"
               options={CURRENCIES}
+              inputProps={{
+                placeholder: "Select a currency",
+              }}
               getOptionLabel={(option) => option.value}
               onChange={(_, newValue) => onChange(newValue?.value)}
               renderOptionComponent={({ option }) => <RenderCurrency option={option} />}
-              sx={{ maxWidth: 200 }}
+              sx={{ maxWidth: MAX_WIDTH }}
             />
           )}
         />

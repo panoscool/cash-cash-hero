@@ -1,7 +1,7 @@
 import Loading from "@/components/loading";
 
 const LoadingPage = () => {
-  return <Loading />;
+  return <Loading withBackdrop loading />;
 };
 
 export default LoadingPage;

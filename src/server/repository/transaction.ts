@@ -22,7 +22,6 @@ export async function create(transaction: TWithUserId<TransactionSchemaType>) {
     amount: transaction.amount,
     // currency: transaction.currency,
     description: transaction.description,
-    details: transaction.details,
     expense_split: transaction.expense_split,
     created_by: transaction.created_by,
   });
@@ -40,7 +39,6 @@ export async function updateById(id: string, transaction: TWithUserId<Transactio
       amount: transaction.amount,
       // currency: transaction.currency,
       description: transaction.description,
-      details: transaction.details,
       expense_split: transaction.expense_split,
       updated_by: transaction.updated_by,
     },

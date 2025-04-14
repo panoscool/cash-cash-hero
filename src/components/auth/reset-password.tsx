@@ -8,7 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { InputField } from "../input-field";
+import { InputField } from "../form-fields/input-field";
 import { Header } from "./header";
 
 export function ResetPassword() {

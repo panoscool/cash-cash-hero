@@ -60,8 +60,25 @@ const theme = createTheme({
     MuiTab: {
       styleOverrides: {
         root: {
-          textTransform: "none",
+          textTransform: "capitalize",
         },
+      },
+    },
+    MuiToggleButton: {
+      defaultProps: {
+        size: "small",
+        disableRipple: true,
+      },
+      styleOverrides: {
+        root: {
+          textTransform: "capitalize",
+        },
+      },
+    },
+    MuiAutocomplete: {
+      defaultProps: {
+        size: "small",
+        fullWidth: true,
       },
     },
   },
