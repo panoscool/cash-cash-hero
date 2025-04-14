@@ -8,9 +8,9 @@ import * as GroupServices from "@/server/services/group";
 import { revalidatePath } from "next/cache";
 
 export async function createGroupAction(values: GroupSchemaType) {
-  const validatedFields = GroupSchema.safeParse(values);
+  const { success, data } = GroupSchema.safeParse(values);
 
-  if (!validatedFields.success) {
+  if (!success) {
     return { error: "Invalid fields" };
   }
 
@@ -21,7 +21,7 @@ export async function createGroupAction(values: GroupSchemaType) {
   }
 
   try {
-    await GroupServices.createGroup(user.id, validatedFields.data);
+    await GroupServices.createGroup(user.id, data);
 
     revalidatePath("/settings");
 
@@ -33,9 +33,9 @@ export async function createGroupAction(values: GroupSchemaType) {
 }
 
 export async function updateGroupAction(id: string, values: GroupSchemaType) {
-  const validatedFields = GroupSchema.safeParse(values);
+  const { success, data } = GroupSchema.safeParse(values);
 
-  if (!validatedFields.success) {
+  if (!success) {
     return { error: "Invalid fields" };
   }
 
@@ -46,7 +46,7 @@ export async function updateGroupAction(id: string, values: GroupSchemaType) {
   }
 
   try {
-    await GroupServices.updateGroup(user.id, id, validatedFields.data);
+    await GroupServices.updateGroup(user.id, id, data);
 
     revalidatePath("/settings");
 

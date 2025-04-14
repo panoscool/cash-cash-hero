@@ -2,17 +2,16 @@
 
 import { comparePasswords, hashPassword } from "@/lib/auth/core/crypto-utils";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { PasswordSchema, PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
-import { TPreferences } from "@/lib/types/user";
+import { PasswordSchema, PasswordSchemaType, UserSchema, UserSchemaType } from "@/lib/schema/user";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import * as UserServices from "@/server/services/user";
 
 export async function updateUserNameAction(values: UserSchemaType) {
   try {
-    const validatedFields = PasswordSchema.safeParse(values);
+    const { success, data } = UserSchema.safeParse(values);
 
-    if (!validatedFields.success) {
+    if (!success) {
       return { error: "Invalid fields" };
     }
 
@@ -28,6 +27,8 @@ export async function updateUserNameAction(values: UserSchemaType) {
       return { error: "User not found" };
     }
 
+    await UserServices.updateUser(user.id, { name: data.name });
+
     return { success: "User information updated" };
   } catch (err) {
     const { error } = handleError(err);
@@ -37,9 +38,9 @@ export async function updateUserNameAction(values: UserSchemaType) {
 
 export async function updateUserPasswordAction(values: PasswordSchemaType) {
   try {
-    const validatedFields = PasswordSchema.safeParse(values);
+    const { success, data } = PasswordSchema.safeParse(values);
 
-    if (!validatedFields.success) {
+    if (!success) {
       return { error: "Invalid fields" };
     }
 
@@ -55,40 +56,21 @@ export async function updateUserPasswordAction(values: PasswordSchemaType) {
       return { error: "User not found" };
     }
 
-    const formValues = validatedFields.data;
-
-    if (formValues.password && formValues.newPassword && dbUser.password) {
-      const passwordMatch = await comparePasswords(formValues.password, dbUser.password);
-
-      if (!passwordMatch) {
-        return { error: "Invalid password" };
-      }
-
-      const hashedPassword = await hashPassword(formValues.newPassword);
-
-      console.log("hashedPassword", hashedPassword);
+    if (!(data.password && data.newPassword && dbUser.password)) {
+      return { error: "Invalid fields" };
     }
 
-    console.log("formValues", formValues);
+    const passwordMatch = await comparePasswords(data.password, dbUser.password);
+
+    if (!passwordMatch) {
+      return { error: "Invalid password" };
+    }
+
+    const hashedPassword = await hashPassword(data.newPassword);
+
+    await UserServices.updateUser(user.id, { password: hashedPassword });
 
     return { success: "User information updated" };
-  } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
-  }
-}
-
-export async function updateUserPreferencesAction(preferences: TPreferences) {
-  try {
-    const user = await getCurrentUser();
-
-    if (!user) {
-      return { error: "User not found" };
-    }
-
-    await UserServices.updateUserPreferences(user.id, preferences);
-
-    return { success: "Preferences updated" };
   } catch (err) {
     const { error } = handleError(err);
     return { error: error.message, status: error.status };

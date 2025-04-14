@@ -8,9 +8,9 @@ import * as CategoryServices from "@/server/services/category";
 import { revalidatePath } from "next/cache";
 
 export async function createCategoryAction(values: CategorySchemaType) {
-  const validatedFields = CategorySchema.safeParse(values);
+  const { success, data } = CategorySchema.safeParse(values);
 
-  if (!validatedFields.success) {
+  if (!success) {
     return { error: "Invalid fields" };
   }
 
@@ -21,7 +21,7 @@ export async function createCategoryAction(values: CategorySchemaType) {
   }
 
   try {
-    await CategoryServices.createCategory(user.id, validatedFields.data);
+    await CategoryServices.createCategory(user.id, data);
 
     revalidatePath("/settings");
 
@@ -33,9 +33,9 @@ export async function createCategoryAction(values: CategorySchemaType) {
 }
 
 export async function updateCategoryAction(id: string, values: CategorySchemaType) {
-  const validatedFields = CategorySchema.safeParse(values);
+  const { success, data } = CategorySchema.safeParse(values);
 
-  if (!validatedFields.success) {
+  if (!success) {
     return { error: "Invalid fields" };
   }
 
@@ -46,7 +46,7 @@ export async function updateCategoryAction(id: string, values: CategorySchemaTyp
   }
 
   try {
-    await CategoryServices.updateCategory(user.id, id, validatedFields.data);
+    await CategoryServices.updateCategory(user.id, id, data);
 
     revalidatePath("/settings");
 

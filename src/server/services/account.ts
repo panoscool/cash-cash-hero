@@ -4,6 +4,7 @@ import * as Repository from "../repository/account";
 import { conflictError } from "@/lib/utils/errors/type-error";
 import { createUser, deleteUserById, getMinimalUserByEmail } from "./user";
 import { ParsedUser } from "@/lib/schema/auth";
+import { toString } from "@/lib/utils/object-transform";
 
 export async function getAccountByUserId(userId: string) {
   return await Repository.getByUserId(userId);
@@ -39,7 +40,7 @@ export async function linkOrRegisterUserWithProvider(provider: string, oAuthUser
   } catch (error) {
     // rollback if user was just created and account creation failed
     if (isNewUser) {
-      await deleteUserById(user._id);
+      await deleteUserById(toString(user._id));
     }
     throw error;
   }

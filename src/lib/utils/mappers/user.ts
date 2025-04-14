@@ -7,5 +7,4 @@ export const mapUserForResponse = (user: IUser): TUser => ({
   name: user.name,
   email: user.email,
   picture: user.picture,
-  preferences: user.preferences,
 });

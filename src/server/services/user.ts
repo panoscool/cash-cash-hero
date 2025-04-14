@@ -1,11 +1,9 @@
 import "server-only";
 
-import * as Repository from "../repository/user";
-import { mapUserForResponse } from "@/lib/utils/mappers/user";
-import { UserSchemaType } from "@/lib/schema/user";
-import { TPreferences } from "@/lib/types/user";
 import { ParsedUser, RegisterSchemaType } from "@/lib/schema/auth";
-import { Types } from "mongoose";
+import { PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
+import { mapUserForResponse } from "@/lib/utils/mappers/user";
+import * as Repository from "../repository/user";
 
 export async function getUsersByIds(userIds: string[]) {
   const data = await Repository.getAllByIds(userIds);
@@ -31,18 +29,14 @@ export async function createUser(values: Partial<ParsedUser> | RegisterSchemaTyp
   return await Repository.create(values);
 }
 
-export async function updateUser(id: string, values: UserSchemaType) {
+export async function updateUser(id: string, values: UserSchemaType | Partial<PasswordSchemaType>) {
   await Repository.updateById(id, values);
-}
-
-export async function updateUserPreferences(id: string, preferences: TPreferences) {
-  await Repository.updatePreferences(id, preferences);
 }
 
 export async function getMinimalUserByEmail(email: string) {
   return await Repository.getMinimalUserByEmail(email);
 }
 
-export async function deleteUserById(id: Types.ObjectId | string) {
+export async function deleteUserById(id: string) {
   return await Repository.deleteById(id);
 }

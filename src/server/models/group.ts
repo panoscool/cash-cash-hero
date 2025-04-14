@@ -21,7 +21,6 @@ export interface IGroup extends Document<string> {
 
 const GroupSchema: Schema = new Schema(
   {
-    _id: { type: String, required: true, auto: false },
     user_id: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     type: { type: String, required: true, enum: GROUP_TYPES, default: "personal" },
     name: { type: String, required: true, trim: true },

@@ -4,7 +4,7 @@ import { toString } from "@/lib/utils/object-transform";
 import { TUser } from "@/lib/types/user";
 
 export const mapGroupForResponse = (group: IGroup): TGroup => ({
-  id: group._id,
+  id: toString(group._id),
   user_id: toString(group.user_id),
   name: group.name,
   type: group.type,

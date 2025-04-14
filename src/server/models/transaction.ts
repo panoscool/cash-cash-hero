@@ -36,7 +36,6 @@ export interface ITransactionGrouped {
 
 const TransactionSchema: Schema = new Schema(
   {
-    _id: { type: String, required: true, auto: false },
     user_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
     group_id: { type: String, required: true, index: true },
     type: { type: String, required: true, enum: TRANSACTION_TYPES },

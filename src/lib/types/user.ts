@@ -9,5 +9,4 @@ export type TUser = {
   name: string;
   email: string;
   picture: string | null;
-  preferences: TPreferences;
 };

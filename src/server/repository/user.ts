@@ -1,23 +1,25 @@
-import UserModel from "@/server/models/user";
-import { UserSchemaType } from "@/lib/schema/user";
-import { TPreferences } from "@/lib/types/user";
-import { ParsedUser, RegisterSchemaType } from "@/lib/schema/auth";
 import dbConnect from "@/config/db-connect";
-import { Types } from "mongoose";
+import { ParsedUser, RegisterSchemaType } from "@/lib/schema/auth";
+import { PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
+import UserModel from "@/server/models/user";
+
+function GET_BY_ID(id: string) {
+  return { _id: { $eq: id } };
+}
 
 export async function create(user: Partial<ParsedUser> | RegisterSchemaType) {
   await dbConnect();
   return await UserModel.create(user);
 }
 
-export async function updateById(id: string, user: UserSchemaType) {
+export async function updateById(id: string, user: UserSchemaType | Partial<PasswordSchemaType>) {
   await dbConnect();
-  return await UserModel.updateOne({ _id: { $eq: id } }, user);
+  return await UserModel.findOneAndUpdate(GET_BY_ID(id), { $set: user });
 }
 
 export async function getById(id: string) {
   await dbConnect();
-  return await UserModel.findOne({ _id: { $eq: id } });
+  return await UserModel.findOne(GET_BY_ID(id));
 }
 
 export async function getByEmail(email: string) {
@@ -35,17 +37,12 @@ export async function getAllByEmails(emails: string[]) {
   return await UserModel.find({ email: { $in: emails } });
 }
 
-export async function updatePreferences(id: string, preferences: TPreferences) {
-  await dbConnect();
-  return await UserModel.updateOne({ _id: { $eq: id } }, { preferences });
-}
-
 export async function getMinimalUserByEmail(email: string) {
   await dbConnect();
   return await UserModel.findOne({ email: { $eq: email } }, { _id: 1, role: 1, email: 1 });
 }
 
-export async function deleteById(id: Types.ObjectId | string) {
+export async function deleteById(id: string) {
   await dbConnect();
-  return await UserModel.deleteOne({ _id: { $eq: id } });
+  return await UserModel.findOneAndDelete(GET_BY_ID(id));
 }

@@ -2,7 +2,6 @@ import dbConnect from "@/config/db-connect";
 import { TransactionSchemaType } from "@/lib/schema/transaction";
 import { TDateRange, TQuery, TWithUserId } from "@/lib/types/common";
 import TransactionModel, { ITransaction } from "@/server/models/transaction";
-import crypto from "crypto";
 import { FilterQuery, Types } from "mongoose";
 import { ETransactionType } from "../../lib/types/transaction";
 
@@ -12,19 +11,7 @@ function GET_BY_ID(id: string) {
 
 export async function create(transaction: TWithUserId<TransactionSchemaType>) {
   await dbConnect();
-  return await TransactionModel.create({
-    _id: crypto.randomUUID(),
-    user_id: transaction.user_id,
-    group_id: transaction.group_id,
-    type: transaction.type,
-    date: transaction.date,
-    category: transaction.category,
-    amount: transaction.amount,
-    // currency: transaction.currency,
-    description: transaction.description,
-    expense_split: transaction.expense_split,
-    created_by: transaction.created_by,
-  });
+  return await TransactionModel.create(transaction);
 }
 
 export async function updateById(id: string, transaction: TWithUserId<TransactionSchemaType>) {
@@ -32,19 +19,12 @@ export async function updateById(id: string, transaction: TWithUserId<Transactio
   return await TransactionModel.findOneAndUpdate(
     GET_BY_ID(id),
     {
-      group_id: transaction.group_id,
-      type: transaction.type,
-      date: transaction.date,
-      category: transaction.category,
-      amount: transaction.amount,
-      // currency: transaction.currency,
-      description: transaction.description,
-      expense_split: transaction.expense_split,
-      updated_by: transaction.updated_by,
+      $set: transaction,
+      ...(transaction.type === "income" && {
+        $unset: { expense_split: "" },
+      }),
     },
-    {
-      $unset: { expense_split: transaction.type === "income" ? "" : null },
-    }
+    { new: true }
   );
 }
 

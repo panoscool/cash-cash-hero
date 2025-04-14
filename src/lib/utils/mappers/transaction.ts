@@ -6,9 +6,9 @@ import { ITransaction } from "@/server/models/transaction";
 import { toString } from "@/lib/utils/object-transform";
 
 export const mapTransactionForResponse = (transaction: ITransaction): TTransaction => ({
-  id: transaction._id,
+  id: toString(transaction._id),
   user_id: toString(transaction.user_id),
-  group_id: transaction.group_id,
+  group_id: toString(transaction.group_id),
   type: transaction.type,
   category: transaction.category,
   date: transaction.date,
@@ -20,7 +20,7 @@ export const mapTransactionForResponse = (transaction: ITransaction): TTransacti
     percentage: split.percentage,
   })),
   created_by: toString(transaction.created_by),
-  updated_by: transaction.updated_by ? toString(transaction.updated_by) : transaction.updated_by,
+  updated_by: transaction.updated_by && toString(transaction.updated_by),
   created_at: toString(transaction.created_at),
   updated_at: toString(transaction.updated_at),
 });

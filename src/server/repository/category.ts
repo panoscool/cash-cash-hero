@@ -1,9 +1,8 @@
-import crypto from "crypto";
-import { FilterQuery } from "mongoose";
-import CategoryModel, { ICategory } from "@/server/models/category";
+import dbConnect from "@/config/db-connect";
 import { CategorySchemaType } from "@/lib/schema/category";
 import { TWithUserId } from "@/lib/types/common";
-import dbConnect from "@/config/db-connect";
+import CategoryModel, { ICategory } from "@/server/models/category";
+import { FilterQuery } from "mongoose";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -12,7 +11,6 @@ function GET_BY_ID(id: string) {
 export async function create(category: TWithUserId<CategorySchemaType>) {
   await dbConnect();
   return await CategoryModel.create({
-    _id: crypto.randomUUID(),
     user_id: category.user_id,
     name: category.name,
     type: category.type,
@@ -22,7 +20,7 @@ export async function create(category: TWithUserId<CategorySchemaType>) {
 
 export async function updateById(id: string, category: Partial<CategorySchemaType>) {
   await dbConnect();
-  return await CategoryModel.findOneAndUpdate(GET_BY_ID(id), category);
+  return await CategoryModel.findOneAndUpdate(GET_BY_ID(id), { $set: category });
 }
 
 export async function removeById(id: string) {
