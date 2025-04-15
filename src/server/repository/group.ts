@@ -22,17 +22,17 @@ export async function create(group: TWithUserId<GroupSchemaType>) {
 
 export async function updateById(id: string, group: GroupSchemaType) {
   await dbConnect();
-  return await GroupModel.findOneAndUpdate(GET_BY_ID(id), { $set: group });
+  return await GroupModel.updateOne(GET_BY_ID(id), { $set: group });
 }
 
 export async function removeById(id: string) {
   await dbConnect();
-  return await GroupModel.findOneAndDelete(GET_BY_ID(id));
+  return await GroupModel.deleteOne(GET_BY_ID(id));
 }
 
 export async function getById(id: string) {
   await dbConnect();
-  return await GroupModel.findOne(GET_BY_ID(id));
+  return await GroupModel.findOne(GET_BY_ID(id)).lean();
 }
 
 export async function getAll(userId: string) {
@@ -44,14 +44,10 @@ export async function getAll(userId: string) {
         $and: [{ members: { $elemMatch: { user_id: userId } } }, { type: { $eq: "shared" } }],
       },
     ],
-  });
+  }).lean();
 }
 
 export async function addOrUpdateMembers(id: string, members: IMember[]) {
   await dbConnect();
-  return await GroupModel.findOneAndUpdate(
-    GET_BY_ID(id),
-    { $set: { members: members } },
-    { new: true }
-  );
+  return await GroupModel.updateOne(GET_BY_ID(id), { $set: { members: members } }, { new: true });
 }

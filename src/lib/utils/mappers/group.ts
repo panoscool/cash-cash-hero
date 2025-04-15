@@ -1,11 +1,10 @@
 import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { IGroup } from "@/server/models/group";
-import { toString } from "@/lib/utils/object-transform";
 import { TUser } from "@/lib/types/user";
 
 export const mapGroupForResponse = (group: IGroup): TGroup => ({
-  id: toString(group._id),
-  user_id: toString(group.user_id),
+  id: group._id,
+  user_id: group.user_id,
   name: group.name,
   type: group.type,
   currency: group.currency,
@@ -13,11 +12,11 @@ export const mapGroupForResponse = (group: IGroup): TGroup => ({
   description: group.description,
   members:
     group.members?.map((member) => ({
-      user_id: toString(member.user_id),
+      user_id: member.user_id,
       expense_split_percentage: member.expense_split_percentage,
     })) || null,
-  created_at: toString(group.created_at),
-  updated_at: toString(group.updated_at),
+  created_at: group.created_at.toISOString(),
+  updated_at: group.updated_at?.toISOString(),
 });
 
 export const mapUserDetailsToGroup = (group: TGroup, users: TUser[]): TGroupExtended => {

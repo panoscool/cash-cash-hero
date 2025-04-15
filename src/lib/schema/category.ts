@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export const CategorySchema = z.object({
   name: z.string().min(3, { message: "Category name is required" }),
-  icon: z.string().optional(),
+  icon: z.string(),
   type: z.enum(TRANSACTION_TYPES),
 });
 

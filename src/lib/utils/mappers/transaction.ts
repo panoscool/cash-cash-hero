@@ -1,43 +1,27 @@
-import { TCategory } from "@/lib/types/category";
 import { TMemberExtended } from "@/lib/types/group";
 import { TSplitResult, TTransaction } from "@/lib/types/transaction";
 import { TUser } from "@/lib/types/user";
 import { ITransaction } from "@/server/models/transaction";
-import { toString } from "@/lib/utils/object-transform";
 
 export const mapTransactionForResponse = (transaction: ITransaction): TTransaction => ({
-  id: toString(transaction._id),
-  user_id: toString(transaction.user_id),
-  group_id: toString(transaction.group_id),
+  id: transaction._id,
+  user_id: transaction.user_id,
+  group_id: transaction.group_id,
+  category: { name: transaction.category.name, icon: transaction.category.icon },
   type: transaction.type,
-  category: transaction.category,
   date: transaction.date,
   amount: transaction.amount,
   currency: transaction.currency,
   description: transaction.description,
   expense_split: transaction.expense_split?.map((split) => ({
-    user_id: toString(split.user_id),
+    user_id: split.user_id,
     percentage: split.percentage,
   })),
-  created_by: toString(transaction.created_by),
-  updated_by: transaction.updated_by && toString(transaction.updated_by),
-  created_at: toString(transaction.created_at),
-  updated_at: toString(transaction.updated_at),
+  created_by: transaction.created_by,
+  updated_by: transaction.updated_by,
+  created_at: transaction.created_at.toISOString(),
+  updated_at: transaction.updated_at?.toISOString(),
 });
-
-export const mapCategoryIconToTransaction = (
-  transactions: TTransaction[],
-  categories: TCategory[]
-) => {
-  const categoryIcons = new Map(categories.map((category) => [category.name, category.icon]));
-
-  return transactions.map((transaction) => {
-    return {
-      ...transaction,
-      icon: categoryIcons.get(transaction.category) || "🔍",
-    };
-  });
-};
 
 export const mapUserNameToTransaction = (
   transactions: { user_id: string; total: number }[],

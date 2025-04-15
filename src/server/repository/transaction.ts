@@ -52,6 +52,17 @@ export async function getAllByGroupId(groupId: string) {
   return await TransactionModel.find(query);
 }
 
+export async function updateCategoryInTransactions(
+  oldName: string,
+  newData: { name: string; icon?: string }
+) {
+  await dbConnect();
+  return await TransactionModel.updateMany(
+    { "category.name": oldName },
+    { $set: { "category.name": newData.name, "category.icon": newData.icon } }
+  );
+}
+
 export async function getGroupedTransactions(groupId: string, params: TQuery) {
   await dbConnect();
   const { member, category, type, from, to } = params;

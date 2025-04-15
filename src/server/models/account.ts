@@ -1,21 +1,25 @@
 import { model, Model, models, Schema, Types, Document } from "mongoose";
 
-export interface IAccount extends Document<Types.ObjectId> {
+export interface IAccount extends Document<string> {
   provider_account_id: string;
   provider: string;
-  user_id: Types.ObjectId;
+  user_id: string;
   picture?: string;
+  created_at: Date;
 }
 
 const AccountSchema: Schema = new Schema(
   {
+    _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
     provider_account_id: { type: String, required: true },
     provider: { type: String, required: true },
-    user_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    user_id: { type: String, required: true },
     picture: { type: String, required: false },
   },
   {
-    timestamps: true,
+    timestamps: {
+      createdAt: "created_at",
+    },
   }
 );
 

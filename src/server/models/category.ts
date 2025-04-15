@@ -3,7 +3,7 @@ import { Document, Model, Schema, Types, model, models } from "mongoose";
 import { ETransactionType } from "@/lib/types/transaction";
 
 export interface ICategory extends Document<string> {
-  user_id: Types.ObjectId;
+  user_id: string;
   name: string;
   type: ETransactionType;
   icon: string;
@@ -13,10 +13,13 @@ export interface ICategory extends Document<string> {
 
 const CategorySchema: Schema = new Schema(
   {
-    user_id: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    name: { type: String, required: true, trim: true },
+    _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
+    user_id: { type: String, required: true },
+    group_id: { type: String, required: false },
+    name: { type: String, required: true, trim: true, lowercase: true },
     type: { type: String, required: true, enum: TRANSACTION_TYPES },
-    icon: { type: String, required: false, trim: true, lowercase: true },
+    icon: { type: String, required: true },
+    created_by: { type: String, required: false },
   },
   {
     timestamps: {
@@ -26,9 +29,11 @@ const CategorySchema: Schema = new Schema(
   }
 );
 
-// Compound index to ensure unique category names per user
+// Compound index to ensure unique category names per user and group
 CategorySchema.index({ user_id: 1, name: 1 }, { unique: true });
+CategorySchema.index({ group_id: 1, name: 1 }, { unique: true, sparse: true });
 
-const CategoryModel: Model<ICategory> = models?.Category || model("Category", CategorySchema);
+const CategoryModel: Model<ICategory> =
+  models.Category ?? model<ICategory>("Category", CategorySchema);
 
 export default CategoryModel;

@@ -5,7 +5,6 @@ import { comparePasswords, hashPassword } from "@/lib/auth/core/crypto-utils";
 import { createUserSession } from "@/lib/auth/core/session/create-remove-session";
 import { verifyOrSendOtp } from "@/lib/auth/verify-or-send-otp";
 import { LoginSchemaType, RegisterSchemaType } from "@/lib/schema/auth";
-import { toString } from "@/lib/utils/object-transform";
 import { sendResetPasswordTokenEmail } from "./mail";
 import { createUser, getUserByEmail, getUserById } from "./user";
 import {
@@ -20,7 +19,9 @@ export async function signup(data: RegisterSchemaType, cookies: Cookies) {
 
   const existingUser = await getUserByEmail(email);
   if (existingUser) {
-    throw badRequestError("Unable to register, check your email and try again");
+    throw badRequestError(
+      "Unable to register, check your email is correct or not used and try again"
+    );
   }
 
   const otpResult = await verifyOrSendOtp(email, otp);
@@ -36,7 +37,7 @@ export async function signup(data: RegisterSchemaType, cookies: Cookies) {
     throw badRequestError("Unable to register");
   }
 
-  await createUserSession({ id: toString(user._id), role: user.role }, cookies);
+  await createUserSession({ id: user._id.toString(), role: user.role }, cookies);
 }
 
 export async function signin(data: LoginSchemaType, cookies: Cookies) {
@@ -61,7 +62,7 @@ export async function signin(data: LoginSchemaType, cookies: Cookies) {
 
   const { _id, role } = existingUser;
 
-  await createUserSession({ id: toString(_id), role }, cookies);
+  await createUserSession({ id: _id.toString(), role }, cookies);
 }
 
 export async function forgotPassword(email: string) {
@@ -70,7 +71,7 @@ export async function forgotPassword(email: string) {
   if (!existingUser?.password) return;
 
   const token = await createPasswordResetToken({
-    id: toString(existingUser._id),
+    id: existingUser._id.toString(),
     email: existingUser.email,
   });
 

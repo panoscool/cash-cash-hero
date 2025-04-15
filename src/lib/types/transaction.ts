@@ -8,7 +8,7 @@ export type TTransaction = {
   user_id: string;
   group_id: string;
   type: ETransactionType;
-  category: string;
+  category: { name: string; icon: string };
   date: string;
   amount: number;
   currency: string;

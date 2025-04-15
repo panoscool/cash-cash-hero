@@ -1,17 +1,22 @@
 import { TRANSACTION_TYPES } from "@/lib/constants";
-import { Document, Model, Schema, model, models, Types } from "mongoose";
 import { ETransactionType } from "@/lib/types/transaction";
+import { Document, Model, model, models, Schema, Types } from "mongoose";
 
 interface IExpenseSplit {
-  user_id: Types.ObjectId;
+  user_id: string;
   percentage: number;
 }
 
+interface ICategory {
+  name: string;
+  icon: string;
+}
+
 export interface ITransaction extends Document<string> {
-  user_id: Types.ObjectId;
+  user_id: string;
   group_id: string;
+  category: ICategory;
   type: ETransactionType;
-  category: string;
   date: string;
   amount: number;
   currency: string;
@@ -20,9 +25,9 @@ export interface ITransaction extends Document<string> {
   original_currency?: string;
   exchange_rate?: number;
   expense_split?: IExpenseSplit[];
-  created_by: Types.ObjectId;
+  created_by: string;
+  updated_by?: string;
   created_at: Date;
-  updated_by?: Types.ObjectId;
   updated_at: Date;
 }
 
@@ -36,27 +41,31 @@ export interface ITransactionGrouped {
 
 const TransactionSchema: Schema = new Schema(
   {
-    user_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
+    user_id: { type: String, required: true },
     group_id: { type: String, required: true, index: true },
     type: { type: String, required: true, enum: TRANSACTION_TYPES },
-    category: { type: String, required: true },
     date: { type: String, required: true },
     amount: { type: Number, required: true },
     currency: { type: String, required: true },
-    description: { type: String, trim: true },
-    original_amount: { type: Number },
-    original_currency: { type: String },
-    exchange_rate: { type: Number },
+    description: { type: String, required: false, trim: true },
+    original_amount: { type: Number, required: false },
+    original_currency: { type: String, required: false },
+    exchange_rate: { type: Number, required: false },
+    category: {
+      name: { type: String, required: true },
+      icon: { type: String, required: true },
+    },
     expense_split: {
       type: [
         {
-          user_id: { type: Schema.Types.ObjectId, ref: "User", required: true },
+          user_id: { type: String, required: true },
           percentage: { type: Number, required: true },
         },
       ],
     },
-    created_by: { type: Schema.Types.ObjectId, ref: "User" },
-    updated_by: { type: Schema.Types.ObjectId, ref: "User" },
+    created_by: { type: String, required: true },
+    updated_by: { type: String, required: false },
   },
   {
     timestamps: {
@@ -67,6 +76,6 @@ const TransactionSchema: Schema = new Schema(
 );
 
 const TransactionModel: Model<ITransaction> =
-  models?.Transaction || model("Transaction", TransactionSchema);
+  models.Transaction ?? model<ITransaction>("Transaction", TransactionSchema);
 
 export default TransactionModel;

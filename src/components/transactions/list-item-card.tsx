@@ -87,11 +87,11 @@ export const ListItemCard = ({ transactionGroup }: { transactionGroup: TTransact
               <ListItem disableGutters onClick={() => handleClick(transaction.id)}>
                 <ListItemButton>
                   <ListItemIcon>
-                    <Emoji symbol={transaction.icon} sx={{ fontSize: 28 }} />
+                    <Emoji symbol={transaction.category.icon} sx={{ fontSize: 28 }} />
                   </ListItemIcon>
                   <ListItemText
                     primary={capitalizeFirstLetter(transaction.description)}
-                    secondary={capitalizeFirstLetter(transaction.category)}
+                    secondary={capitalizeFirstLetter(transaction.category.name)}
                   />
                   <Typography>{formatCurrency(transaction.amount, currency)}</Typography>
                 </ListItemButton>

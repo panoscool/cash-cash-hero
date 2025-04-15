@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { TUser } from "../types/user";
 import { getUserFromSession } from "./core/session/getters-and-setters";
-import { toString } from "../utils/object-transform";
 
 type User = Exclude<Awaited<ReturnType<typeof getUserFromSession>>, undefined | null>;
 export type FullUser = Omit<TUser, "preferences">;
@@ -36,7 +35,7 @@ async function _getCurrentUser({ withFullUser = false, withRedirect = false } = 
     if (fullUser == null) throw new Error("User not found in database");
 
     return {
-      id: toString(fullUser._id),
+      id: fullUser._id,
       email: fullUser.email,
       name: fullUser.name,
       picture: fullUser.picture,

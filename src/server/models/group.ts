@@ -8,7 +8,7 @@ export interface IMember {
 }
 
 export interface IGroup extends Document<string> {
-  user_id: Types.ObjectId;
+  user_id: string;
   type: EGroupType;
   name: string;
   currency: string;
@@ -21,21 +21,22 @@ export interface IGroup extends Document<string> {
 
 const GroupSchema: Schema = new Schema(
   {
-    user_id: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
+    user_id: { type: String, required: true, index: true },
     type: { type: String, required: true, enum: GROUP_TYPES, default: "personal" },
     name: { type: String, required: true, trim: true },
-    currency: { type: String, default: "EUR" },
-    description: { type: String, default: null },
+    currency: { type: String, required: false, default: "EUR" },
+    description: { type: String, required: false },
     members: {
       type: [
         {
-          user_id: { type: Schema.Types.ObjectId, required: true },
+          user_id: { type: String, required: true },
           expense_split_percentage: { type: Number, required: true },
         },
       ],
       default: null,
     },
-    is_active: { type: Boolean, default: true },
+    is_active: { type: Boolean, required: false, default: true },
   },
   {
     timestamps: {
@@ -45,6 +46,6 @@ const GroupSchema: Schema = new Schema(
   }
 );
 
-const GroupModel: Model<IGroup> = models?.Group || model("Group", GroupSchema);
+const GroupModel: Model<IGroup> = models.Group ?? model<IGroup>("Group", GroupSchema);
 
 export default GroupModel;

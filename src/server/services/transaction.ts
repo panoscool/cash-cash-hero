@@ -6,18 +6,14 @@ import { EGroupType } from "@/lib/types/group";
 import { ETransactionType } from "@/lib/types/transaction";
 import { getMonthStartEnd } from "@/lib/utils/date";
 import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
-import { mapCategoryForResponse } from "@/lib/utils/mappers/category";
-import {
-  mapCategoryIconToTransaction,
-  mapTransactionForResponse,
-} from "@/lib/utils/mappers/transaction";
+import { hasAccess } from "@/lib/utils/has-access";
+import { mapTransactionForResponse } from "@/lib/utils/mappers/transaction";
 import * as CategoryServices from "@/server/services/category";
 import * as GroupServices from "@/server/services/group";
 import * as SettlementService from "@/server/services/settlement";
 import * as UserService from "@/server/services/user";
 import dayjs from "dayjs";
 import * as Repository from "../repository/transaction";
-import { hasAccess } from "@/lib/utils/has-access";
 
 export async function createTransaction(userId: string, data: TWithUserId<TransactionSchemaType>) {
   await Repository.create({
@@ -86,13 +82,9 @@ export async function getTransaction(id: string) {
 }
 
 export async function getTransactions(userId: string, groupId: string) {
-  const categories = await CategoryServices.getCategories(userId, "all");
   const data = await Repository.getAllByGroupId(groupId);
 
-  return mapCategoryIconToTransaction(
-    data.map(mapTransactionForResponse),
-    categories.map(mapCategoryForResponse)
-  );
+  return data.map(mapTransactionForResponse);
 }
 
 export async function getTransactionsGrouped(groupId: string, userId: string, params?: TQuery) {
@@ -114,15 +106,10 @@ export async function getTransactionsGrouped(groupId: string, userId: string, pa
   });
 
   return data.map(({ transactions, ...rest }) => {
-    const mapped = mapCategoryIconToTransaction(
-      transactions.map(mapTransactionForResponse),
-      foundCategories.map(mapCategoryForResponse)
-    );
-
     return {
       ...rest,
       currency: foundGroup.currency,
-      transactions: mapped,
+      transactions: transactions.map(mapTransactionForResponse),
     };
   });
 }

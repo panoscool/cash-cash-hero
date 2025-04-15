@@ -9,4 +9,6 @@ export type TUser = {
   name: string;
   email: string;
   picture: string | null;
+  role: string;
+  created_at: string;
 };

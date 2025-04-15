@@ -9,12 +9,13 @@ interface ISettlement extends Document<string> {
   group_id: string;
   year: string; // "YYYY"
   periods: IPeriod[];
-  created_by: Types.ObjectId;
-  updated_by: Types.ObjectId | null;
+  created_at: Date;
+  updated_at: Date;
 }
 
-const SettlementSchema = new Schema<ISettlement>(
+const SettlementSchema = new Schema(
   {
+    _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
     group_id: { type: String, required: true, index: true },
     year: { type: String, required: true, index: true },
     periods: [
@@ -23,8 +24,8 @@ const SettlementSchema = new Schema<ISettlement>(
         is_settled: { type: Boolean, default: false },
       },
     ],
-    created_by: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    updated_by: { type: Schema.Types.ObjectId, ref: "User", default: null },
+    created_by: { type: String, required: true },
+    updated_by: { type: String, required: false },
   },
   {
     timestamps: {
@@ -35,6 +36,6 @@ const SettlementSchema = new Schema<ISettlement>(
 );
 
 const SettlementModel: Model<ISettlement> =
-  models?.Settlement || model("Settlement", SettlementSchema);
+  models.Settlement ?? model<ISettlement>("Settlement", SettlementSchema);
 
 export default SettlementModel;

@@ -1,13 +1,12 @@
 import { TCategory } from "@/lib/types/category";
 import { ICategory } from "@/server/models/category";
-import { toString } from "@/lib/utils/object-transform";
 
 export const mapCategoryForResponse = (category: ICategory): TCategory => ({
-  id: toString(category._id),
-  user_id: toString(category.user_id),
+  id: category._id,
+  user_id: category.user_id,
   name: category.name,
   type: category.type,
   icon: category.icon,
-  created_at: toString(category.created_at),
-  updated_at: toString(category.updated_at),
+  created_at: category.created_at.toISOString(),
+  updated_at: category.updated_at?.toISOString(),
 });

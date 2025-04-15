@@ -44,13 +44,15 @@ import { useActions } from "./use-actions";
 
 const INITIAL_VALUES = {
   user_id: "",
-  date: dayjs().format("YYYY-MM-DD"),
   group_id: "",
   type: ETransactionType.Expense,
-  category: "",
+  date: dayjs().format("YYYY-MM-DD"),
+  category: { name: "", icon: "" },
   amount: "",
   currency: "AED",
   description: "",
+  original_amount: "",
+  original_currency: "",
 };
 
 export function TransactionForm({ transaction }: { transaction?: TTransaction }) {
@@ -89,8 +91,14 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
   };
 
   const buildTransaction = (data: TransactionSchemaType) => {
+    const category = categories?.find((cat) => cat.name === data.category.name);
+
     return {
       ...data,
+      category: {
+        name: data.category.name,
+        icon: category?.icon,
+      },
       ...(isSplitEnabled && {
         expense_split: members.map((m) => ({
           user_id: m.user_id,
@@ -142,6 +150,7 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
           control={form.control}
           render={({ field: { onChange, value }, formState }) => (
             <InputAutocomplete
+              disableClearable
               value={value}
               options={groups?.map((group) => ({
                 value: group.id,
@@ -162,14 +171,15 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
 
       <Grid size={{ xs: 12, md: 6 }}>
         <Controller
-          name="category"
+          name="category.name"
           control={form.control}
           render={({ field: { onChange, value }, formState }) => (
             <InputAutocomplete
+              disableClearable
               value={value}
               options={categories?.map((category) => ({
                 key: category.icon,
-                value: category.id,
+                value: category.name,
                 label: category.name,
               }))}
               inputProps={{

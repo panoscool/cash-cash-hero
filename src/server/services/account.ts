@@ -1,10 +1,9 @@
 import "server-only";
 
-import * as Repository from "../repository/account";
-import { conflictError } from "@/lib/utils/errors/type-error";
-import { createUser, deleteUserById, getMinimalUserByEmail } from "./user";
 import { ParsedUser } from "@/lib/schema/auth";
-import { toString } from "@/lib/utils/object-transform";
+import { conflictError } from "@/lib/utils/errors/type-error";
+import * as Repository from "../repository/account";
+import { createUser, deleteUserById, getMinimalUserByEmail } from "./user";
 
 export async function getAccountByUserId(userId: string) {
   return await Repository.getByUserId(userId);
@@ -26,7 +25,7 @@ export async function linkOrRegisterUserWithProvider(provider: string, oAuthUser
     // Check if the account already exists and belongs to another user
     const existingAccount = await Repository.getByProviderId(provider, id);
 
-    if (existingAccount && !existingAccount.user_id.equals(user._id)) {
+    if (existingAccount && existingAccount.user_id !== user._id) {
       throw conflictError("This account is already linked to a different user.");
     }
 
@@ -40,7 +39,7 @@ export async function linkOrRegisterUserWithProvider(provider: string, oAuthUser
   } catch (error) {
     // rollback if user was just created and account creation failed
     if (isNewUser) {
-      await deleteUserById(toString(user._id));
+      await deleteUserById(user._id);
     }
     throw error;
   }

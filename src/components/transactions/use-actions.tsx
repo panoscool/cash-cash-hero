@@ -20,7 +20,7 @@ export function useActions(transactionId?: string) {
   const handleResponse = (data: { success?: string; error?: string }) => {
     if (data.success) {
       mutate(`/api/transactions`);
-      router.push(qs({ transaction: undefined }), { scroll: false });
+      router.push(qs({ form: undefined }), { scroll: false });
       enqueueSnackbar(data.success, { variant: "success" });
     }
     if (data.error) {
