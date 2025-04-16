@@ -32,7 +32,7 @@ export async function removeById(id: string) {
 
 export async function getById(id: string) {
   await dbConnect();
-  return await GroupModel.findOne(GET_BY_ID(id)).lean();
+  return await GroupModel.findOne(GET_BY_ID(id));
 }
 
 export async function getAll(userId: string) {
@@ -44,7 +44,7 @@ export async function getAll(userId: string) {
         $and: [{ members: { $elemMatch: { user_id: userId } } }, { type: { $eq: "shared" } }],
       },
     ],
-  }).lean();
+  });
 }
 
 export async function addOrUpdateMembers(id: string, members: IMember[]) {
