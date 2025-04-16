@@ -29,7 +29,7 @@ export const TransactionSchema = z.object({
   currency: z.string().min(1, { message: "Currency is required" }),
   original_amount: z.string().optional(),
   original_currency: z.string().optional(),
-  exchange_rate: z.string().optional(),
+  exchange_rate: z.number().optional(),
   description: z.string().optional(),
   expense_split: z
     .array(z.object({ user_id: z.string(), percentage: z.number() }))

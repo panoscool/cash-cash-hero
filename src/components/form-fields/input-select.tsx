@@ -12,7 +12,7 @@ export function InputSelect({ label, helperText, children, ...props }: Props) {
 
   return (
     <FormControl required={props.required} disabled={props.disabled}>
-      <FormLabel error={props.error} id={labelId} htmlFor={`select-${id}`} sx={{ pb: 0.5 }}>
+      <FormLabel error={props.error} id={labelId} htmlFor={`select-${id}`}>
         {label}
       </FormLabel>
       <Select {...props} id={labelId} labelId={`select-${id}`}>

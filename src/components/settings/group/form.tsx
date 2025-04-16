@@ -1,15 +1,17 @@
 "use client";
 
+import { InputAutocomplete } from "@/components/form-fields/input-autocomplete";
+import { RenderCurrency } from "@/components/form-fields/input-autocomplete-render-option";
 import { InputField } from "@/components/form-fields/input-field";
 import { InputSelect } from "@/components/form-fields/input-select";
 import { InputSwitch } from "@/components/form-fields/input-switch";
 import { CURRENCIES, GROUP_TYPES } from "@/lib/constants";
-import { mapGroupToFormValues } from "@/lib/utils/form";
 import { GroupSchema, GroupSchemaType } from "@/lib/schema/group";
-import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { EGroupType, TGroup } from "@/lib/types/group";
+import { mapGroupToFormValues } from "@/lib/utils/form";
+import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Button, Grid, MenuItem, Typography } from "@mui/material";
+import { Box, Button, Grid, MenuItem } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 import { useActions } from "./use-actions";
 
@@ -93,25 +95,19 @@ export function GroupForm({ group }: { group?: TGroup }) {
           name="currency"
           control={form.control}
           render={({ field: { onChange, value }, formState }) => (
-            <InputSelect
-              name="currency"
-              label="Currency"
+            <InputAutocomplete
+              disableClearable
               value={value}
-              onChange={onChange}
-              renderValue={(value: string) => value}
-              error={Boolean(formState.errors.currency)}
-            >
-              {CURRENCIES.map((currency) => (
-                <MenuItem
-                  key={currency.value}
-                  value={currency.value}
-                  sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}
-                >
-                  <Typography>{currency.value}</Typography>
-                  <Typography variant="body2">{currency.label}</Typography>
-                </MenuItem>
-              ))}
-            </InputSelect>
+              options={CURRENCIES}
+              inputProps={{
+                label: "Currency",
+                error: Boolean(formState.errors.currency),
+                placeholder: "Select a currency",
+              }}
+              getOptionLabel={(option) => option.value}
+              onChange={(_, newValue) => onChange(newValue?.value)}
+              renderOptionComponent={({ option }) => <RenderCurrency option={option} />}
+            />
           )}
         />
       </Grid>

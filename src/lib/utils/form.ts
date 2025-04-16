@@ -28,6 +28,8 @@ export const mapTransactionToFormValues = (transaction: TTransaction): Transacti
   amount: `${transaction.amount}`,
   currency: transaction.currency,
   description: transaction.description,
+  original_amount: transaction.original_amount ? `${transaction.original_amount}` : undefined,
+  original_currency: transaction.original_currency,
 });
 
 export const getSplitMembers = (members?: TMemberExtended[] | null): TMemberExtended[] => {

@@ -36,6 +36,7 @@ export function PasswordForm({ onUpdate, isPending }: Props) {
           control={form.control}
           render={({ field: { onChange, value }, formState }) => (
             <InputField
+              type="password"
               name="password"
               label="Current password"
               value={value}
@@ -53,6 +54,7 @@ export function PasswordForm({ onUpdate, isPending }: Props) {
           control={form.control}
           render={({ field: { onChange, value }, formState }) => (
             <InputField
+              type="password"
               name="newPassword"
               label="New password"
               value={value}
@@ -70,6 +72,7 @@ export function PasswordForm({ onUpdate, isPending }: Props) {
           control={form.control}
           render={({ field: { onChange, value }, formState }) => (
             <InputField
+              type="password"
               name="confirmPassword"
               label="Confirm password"
               value={value}

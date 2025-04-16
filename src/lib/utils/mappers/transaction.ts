@@ -13,6 +13,9 @@ export const mapTransactionForResponse = (transaction: ITransaction): TTransacti
   amount: transaction.amount,
   currency: transaction.currency,
   description: transaction.description,
+  original_amount: transaction.original_amount,
+  original_currency: transaction.original_currency,
+  exchange_rate: transaction.exchange_rate,
   expense_split: transaction.expense_split?.map((split) => ({
     user_id: split.user_id,
     percentage: split.percentage,

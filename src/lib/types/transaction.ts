@@ -12,8 +12,11 @@ export type TTransaction = {
   date: string;
   amount: number;
   currency: string;
-  expense_split?: { user_id: string; percentage: number }[];
   description: string;
+  original_amount?: number;
+  original_currency?: string;
+  exchange_rate?: number;
+  expense_split?: { user_id: string; percentage: number }[];
   created_by: string;
   updated_by?: string;
   created_at: string;

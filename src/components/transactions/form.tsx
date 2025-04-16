@@ -51,8 +51,6 @@ const INITIAL_VALUES = {
   amount: "",
   currency: "AED",
   description: "",
-  original_amount: "",
-  original_currency: "",
 };
 
 export function TransactionForm({ transaction }: { transaction?: TTransaction }) {
@@ -85,9 +83,11 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
 
   const onToggleExchangeRate = () => {
     setIsExchangeRateOpen(!isExchangeRateOpen);
-    form.setValue("amount", "");
-    form.setValue("original_amount", "");
-    form.setValue("original_currency", "");
+    if (!formValues.original_amount) {
+      form.setValue("amount", "");
+      form.setValue("original_amount", "");
+      form.setValue("original_currency", "");
+    }
   };
 
   const buildTransaction = (data: TransactionSchemaType) => {
@@ -99,6 +99,12 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
         name: data.category.name,
         icon: category?.icon,
       },
+      ...(data.original_amount &&
+        Number(data.original_amount) > 0 && {
+          original_currency: data.original_currency,
+          original_amount: data.original_amount,
+          exchange_rate: exchange.rate,
+        }),
       ...(isSplitEnabled && {
         expense_split: members.map((m) => ({
           user_id: m.user_id,
@@ -226,7 +232,11 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
                 type="number"
                 placeholder="Amount"
                 value={value}
-                onChange={onChange}
+                onChange={(e) => {
+                  onChange(e.target.value);
+                  form.setValue("original_amount", undefined);
+                  form.setValue("original_currency", undefined);
+                }}
                 error={Boolean(formState.errors.amount)}
                 slotProps={{
                   input: {
@@ -276,10 +286,10 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
           sx={(theme) => ({
             padding: theme.spacing(2),
             ...theme.applyStyles("light", {
-              bgcolor: theme.palette.grey[100],
+              bgcolor: theme.palette.grey[50],
             }),
             ...theme.applyStyles("dark", {
-              bgcolor: theme.palette.grey[900],
+              bgcolor: theme.palette.grey[800],
             }),
           })}
         >
@@ -302,14 +312,14 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
             <Controller
               name="original_currency"
               control={form.control}
-              render={({ field: { onChange, value } }) => (
+              render={({ field: { onChange, value }, formState }) => (
                 <InputAutocomplete
                   disableClearable
                   value={value}
                   options={filteredCurrencies}
                   inputProps={{
                     label: "Currency",
-                    error: Boolean(form.formState.errors.original_currency),
+                    error: Boolean(formState.errors.original_currency),
                     placeholder: "Select a currency",
                   }}
                   getOptionLabel={(option) => option.value}
@@ -318,7 +328,7 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
                 />
               )}
             />
-            <Typography variant="caption">exchanged to: {group?.currency || "-"}</Typography>
+            <Typography variant="caption">exchange to: {group?.currency || "-"}</Typography>
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <Controller
@@ -330,7 +340,13 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
                   label="Currency amount"
                   placeholder="Currency amount"
                   value={value}
-                  onChange={onChange}
+                  onChange={(e) => {
+                    onChange(e.target.value);
+                    if (!isNaN(Number(e.target.value))) {
+                      const convertedAmount = exchange.rate * Number(e.target.value);
+                      form.setValue("amount", convertedAmount.toFixed(2).toString());
+                    }
+                  }}
                   error={Boolean(formState.errors.original_amount)}
                   slotProps={{
                     input: {

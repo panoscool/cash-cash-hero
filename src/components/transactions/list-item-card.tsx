@@ -86,7 +86,7 @@ export const ListItemCard = ({ transactionGroup }: { transactionGroup: TTransact
             <Fragment key={transaction.id}>
               <ListItem disableGutters onClick={() => handleClick(transaction.id)}>
                 <ListItemButton>
-                  <ListItemIcon>
+                  <ListItemIcon sx={{ color: "initial" }}>
                     <Emoji symbol={transaction.category.icon} sx={{ fontSize: 28 }} />
                   </ListItemIcon>
                   <ListItemText
