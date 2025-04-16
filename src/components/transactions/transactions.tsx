@@ -3,15 +3,15 @@
 import { useQs } from "@/hooks/use-qs";
 import { useCategories, useTransactions } from "@/hooks/use-service";
 import { TGroup, TMemberExtended } from "@/lib/types/group";
+import { filterBySearch } from "@/lib/utils/filter-by-search";
+import { getSplitMembers } from "@/lib/utils/form";
 import { Box, Typography } from "@mui/material";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { Empty } from "../empty";
+import { ExpensesSplits } from "./expenses-split";
 import { TransactionsFilters } from "./filters";
 import { ListItemCard } from "./list-item-card";
-import { ExpensesSplits } from "./expenses-split";
-import { getSplitMembers } from "@/lib/utils/form";
-import { filterBySearch } from "@/lib/utils/filter-by-search";
 
 export const Transactions = ({ group }: { group: TGroup | null }) => {
   const { query } = useQs();
@@ -23,13 +23,14 @@ export const Transactions = ({ group }: { group: TGroup | null }) => {
     group_id: params.group_id,
   });
 
-  const filteredTransactions = transactions.filter((transaction) =>
-    filterBySearch(transaction.transactions, search, [
-      { field: "description", type: "string" },
-      { field: "category", type: "string" },
-      { field: "type", type: "string" },
-      { field: "amount", type: "number" },
-    ])
+  const filteredTransactions = transactions.filter(
+    (transaction) =>
+      filterBySearch(transaction.transactions, search, [
+        { field: "description", type: "string" },
+        { field: "category.name", type: "string" },
+        { field: "type", type: "string" },
+        { field: "amount", type: "number" },
+      ]).length > 0
   );
 
   const transactionsCount = filteredTransactions.reduce((acc, transaction) => {
@@ -39,7 +40,7 @@ export const Transactions = ({ group }: { group: TGroup | null }) => {
   const isSplitEnabled = getSplitMembers(group?.members as TMemberExtended[]).length > 1;
 
   return (
-    <Box pb={8}>
+    <Box>
       {isSplitEnabled && <ExpensesSplits group={group} transactions={filteredTransactions} />}
 
       <TransactionsFilters

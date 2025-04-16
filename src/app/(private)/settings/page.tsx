@@ -3,7 +3,7 @@ import { Container, Typography } from "@mui/material";
 
 const SettingsPage = () => {
   return (
-    <Container sx={{ pt: 2 }}>
+    <Container>
       <Typography variant="h5" fontWeight="bold">
         Settings
       </Typography>

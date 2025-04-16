@@ -122,7 +122,7 @@ export async function getExpensesSplitAnalysis(
 
     return data.map((item) => ({
       ...item,
-      user_id: item.user_id.toString(),
+      user_id: item.user_id,
     }));
   } catch (error) {
     console.error("getUsersTotalExpenses", error);

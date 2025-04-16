@@ -92,8 +92,10 @@ const UserMenu = ({ user }: { user: FullUser | null }) => {
         <AvatarWrapper>
           <Avatar src={user?.picture || ""}>{getInitials(user?.name) ?? <PersonOutline />}</Avatar>
           <Box sx={{ textAlign: "left" }}>
-            <Typography variant="body2">{user?.name}</Typography>
-            <Typography variant="body2" fontSize={12}>
+            <Typography variant="body2" color="text.primary">
+              {user?.name}
+            </Typography>
+            <Typography variant="body2" fontSize={12} color="text.secondary">
               {user?.email}
             </Typography>
           </Box>

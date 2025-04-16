@@ -1,0 +1,72 @@
+"use client";
+
+import { TSplitAnalysis } from "@/lib/types/dashboard";
+import { formatCurrency } from "@/lib/utils/format-number";
+import dynamic from "next/dynamic";
+import { ChartTitle } from "../chart-title";
+import { useColorScheme } from "@mui/material";
+import { getColorMode } from "@/lib/utils/get-color-mode";
+
+const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
+
+type Props = {
+  data: TSplitAnalysis[];
+  currency?: string;
+};
+
+const SplitBarChart = ({ data, currency }: Props) => {
+  const { mode, systemMode } = useColorScheme();
+
+  const options = {
+    theme: {
+      mode: getColorMode(mode, systemMode),
+    },
+    chart: {
+      background: "var(--background)",
+      height: 350,
+      stacked: true,
+      toolbar: {
+        show: false,
+      },
+      zoom: {
+        enabled: false,
+      },
+    },
+    series: [
+      {
+        name: "Amount",
+        data: data.map((d) => d.total_amount),
+      },
+    ],
+    xaxis: {
+      categories: data.map((d) => d.user_name),
+    },
+    yaxis: {
+      labels: {
+        formatter: (value: number) => formatCurrency(value, currency),
+      },
+    },
+    tooltip: {
+      y: {
+        formatter: (value: number) => formatCurrency(value, currency),
+      },
+    },
+    noData: {
+      text: "No data available",
+    },
+  };
+
+  return (
+    <div>
+      <ChartTitle
+        title="User totals"
+        subtitle="Total expenses per user"
+        filters="group, date range"
+      />
+
+      <DynamicChart type="bar" height={275} options={options} series={options.series} />
+    </div>
+  );
+};
+
+export default SplitBarChart;

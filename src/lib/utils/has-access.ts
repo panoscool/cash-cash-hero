@@ -1,5 +1,3 @@
-import { Types } from "mongoose";
-
-export function hasAccess(userId: string, entityUserId: string | Types.ObjectId) {
+export function hasAccess(userId: string, entityUserId: string) {
   return userId === entityUserId;
 }

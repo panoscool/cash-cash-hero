@@ -37,7 +37,7 @@ export async function signup(data: RegisterSchemaType, cookies: Cookies) {
     throw badRequestError("Unable to register");
   }
 
-  await createUserSession({ id: user._id.toString(), role: user.role }, cookies);
+  await createUserSession({ id: user._id, role: user.role }, cookies);
 }
 
 export async function signin(data: LoginSchemaType, cookies: Cookies) {
@@ -62,7 +62,7 @@ export async function signin(data: LoginSchemaType, cookies: Cookies) {
 
   const { _id, role } = existingUser;
 
-  await createUserSession({ id: _id.toString(), role }, cookies);
+  await createUserSession({ id: _id, role }, cookies);
 }
 
 export async function forgotPassword(email: string) {
@@ -71,7 +71,7 @@ export async function forgotPassword(email: string) {
   if (!existingUser?.password) return;
 
   const token = await createPasswordResetToken({
-    id: existingUser._id.toString(),
+    id: existingUser._id,
     email: existingUser.email,
   });
 

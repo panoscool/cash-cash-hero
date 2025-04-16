@@ -9,7 +9,7 @@ import { TopBar } from "./top-bar";
 
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <Box>
+    <Box sx={{ pt: 2, mb: 3 }}>
       <TopBar />
 
       <SideDrawer>

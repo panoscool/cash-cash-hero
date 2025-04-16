@@ -14,7 +14,7 @@ export type TAmountAndCount = {
 };
 
 export type TAmountCategory = {
-  category: string;
+  category: { name: string; icon: string };
   total_amount: number;
 };
 

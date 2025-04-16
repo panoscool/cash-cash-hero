@@ -1,8 +1,7 @@
-import { Types } from "mongoose";
-import TransactionModel from "@/server/models/transaction";
+import dbConnect from "@/config/db-connect";
 import { TDateRange, TPeriod } from "@/lib/types/common";
 import { getDateFormat } from "@/lib/utils/date";
-import dbConnect from "@/config/db-connect";
+import TransactionModel from "@/server/models/transaction";
 
 export async function getTotalAmountPerCategory(groupId: string, date: TDateRange) {
   await dbConnect();
@@ -519,10 +518,7 @@ export async function getTransactionsForGroups(userId: string, date: TDateRange,
     },
     {
       $match: {
-        $or: [
-          { "group.user_id": Types.ObjectId.createFromHexString(userId) },
-          { "group.members.user_id": Types.ObjectId.createFromHexString(userId) },
-        ],
+        $or: [{ "group.user_id": userId }, { "group.members.user_id": userId }],
       },
     },
     {
@@ -589,10 +585,7 @@ export async function getTransactionsForGroupsWeek(userId: string, date: TDateRa
     },
     {
       $match: {
-        $or: [
-          { "group.user_id": Types.ObjectId.createFromHexString(userId) },
-          { "group.members.user_id": Types.ObjectId.createFromHexString(userId) },
-        ],
+        $or: [{ "group.user_id": userId }, { "group.members.user_id": userId }],
       },
     },
     {
@@ -665,10 +658,7 @@ export async function getTransactionsForGroupsQuarter(userId: string, date: TDat
     },
     {
       $match: {
-        $or: [
-          { "group.user_id": Types.ObjectId.createFromHexString(userId) },
-          { "group.members.user_id": Types.ObjectId.createFromHexString(userId) },
-        ],
+        $or: [{ "group.user_id": userId }, { "group.members.user_id": userId }],
       },
     },
     {
@@ -725,7 +715,7 @@ export async function getTotalsPerUserAndGroup(userId: string, groupId: string, 
     {
       $match: {
         group_id: { $eq: groupId },
-        user_id: { $eq: Types.ObjectId.createFromHexString(userId) },
+        user_id: { $eq: userId },
         date: { $gte: date.from, $lte: date.to },
       },
     },

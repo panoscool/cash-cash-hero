@@ -1,3 +1,4 @@
+import { Charts } from "@/components/transactions/charts/charts";
 import { Transactions } from "@/components/transactions/transactions";
 import { mapGroupForResponse } from "@/lib/utils/mappers/group";
 import { getGroup } from "@/server/services/group";
@@ -8,7 +9,9 @@ const GroupPage = async ({ params }: { params: Promise<{ group_id: string }> }) 
   const group = await getGroup(group_id);
 
   return (
-    <Container maxWidth="xl" sx={{ pt: 2 }}>
+    <Container maxWidth="xl">
+      <Charts group={mapGroupForResponse(group)} />
+
       <Transactions group={mapGroupForResponse(group)} />
     </Container>
   );

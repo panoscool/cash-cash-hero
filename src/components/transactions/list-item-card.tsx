@@ -29,7 +29,7 @@ const DayTotal = ({ incomes, expenses, currency }: TDayTotal) => {
   const total = incomes > 0 ? incomes - expenses : expenses;
 
   return (
-    <Stack direction="row" gap={1} pt={1.4} pr={2}>
+    <Stack direction="row" alignItems="center" gap={1} pt={1.4} pr={2}>
       <Typography component="span" fontWeight="bold">
         {formatCurrency(total, currency)}
       </Typography>
@@ -43,7 +43,7 @@ const DayTotal = ({ incomes, expenses, currency }: TDayTotal) => {
             </Typography>
           }
         >
-          <InfoOutlined fontSize="small" sx={{ color: (theme) => theme.palette.text.secondary }} />
+          <InfoOutlined fontSize="small" sx={{ color: "text.secondary" }} />
         </Tooltip>
       )}
     </Stack>
