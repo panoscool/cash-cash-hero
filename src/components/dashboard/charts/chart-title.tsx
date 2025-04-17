@@ -21,7 +21,7 @@ export function ChartTitle({ title, subtitle, filters }: Props) {
               {subtitle}
             </Typography>
             <Typography component="span" variant="caption">
-              Filters: {filters}
+              Applicable filters: {filters}
             </Typography>
           </Stack>
         }

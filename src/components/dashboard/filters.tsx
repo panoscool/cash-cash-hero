@@ -98,7 +98,7 @@ export function Filters({ groups }: { groups: TGroup[] }) {
         </Grid>
         <Grid>
           <InputDate
-            label="Date"
+            label="Date from"
             yearsOrder="desc"
             format="DD/MM/YYYY"
             maxDate={dayjs(to).subtract(1, "day")}
@@ -109,7 +109,7 @@ export function Filters({ groups }: { groups: TGroup[] }) {
         </Grid>
         <Grid>
           <InputDate
-            label="Date"
+            label="Date to"
             yearsOrder="desc"
             format="DD/MM/YYYY"
             value={to ? dayjs(to) : dayjs(DEFAULT_TO)}

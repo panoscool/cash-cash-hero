@@ -21,8 +21,8 @@ export default async function AmountAndCount({ filters }: Props) {
 
   return (
     <div>
-      <AmountLineChart data={data} />
       <LineCountChart data={data} />
+      <AmountLineChart data={data} />
     </div>
   );
 }

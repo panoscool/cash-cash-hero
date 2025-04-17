@@ -42,6 +42,7 @@ export default async function DashboardPage(props: Props) {
   };
 
   const foundGroup = groups.find((group) => group.id === values.groupId);
+  const isSharedGroup = foundGroup?.type === "shared";
 
   return (
     <Container maxWidth="xl">
@@ -59,12 +60,20 @@ export default async function DashboardPage(props: Props) {
       <AmountAndCount filters={values} />
       <AverageCount filters={values} currency={foundGroup?.currency} />
       <Grid container spacing={2} component={Card} p={2}>
-        <Grid size={{ xs: 12, md: 9 }}>
-          <UserTotals filters={values} currency={foundGroup?.currency} />
-        </Grid>
-        <Grid size={{ xs: 12, md: 3 }}>
-          <CategoryTotals filters={values} currency={foundGroup?.currency} />
-        </Grid>
+        {isSharedGroup ? (
+          <>
+            <Grid size={{ xs: 12, md: 9 }}>
+              <UserTotals filters={values} currency={foundGroup?.currency} />
+            </Grid>
+            <Grid size={{ xs: 12, md: 3 }}>
+              <CategoryTotals filters={values} currency={foundGroup?.currency} />
+            </Grid>
+          </>
+        ) : (
+          <Grid size={{ xs: 12 }}>
+            <CategoryTotals filters={values} currency={foundGroup?.currency} />
+          </Grid>
+        )}
       </Grid>
     </Container>
   );

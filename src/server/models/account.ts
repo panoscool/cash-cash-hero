@@ -23,8 +23,8 @@ const AccountSchema: Schema = new Schema(
   }
 );
 
-AccountSchema.index({ provider: 1, provider_account_id: 1 }, { unique: true });
 AccountSchema.index({ user_id: 1, provider: 1 }, { unique: true });
+AccountSchema.index({ provider: 1, provider_account_id: 1 }, { unique: true });
 
 const AccountModel: Model<IAccount> = models.Account ?? model<IAccount>("Account", AccountSchema);
 

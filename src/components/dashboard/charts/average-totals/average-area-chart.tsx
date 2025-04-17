@@ -61,7 +61,7 @@ function AverageAreaChart({ data, currency }: Props) {
     yaxis: [
       {
         seriesName: "Average",
-        opposite: true,
+        opposite: false,
         title: {
           text: "Average",
         },
@@ -78,6 +78,7 @@ function AverageAreaChart({ data, currency }: Props) {
       },
       {
         seriesName: "Count",
+        opposite: true,
         title: {
           text: "Count",
         },

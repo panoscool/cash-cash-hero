@@ -19,9 +19,21 @@ export async function getTotalAmountPerCategory(groupId: string, date: TDateRang
       },
     },
     {
+      $lookup: {
+        from: "groups",
+        localField: "group_id",
+        foreignField: "_id",
+        as: "group",
+      },
+    },
+    {
+      $unwind: "$group",
+    },
+    {
       $group: {
         _id: "$category",
         total_amount: { $sum: "$amount" },
+        group_type: { $first: "$group.type" },
       },
     },
     {
@@ -29,6 +41,7 @@ export async function getTotalAmountPerCategory(groupId: string, date: TDateRang
         _id: 0,
         category: "$_id",
         total_amount: { $round: ["$total_amount", 2] },
+        group_type: 1,
       },
     },
     {

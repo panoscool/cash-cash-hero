@@ -8,6 +8,7 @@ export interface IUser extends Document<string> {
   picture: string | null;
   role: UserSession["role"];
   created_at: Date;
+  updated_at: Date;
 }
 
 const UserSchema: Schema = new Schema(

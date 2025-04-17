@@ -22,9 +22,9 @@ export interface IGroup extends Document<string> {
 const GroupSchema: Schema = new Schema(
   {
     _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
-    user_id: { type: String, required: true, index: true },
+    user_id: { type: String, required: true },
     type: { type: String, required: true, enum: GROUP_TYPES, default: "personal" },
-    name: { type: String, required: true, trim: true },
+    name: { type: String, required: true, trim: true, lowercase: true },
     currency: { type: String, required: false, default: "EUR" },
     description: { type: String, required: false },
     members: {
@@ -45,6 +45,9 @@ const GroupSchema: Schema = new Schema(
     },
   }
 );
+
+// Compound index to ensure unique group names
+GroupSchema.index({ user_id: 1, name: 1 }, { unique: true });
 
 const GroupModel: Model<IGroup> = models.Group ?? model<IGroup>("Group", GroupSchema);
 

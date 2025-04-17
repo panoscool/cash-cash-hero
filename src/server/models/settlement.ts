@@ -16,8 +16,8 @@ interface ISettlement extends Document<string> {
 const SettlementSchema = new Schema(
   {
     _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
-    group_id: { type: String, required: true, index: true },
-    year: { type: String, required: true, index: true },
+    group_id: { type: String, required: true },
+    year: { type: String, required: true },
     periods: [
       {
         period: { type: String, required: true },
@@ -34,6 +34,9 @@ const SettlementSchema = new Schema(
     },
   }
 );
+
+// Compound index for group_id and year
+SettlementSchema.index({ group_id: 1, year: 1 }, { unique: true });
 
 const SettlementModel: Model<ISettlement> =
   models.Settlement ?? model<ISettlement>("Settlement", SettlementSchema);

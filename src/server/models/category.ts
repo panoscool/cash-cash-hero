@@ -15,11 +15,9 @@ const CategorySchema: Schema = new Schema(
   {
     _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
     user_id: { type: String, required: true },
-    group_id: { type: String, required: false },
     name: { type: String, required: true, trim: true, lowercase: true },
     type: { type: String, required: true, enum: TRANSACTION_TYPES },
     icon: { type: String, required: true },
-    created_by: { type: String, required: false },
   },
   {
     timestamps: {
@@ -29,9 +27,8 @@ const CategorySchema: Schema = new Schema(
   }
 );
 
-// Compound index to ensure unique category names per user and group
-CategorySchema.index({ user_id: 1, name: 1 }, { unique: true });
-CategorySchema.index({ group_id: 1, name: 1 }, { unique: true, sparse: true });
+// Compound index to ensure unique category names
+CategorySchema.index({ user_id: 1, name: 1, type: 1 }, { unique: true });
 
 const CategoryModel: Model<ICategory> =
   models.Category ?? model<ICategory>("Category", CategorySchema);

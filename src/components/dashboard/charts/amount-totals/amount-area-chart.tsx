@@ -18,8 +18,6 @@ type Props = {
 function AmountAreaChart({ data, currency }: Props) {
   const { mode, systemMode } = useColorScheme();
 
-  const hasIncomes = data.some((d) => d.total_incomes > 0);
-
   const options: ApexOptions = {
     labels: data.map((l) => l.date),
     theme: {
@@ -75,17 +73,15 @@ function AmountAreaChart({ data, currency }: Props) {
       text: "No data available",
     },
     series: [
-      ...(hasIncomes
-        ? [
-            {
-              name: "Balance",
-              data: data.map((d) => d.balance),
-            },
-          ]
-        : []),
+      {
+        name: "Balance",
+        data: data.map((d) => d.balance),
+        hidden: true,
+      },
       {
         name: "Incomes",
         data: data.map((d) => d.total_incomes),
+        hidden: true,
       },
       {
         name: "Expenses",
