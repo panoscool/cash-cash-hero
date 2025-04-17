@@ -20,12 +20,12 @@ export async function create(category: TWithUserId<CategorySchemaType>) {
 
 export async function updateById(id: string, category: Partial<CategorySchemaType>) {
   await dbConnect();
-  return await CategoryModel.findOneAndUpdate(GET_BY_ID(id), { $set: category });
+  return await CategoryModel.updateOne(GET_BY_ID(id), { $set: category });
 }
 
 export async function removeById(id: string) {
   await dbConnect();
-  return await CategoryModel.findOneAndDelete(GET_BY_ID(id));
+  return await CategoryModel.deleteOne(GET_BY_ID(id));
 }
 
 export async function getById(id: string) {

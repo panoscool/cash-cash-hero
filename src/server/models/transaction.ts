@@ -63,6 +63,8 @@ const TransactionSchema: Schema = new Schema(
           percentage: { type: Number, required: true },
         },
       ],
+      required: false,
+      default: undefined, // to avoid empty array
     },
     created_by: { type: String, required: true },
     updated_by: { type: String, required: false },

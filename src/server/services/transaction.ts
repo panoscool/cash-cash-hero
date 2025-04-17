@@ -16,12 +16,19 @@ import dayjs from "dayjs";
 import * as Repository from "../repository/transaction";
 
 export async function createTransaction(userId: string, data: TWithUserId<TransactionSchemaType>) {
-  await Repository.create({
-    ...data,
-    expense_split: data.type === ETransactionType.Expense ? data.expense_split : null,
-  });
-
   const group = await GroupServices.getGroup(data.group_id);
+
+  const payload = {
+    ...data,
+    user_id: data?.user_id || userId,
+    created_by: userId,
+    ...(data.type === ETransactionType.Expense &&
+      group?.type === EGroupType.Shared && {
+        expense_split: data.expense_split,
+      }),
+  };
+
+  await Repository.create(payload);
 
   if (data.type === ETransactionType.Expense && group?.type === EGroupType.Shared) {
     const existingSettlement = await SettlementService.getSettlement(
@@ -56,7 +63,19 @@ export async function updateTransaction(
     throw forbiddenError("You are not allowed to update this transaction");
   }
 
-  return await Repository.updateById(id, data);
+  const group = await GroupServices.getGroup(data.group_id);
+
+  const payload = {
+    ...data,
+    user_id: data?.user_id || userId,
+    updated_by: userId,
+    ...(data.type === ETransactionType.Expense &&
+      group?.type === EGroupType.Shared && {
+        expense_split: data.expense_split,
+      }),
+  };
+
+  return await Repository.updateById(id, payload);
 }
 
 export async function deleteTransaction(userId: string, id: string) {

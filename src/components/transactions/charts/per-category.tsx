@@ -39,7 +39,6 @@ function TotalPerCategory({ groupId, currency }: Props) {
     },
     chart: {
       background: "var(--background)",
-      foreColor: "var(--text-primary)",
       toolbar: {
         show: false,
       },

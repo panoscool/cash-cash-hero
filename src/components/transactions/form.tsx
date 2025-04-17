@@ -99,12 +99,16 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
         name: data.category.name,
         icon: category?.icon,
       },
+      // Ideally the conversion should be done in the backend but this is to give visibility
+      // to the user for the exchange rate
       ...(data.original_amount &&
         Number(data.original_amount) > 0 && {
           original_currency: data.original_currency,
           original_amount: data.original_amount,
           exchange_rate: exchange.rate,
         }),
+      // Sending the split data from the ui in case later I provide the option to the user to modify
+      // the split percentage, otherwise I can get the data inside the server directly from the group
       ...(isSplitEnabled && {
         expense_split: members.map((m) => ({
           user_id: m.user_id,

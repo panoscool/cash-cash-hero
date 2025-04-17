@@ -2,7 +2,7 @@ import dbConnect from "@/config/db-connect";
 import { TransactionSchemaType } from "@/lib/schema/transaction";
 import { TDateRange, TQuery, TWithUserId } from "@/lib/types/common";
 import TransactionModel, { ITransaction } from "@/server/models/transaction";
-import { FilterQuery, Types } from "mongoose";
+import { FilterQuery } from "mongoose";
 import { ETransactionType } from "../../lib/types/transaction";
 
 function GET_BY_ID(id: string) {
@@ -16,21 +16,17 @@ export async function create(transaction: TWithUserId<TransactionSchemaType>) {
 
 export async function updateById(id: string, transaction: TWithUserId<TransactionSchemaType>) {
   await dbConnect();
-  return await TransactionModel.findOneAndUpdate(
-    GET_BY_ID(id),
-    {
-      $set: transaction,
-      ...(transaction.type === "income" && {
-        $unset: { expense_split: "" },
-      }),
-    },
-    { new: true }
-  );
+  return await TransactionModel.updateOne(GET_BY_ID(id), {
+    $set: transaction,
+    ...(transaction.type === "income" && {
+      $unset: { expense_split: "" },
+    }),
+  });
 }
 
 export async function removeById(id: string) {
   await dbConnect();
-  return await TransactionModel.findOneAndDelete(GET_BY_ID(id));
+  return await TransactionModel.deleteOne(GET_BY_ID(id));
 }
 
 export async function getById(id: string) {
@@ -74,9 +70,9 @@ export async function getGroupedTransactions(groupId: string, params: TQuery) {
 
   if (member) {
     if (Array.isArray(member)) {
-      query.user_id = { $in: member.map((id) => Types.ObjectId.createFromHexString(id)) };
+      query.user_id = { $in: member };
     } else {
-      query.user_id = { $eq: Types.ObjectId.createFromHexString(member) };
+      query.user_id = { $eq: member };
     }
   }
 

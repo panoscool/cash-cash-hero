@@ -49,5 +49,5 @@ export async function getAll(userId: string) {
 
 export async function addOrUpdateMembers(id: string, members: IMember[]) {
   await dbConnect();
-  return await GroupModel.updateOne(GET_BY_ID(id), { $set: { members: members } }, { new: true });
+  return await GroupModel.updateOne(GET_BY_ID(id), { $set: { members: members } });
 }

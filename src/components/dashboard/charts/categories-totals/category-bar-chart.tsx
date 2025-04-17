@@ -34,7 +34,6 @@ function CategoryBarChart({ data, currency }: Props) {
     },
     chart: {
       background: "var(--background)",
-      foreColor: "var(--text-primary)",
       toolbar: {
         show: false,
       },
@@ -93,7 +92,7 @@ function CategoryBarChart({ data, currency }: Props) {
         subtitle="Total expenses per category"
         filters="group, date range"
       />
-      <DynamicChart type="bar" height="240px" series={series} options={options} />;
+      <DynamicChart type="bar" height="240px" series={series} options={options} />
     </div>
   );
 }

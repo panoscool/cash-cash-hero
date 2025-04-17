@@ -145,7 +145,7 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
             Filters
           </Typography>
 
-          <Box sx={{ overflowY: "auto", overflowX: "hidden", flex: 1 }}>
+          <Box sx={{ overflowY: "auto", overflowX: "hidden", flex: 1, mb: 3 }}>
             <Typography pb={1}>Period</Typography>
             <DatePicker
               openTo="month"

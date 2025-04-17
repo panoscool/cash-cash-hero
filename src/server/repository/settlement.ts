@@ -15,7 +15,7 @@ export async function create(data: TSettlementCreate) {
 
 export async function update(data: TSettlementUpdate) {
   await dbConnect();
-  return await SettlementModel.findOneAndUpdate(
+  return await SettlementModel.updateOne(
     {
       group_id: { $eq: data.group_id },
       year: { $eq: data.year },
@@ -26,9 +26,6 @@ export async function update(data: TSettlementUpdate) {
         "periods.$.is_settled": data.is_settled, // Update the `is_settled` field for the existing period
         updated_by: data.updated_by,
       },
-    },
-    {
-      new: true,
     }
   );
 }

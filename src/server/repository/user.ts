@@ -14,7 +14,7 @@ export async function create(user: Partial<ParsedUser> | RegisterSchemaType) {
 
 export async function updateById(id: string, user: UserSchemaType | Partial<PasswordSchemaType>) {
   await dbConnect();
-  return await UserModel.findOneAndUpdate(GET_BY_ID(id), { $set: user });
+  return await UserModel.updateOne(GET_BY_ID(id), { $set: user });
 }
 
 export async function getById(id: string) {
@@ -44,5 +44,5 @@ export async function getMinimalUserByEmail(email: string) {
 
 export async function deleteById(id: string) {
   await dbConnect();
-  return await UserModel.findOneAndDelete(GET_BY_ID(id));
+  return await UserModel.deleteOne(GET_BY_ID(id));
 }

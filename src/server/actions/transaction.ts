@@ -2,7 +2,6 @@
 
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { TransactionSchema, TransactionSchemaType } from "@/lib/schema/transaction";
-import { ETransactionType } from "@/lib/types/transaction";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import * as TransactionServices from "@/server/services/transaction";
@@ -22,11 +21,7 @@ export async function createTransactionAction(values: TransactionSchemaType) {
       throw unauthorizedError();
     }
 
-    await TransactionServices.createTransaction(user.id, {
-      ...data,
-      user_id: data?.user_id || user.id,
-      created_by: user.id,
-    });
+    await TransactionServices.createTransaction(user.id, data);
 
     revalidatePath("/groups");
 
@@ -51,12 +46,7 @@ export async function updateTransactionAction(id: string, values: TransactionSch
       throw unauthorizedError();
     }
 
-    await TransactionServices.updateTransaction(user.id, id, {
-      ...data,
-      user_id: data?.user_id || user.id,
-      expense_split: data.type === ETransactionType.Expense ? data.expense_split : null,
-      updated_by: user.id,
-    });
+    await TransactionServices.updateTransaction(user.id, id, data);
 
     revalidatePath("/groups");
 

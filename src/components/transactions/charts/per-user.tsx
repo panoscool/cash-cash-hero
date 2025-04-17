@@ -47,7 +47,7 @@ function TotalPerUser({ groupId, currency }: Props) {
       show: false,
     },
     tooltip: {
-      enabled: true,
+      fillSeriesColor: false,
     },
     plotOptions: {
       pie: {
