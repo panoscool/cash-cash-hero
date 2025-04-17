@@ -117,7 +117,7 @@ export function SidebarNav() {
                     onClick={handleDrawerClose}
                     selected={isActive(`/groups/${group.id}`)}
                   >
-                    <ListItemText primary={group.name} />
+                    <ListItemText primary={group.name} sx={{ textTransform: "capitalize" }} />
                   </ListItemButton>
                 ))}
               </List>

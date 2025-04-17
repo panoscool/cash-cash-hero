@@ -1,5 +1,16 @@
-import { Grid, Typography } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import Image from "next/image";
+import { styled } from "@mui/material/styles";
+
+const Picture = styled(Image)(({ theme }) => ({
+  transition: theme.transitions.create("transform", {
+    duration: theme.transitions.duration.short,
+    easing: theme.transitions.easing.easeInOut,
+  }),
+  "&:hover": {
+    transform: "scale(1.05)",
+  },
+}));
 
 type Props = {
   title: string;
@@ -9,16 +20,37 @@ type Props = {
 
 export const HowItWorksPanel = ({ title, subtitle, imageSrc }: Props) => {
   return (
-    <Grid container spacing={4} sx={{ pt: 4 }}>
-      <Grid size={{ xs: 12, md: 8 }}>
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        flexDirection: { xs: "column", md: "row" },
+        gap: 4,
+        pt: 4,
+      }}
+    >
+      <Stack spacing={4}>
         <Typography gutterBottom variant="h5" fontWeight="bold">
           {title}
         </Typography>
         <Typography color="text.secondary">{subtitle}</Typography>
-      </Grid>
-      <Grid size={{ xs: 12, md: 4 }}>
-        <Image alt="window" src={imageSrc || "/window.svg"} width={200} height={100} />
-      </Grid>
-    </Grid>
+      </Stack>
+      <Box
+        sx={{
+          position: "relative",
+          height: 200,
+          aspectRatio: "2 / 1",
+          overflow: "hidden",
+        }}
+      >
+        <Picture
+          alt="window"
+          src={imageSrc || "/window.svg"}
+          fill
+          style={{ objectFit: "contain" }}
+        />
+      </Box>
+    </Box>
   );
 };

@@ -33,7 +33,7 @@ export default function GroupsTable({ groups }: { groups: TGroup[] }) {
         <TableBody>
           {groups?.map((group) => (
             <TableRow key={group.id} sx={{ "&:last-child td, &:last-child th": { border: 0 } }}>
-              <TableCell component="th" scope="row">
+              <TableCell component="th" scope="row" sx={{ textTransform: "capitalize" }}>
                 {group.name}
               </TableCell>
               <TableCell align="right">{group.type}</TableCell>

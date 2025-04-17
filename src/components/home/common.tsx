@@ -1,8 +1,8 @@
 import {
-  AirportShuttleOutlined,
   AttachMoneyOutlined,
   BarChartOutlined,
   CallSplitOutlined,
+  CurrencyExchangeOutlined,
   PaymentOutlined,
   ShareOutlined,
 } from "@mui/icons-material";
@@ -48,14 +48,15 @@ export const features = [
     description: "Split costs based on percentages or custom amounts among group members.",
   },
   {
+    icon: <CurrencyExchangeOutlined />,
+    title: "Multi-Currency Support",
+    description:
+      "Track income and expenses in any currency, with optional conversion to your preferred one.",
+  },
+  {
     icon: <BarChartOutlined />,
     title: "Advanced Analytics",
     description: "Visualize spending patterns and track progress toward financial goals.",
-  },
-  {
-    icon: <AirportShuttleOutlined />,
-    title: "Vehicle Tracking",
-    description: "Track maintenance, fuel costs, and service history for your vehicles.",
   },
 ];
 
@@ -75,9 +76,9 @@ export const faqs = [
     answer: "Yes, your data stays in sync across all your devices—phone, tablet, or computer.",
   },
   {
-    question: "How does the vehicle service tracking feature work?",
+    question: "How does multi-currency support work?",
     answer:
-      "You can log and track vehicle maintenance activities, including oil changes, tire rotations, inspections, and more. Each entry lets you record dates, costs, and notes for future reference.",
+      "When recording a transaction, you can convert it to your group's default currency using real-time exchange rates. Once saved, the transaction reflects the converted amount in the group currency.",
   },
   {
     question: "How is this service funded if it's free?",
