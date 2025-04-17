@@ -160,20 +160,20 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
               <>
                 <Typography pt={3}>Members</Typography>
                 <FormGroup>
-                  {members.map((member) => (
+                  {members?.map((member) => (
                     <FormControlLabel
                       key={`member-${member.user_id}`}
                       control={<Checkbox />}
                       checked={filters.member.includes(member.user_id)}
                       onChange={() => onFiltersChange("member", member.user_id)}
-                      label={capitalizeFirstLetter(member.name)}
+                      label={capitalizeFirstLetter(member?.name)}
                     />
                   ))}
                 </FormGroup>
               </>
             )}
 
-            <Typography pt={members.length ? 2 : 3}>Type</Typography>
+            <Typography pt={members?.length ? 2 : 3}>Type</Typography>
             <FormGroup>
               {Object.values(ETransactionType).map((type) => (
                 <FormControlLabel

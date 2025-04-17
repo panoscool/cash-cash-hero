@@ -43,3 +43,7 @@ export async function getAll(userId: string, type?: string) {
 
   return await CategoryModel.find(query);
 }
+
+export async function createDefaultCategories(categories: { name: string; icon: string }[]) {
+  return await CategoryModel.insertMany(categories);
+}

@@ -32,6 +32,7 @@ function TotalPerDay({ groupId, currency }: Props) {
     {
       name: "Incomes",
       data: transactions.map((transaction) => transaction.incomes),
+      hidden: true,
     },
   ];
 

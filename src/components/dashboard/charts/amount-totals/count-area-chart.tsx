@@ -73,6 +73,7 @@ function CountAreaChart({ data }: Props) {
       {
         name: "Incomes",
         data: data.map((d) => d.count_incomes),
+        hidden: true,
       },
     ],
   };

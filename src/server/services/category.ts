@@ -4,6 +4,7 @@ import * as Repository from "../repository/category";
 import { CategorySchemaType } from "@/lib/schema/category";
 import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
 import { hasAccess } from "@/lib/utils/has-access";
+import { DEFAULT_CATEGORIES } from "@/lib/constants";
 
 export async function getCategories(userId: string, type?: string) {
   return await Repository.getAll(userId, type);
@@ -49,4 +50,13 @@ export async function deleteCategory(userId: string, id: string) {
   }
 
   return await Repository.removeById(id);
+}
+
+export async function createDefaultCategories(userId: string) {
+  const categories = DEFAULT_CATEGORIES.map((cat) => ({
+    ...cat,
+    user_id: userId,
+  }));
+
+  return await Repository.createDefaultCategories(categories);
 }

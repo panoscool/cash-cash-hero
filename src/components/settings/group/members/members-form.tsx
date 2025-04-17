@@ -34,12 +34,14 @@ const NonEditableField = styled(Typography)(({ theme }) => ({
   textOverflow: "ellipsis",
 }));
 
-const getInitValues = (user: FullUser | undefined) => ({
-  name: user?.name || "",
-  email: user?.email || "",
-  user_id: user?.id || "",
-  expense_split_percentage: 100,
-});
+const getInitValues = (user: FullUser | undefined) => {
+  return {
+    name: user?.name || "",
+    email: user?.email || "",
+    user_id: user?.id || "",
+    expense_split_percentage: 100,
+  };
+};
 
 export function MembersForm({ group }: { group: TGroupExtended }) {
   const router = useRouter();
@@ -48,7 +50,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
   const form = useForm({
     resolver: zodResolver(GroupMembersSchema),
     defaultValues: {
-      members: group?.members ? group.members : [getInitValues(currentUser ?? undefined)],
+      members: group?.members ? group.members : [getInitValues(currentUser)],
     },
   });
 
