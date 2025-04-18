@@ -9,7 +9,7 @@ import { Avatar, Button, Divider, Menu, MenuItem, Typography } from "@mui/materi
 import Box from "@mui/material/Box";
 import { styled } from "@mui/material/styles";
 import Link from "next/link";
-import { useState } from "react";
+import React, { useState } from "react";
 
 const SidebarNavBottom = styled(Box)(({ theme }) => ({
   marginBlock: theme.spacing(1),
@@ -66,7 +66,12 @@ const LinkWrapper = styled(Link)(({ theme }) => ({
   }),
 }));
 
-const UserMenu = ({ user }: { user: FullUser | null }) => {
+type Props = {
+  user: FullUser | null;
+  onClose: (e: React.MouseEvent) => void;
+};
+
+const UserMenu = ({ user, onClose }: Props) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 
@@ -76,6 +81,7 @@ const UserMenu = ({ user }: { user: FullUser | null }) => {
 
   const handleClose = () => {
     setAnchorEl(null);
+    onClose({ type: "click" } as React.MouseEvent);
   };
 
   return (

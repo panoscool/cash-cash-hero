@@ -1,4 +1,4 @@
-import { ENTRY_TYPES } from "@/lib/constants";
+import { ENTRY_TYPES } from "@/constants";
 import { z } from "zod";
 
 export const CategorySchema = z.object({

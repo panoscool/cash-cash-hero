@@ -1,4 +1,4 @@
-import { GROUP_TYPES } from "../constants";
+import { GROUP_TYPES } from "../../constants";
 
 export type GroupType = (typeof GROUP_TYPES)[number];
 
@@ -15,7 +15,7 @@ export type TGroup = {
   currency: string;
   description?: string;
   members: TMember[] | null;
-  is_active: boolean;
+  active: boolean;
   created_at: string;
   updated_at: string;
 };

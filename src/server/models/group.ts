@@ -1,4 +1,4 @@
-import { GROUP_TYPES } from "@/lib/constants";
+import { GROUP_TYPES } from "@/constants";
 import { GroupType } from "@/lib/types/group";
 import { Document, model, Model, models, Schema, Types } from "mongoose";
 
@@ -14,7 +14,7 @@ export interface IGroup extends Document<string> {
   currency: string;
   description?: string;
   members?: IMember[];
-  is_active: boolean;
+  active: boolean;
   created_at: Date;
   updated_at: Date;
 }
@@ -30,6 +30,7 @@ const GroupSchema: Schema = new Schema(
     members: {
       type: [
         {
+          _id: false, // Prevent creation of an _id field for each member since user_id is already unique
           user_id: { type: String, required: true },
           expense_split_percentage: { type: Number, required: true },
         },
@@ -37,7 +38,7 @@ const GroupSchema: Schema = new Schema(
       required: false,
       default: undefined,
     },
-    is_active: { type: Boolean, required: false, default: true },
+    active: { type: Boolean, required: false, default: true },
   },
   {
     timestamps: {

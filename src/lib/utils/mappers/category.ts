@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORIES } from "@/constants";
 import { TCategory } from "@/lib/types/category";
 import { ICategory } from "@/server/models/category";
 
@@ -10,3 +11,17 @@ export const mapCategoryForResponse = (category: ICategory): TCategory => ({
   created_at: category.created_at.toISOString(),
   updated_at: category.updated_at?.toISOString(),
 });
+
+export const sortedCategories = (categories: TCategory[]) => {
+  const categoryOrder = DEFAULT_CATEGORIES.map((cat) => cat.name);
+
+  return categories?.sort((a, b) => {
+    const indexA = categoryOrder.indexOf(a.name);
+    const indexB = categoryOrder.indexOf(b.name);
+
+    const normalizedA = indexA === -1 ? Number.MAX_SAFE_INTEGER : indexA;
+    const normalizedB = indexB === -1 ? Number.MAX_SAFE_INTEGER : indexB;
+
+    return normalizedA - normalizedB;
+  });
+};

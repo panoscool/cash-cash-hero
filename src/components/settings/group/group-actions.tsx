@@ -13,18 +13,13 @@ import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/ho
 import Link from "next/link";
 import { useActions } from "./use-actions";
 
-type Props = {
-  groupId: string;
-  disabledSettlements: boolean;
-};
-
-export function GroupActions({ groupId, disabledSettlements }: Props) {
+export function GroupActions({ groupId }: { groupId: string }) {
   const { qs } = useQs();
   const { onDeleteGroup } = useActions();
   const popupState = usePopupState({ variant: "popover", popupId: "group-menu-options" });
 
   return (
-    <Box>
+    <Box sx={{ display: "flex", flexWrap: "nowrap" }}>
       <Tooltip title="Members">
         <IconButton component={Link} href={qs({ form: `members-${groupId}` })}>
           <PeopleRounded />
@@ -32,11 +27,7 @@ export function GroupActions({ groupId, disabledSettlements }: Props) {
       </Tooltip>
       <Tooltip title="Settlements">
         <span>
-          <IconButton
-            component={Link}
-            href={qs({ form: `settlements-${groupId}` })}
-            disabled={disabledSettlements}
-          >
+          <IconButton component={Link} href={qs({ form: `settlements-${groupId}` })}>
             <RequestPageRounded />
           </IconButton>
         </span>

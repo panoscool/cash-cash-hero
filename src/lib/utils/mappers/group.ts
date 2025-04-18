@@ -8,7 +8,7 @@ export const mapGroupForResponse = (group: IGroup): TGroup => ({
   name: group.name,
   type: group.type,
   currency: group.currency,
-  is_active: group.is_active,
+  active: group.active,
   description: group.description,
   members:
     group.members?.map((member) => ({

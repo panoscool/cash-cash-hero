@@ -9,7 +9,7 @@ export const mapGroupToFormValues = (group: TGroup): GroupSchemaType => ({
   name: group.name,
   type: group.type,
   currency: group.currency,
-  is_active: group.is_active,
+  active: group.active,
   description: group.description || undefined,
 });
 

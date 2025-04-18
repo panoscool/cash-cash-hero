@@ -54,7 +54,7 @@ export const Transactions = ({ group }: { group: TGroup | null }) => {
         records: {transactionsCount}
       </Typography>
 
-      <Empty loading={isLoading} message="No data available" hasData={!!transactionsCount}>
+      <Empty loading={isLoading} title="No transactions found" hasData={!!transactionsCount}>
         {filteredTransactions.map((transactions, index) => (
           <ListItemCard key={index} transactionGroup={transactions} />
         ))}

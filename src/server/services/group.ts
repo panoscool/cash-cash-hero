@@ -4,10 +4,10 @@ import { GroupMemberSchemaType, GroupSchemaType } from "@/lib/schema/group";
 import { badRequestError, forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
 import { hasAccess } from "@/lib/utils/has-access";
 import { mapGroupForResponse, mapUserDetailsToGroup } from "@/lib/utils/mappers/group";
-import { validateTotalPercentage } from "@/lib/utils/validate-percentage";
+import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
 import * as Repository from "../repository/group";
 import { getUsersByEmail, getUsersByIds } from "./user";
-import { DEFAULT_GROUP } from "@/lib/constants";
+import { DEFAULT_GROUP } from "@/constants";
 
 export async function getGroups(userId: string) {
   return await Repository.getAllByUserId(userId);
@@ -28,7 +28,7 @@ export async function createGroup(userId: string, values: GroupSchemaType) {
 
   const payload = {
     ...values,
-    members: isShared ? [{ user_id: userId, expense_split_percentage: 100 }] : null,
+    members: isShared ? [{ user_id: userId, expense_split_percentage: 100 }] : undefined,
     user_id: userId,
   };
   return await Repository.create(payload);
@@ -36,16 +36,32 @@ export async function createGroup(userId: string, values: GroupSchemaType) {
 
 export async function updateGroup(userId: string, id: string, values: GroupSchemaType) {
   const foundGroup = await Repository.getById(id);
+  if (!foundGroup) throw notFoundError("Group not found");
+  if (!hasAccess(userId, foundGroup.user_id)) throw forbiddenError("Not allowed");
 
-  if (!foundGroup) {
-    throw notFoundError("Group not found");
+  const existingMembers = foundGroup.members ?? [];
+  const isUserInMembers = existingMembers.some((member) => member.user_id === userId);
+  const isBecomingShared = foundGroup.type !== "shared" && values.type === "shared";
+
+  let members = existingMembers;
+
+  if (isBecomingShared && !isUserInMembers) {
+    const currentTotalPercentage = existingMembers.reduce(
+      (sum, m) => sum + m.expense_split_percentage,
+      0
+    );
+
+    const newUserSplit = currentTotalPercentage === 0 ? 100 : 0;
+
+    members = [...existingMembers, { user_id: userId, expense_split_percentage: newUserSplit }];
   }
 
-  if (!hasAccess(userId, foundGroup.user_id)) {
-    throw forbiddenError("You are not allowed to update this group");
-  }
+  const payload = {
+    ...values,
+    members,
+  };
 
-  return await Repository.updateById(id, values);
+  return await Repository.updateById(id, payload);
 }
 
 export async function deleteGroup(userId: string, groupId: string) {

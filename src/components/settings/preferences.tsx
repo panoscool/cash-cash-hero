@@ -1,7 +1,7 @@
 "use client";
 
 import { useCategories, useGroups } from "@/hooks/use-service";
-import { CURRENCIES } from "@/lib/constants";
+import { CURRENCIES } from "@/constants";
 import { PreferencesSchema, PreferencesSchemaType } from "@/lib/schema/user";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Button, Card, Divider, Grid, Typography } from "@mui/material";

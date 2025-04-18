@@ -126,7 +126,7 @@ export function SidebarNav() {
         </List>
       </SidebarNavMiddle>
 
-      <UserMenu user={user} />
+      <UserMenu user={user} onClose={handleDrawerClose} />
     </SidebarNavWrapper>
   );
 }

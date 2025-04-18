@@ -1,4 +1,4 @@
-import { ENTRY_TYPES } from "@/lib/constants";
+import { ENTRY_TYPES } from "@/constants";
 import { EntryType } from "@/lib/types/common";
 import { Document, Model, Schema, Types, model, models } from "mongoose";
 

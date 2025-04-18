@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { handleError } from "./errors/handle-error";
+import { handleError } from "./handle-error";
 
 export async function wrapServiceCall<T>(fn: () => Promise<T>) {
   try {

@@ -1,4 +1,4 @@
-import { evaluate } from "@/lib/utils/calculator";
+import { evaluate } from "@/lib/utils/calculations/calculator";
 import { Action, Actions, State } from "@/lib/types/calculator";
 import { useReducer, Reducer } from "react";
 

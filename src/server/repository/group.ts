@@ -15,7 +15,7 @@ export async function create(group: TWithUserId<GroupSchemaType>) {
     name: group.name,
     currency: group.currency,
     description: group.description,
-    is_active: group.is_active,
+    active: group.active,
     members: group.members,
   });
 }

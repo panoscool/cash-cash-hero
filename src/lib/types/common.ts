@@ -1,4 +1,4 @@
-import { ENTRY_TYPES } from "../constants";
+import { ENTRY_TYPES } from "../../constants";
 
 export type EntryType = (typeof ENTRY_TYPES)[number];
 
@@ -47,6 +47,7 @@ export type TQuery = {
   from?: string;
   to?: string;
   view?: string;
+  extended?: boolean;
 };
 
 export type TPeriod = "day" | "week" | "month" | "quarter" | "year";

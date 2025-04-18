@@ -3,7 +3,7 @@
 import { CalculatorDialog } from "@/components/calculator/calculator-dialog";
 import { useAppContext } from "@/context/app-context";
 import { useCategories, useCurrencyExchange, useGroup, useGroups } from "@/hooks/use-service";
-import { CURRENCIES, ENTRY_TYPES } from "@/lib/constants";
+import { CURRENCIES, ENTRY_TYPES } from "@/constants";
 import { TransactionSchema, TransactionSchemaType } from "@/lib/schema/transaction";
 import { TTransaction } from "@/lib/types/transaction";
 import { getSplitMembers, mapTransactionToFormValues } from "@/lib/utils/form";
@@ -42,6 +42,7 @@ import { ToggleGroup } from "../toggle-group";
 import { CurrencyExchangeTooltip } from "./currency-exchange-tooltip";
 import { useActions } from "./use-actions";
 import { EntryType } from "@/lib/types/common";
+import { sortedCategories } from "@/lib/utils/mappers/category";
 
 type InitValues = {
   user_id: string;
@@ -84,7 +85,7 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
 
   const { data: groups } = useGroups();
   const { data: categories } = useCategories(); // TODO: filter by transaction type
-  const { data: group } = useGroup(formValues.group_id);
+  const { data: group } = useGroup({ groupId: formValues.group_id });
   const { data: exchange } = useCurrencyExchange(formValues?.original_currency, group?.currency);
 
   const members = getSplitMembers(group?.members);
@@ -199,7 +200,7 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
             <InputAutocomplete
               disableClearable
               value={value}
-              options={categories?.map((category) => ({
+              options={sortedCategories(categories)?.map((category) => ({
                 key: category.icon,
                 value: category.name,
                 label: category.name,

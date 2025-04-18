@@ -27,7 +27,7 @@ export default async function DashboardPage(props: Props) {
   const user = await getCurrentUser();
 
   if (!user) {
-    return <Empty loading={false} hasData={false} message="User not found" />;
+    return <Empty loading={false} hasData={false} title="User not found" />;
   }
 
   const groups = await getGroups(user.id!);

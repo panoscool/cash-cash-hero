@@ -1,7 +1,7 @@
 "use client";
 
 import { GroupMemberSchemaType } from "@/lib/schema/group";
-import { validateTotalPercentage } from "@/lib/utils/validate-percentage";
+import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
 import { Alert, Typography } from "@mui/material";
 
 export function PercentageFeedback({ members }: { members: GroupMemberSchemaType[] }) {

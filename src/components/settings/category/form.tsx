@@ -2,7 +2,7 @@
 
 import { InputField } from "@/components/form-fields/input-field";
 import { InputSelect } from "@/components/form-fields/input-select";
-import { ENTRY_TYPES } from "@/lib/constants";
+import { ENTRY_TYPES } from "@/constants";
 import { CategorySchema, CategorySchemaType } from "@/lib/schema/category";
 import { TCategory } from "@/lib/types/category";
 import { mapCategoryToFormValues } from "@/lib/utils/form";

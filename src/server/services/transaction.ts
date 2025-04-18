@@ -10,7 +10,6 @@ import * as CategoryServices from "@/server/services/category";
 import * as GroupServices from "@/server/services/group";
 import * as SettlementService from "@/server/services/settlement";
 import * as UserService from "@/server/services/user";
-import dayjs from "dayjs";
 import * as Repository from "../repository/transaction";
 
 export async function createTransaction(userId: string, data: TWithUserId<TransactionSchemaType>) {
@@ -30,21 +29,13 @@ export async function createTransaction(userId: string, data: TWithUserId<Transa
 
   await Repository.create(payload);
 
+  // Create settlement if group is shared and transaction is an expense
   if (isExpense && isGroupShared) {
-    const existingSettlement = await SettlementService.getSettlement(
-      data.group_id,
-      dayjs(data.date).format("YYYY"),
-      dayjs(data.date).format("YYYY-MM")
-    );
-
-    if (!existingSettlement) {
-      await SettlementService.createSettlement({
-        group_id: data.group_id,
-        year: dayjs(data.date).format("YYYY"),
-        periods: [{ period: dayjs(data.date).format("YYYY-MM"), is_settled: false }],
-        created_by: userId,
-      });
-    }
+    await SettlementService.createSettlement({
+      groupId: data.group_id,
+      date: data.date,
+      createdBy: userId,
+    });
   }
 }
 

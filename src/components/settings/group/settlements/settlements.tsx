@@ -1,11 +1,10 @@
 "use client";
 
 import { Empty } from "@/components/empty";
-import { FormDialog } from "@/components/form-dialog";
 import { useQs } from "@/hooks/use-qs";
 import { useSettlements } from "@/hooks/use-service";
 import { parseFormQuery } from "@/lib/utils/query-params";
-import { Box, Typography } from "@mui/material";
+import { Box, Chip, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { DatePicker } from "@mui/x-date-pickers";
 import dayjs from "dayjs";
@@ -20,24 +19,32 @@ const Filters = styled(Box)(({ theme }) => ({
   alignItems: "flex-end",
   gap: theme.spacing(2),
   marginTop: theme.spacing(1),
+  marginBottom: theme.spacing(2),
 }));
 
-export function SettlementsDialog() {
+export function Settlements() {
   const { query } = useQs();
   const [year, setYear] = useState<dayjs.Dayjs | null>(currentYear);
 
-  const settlementId = parseFormQuery(query).id;
+  const groupId = parseFormQuery(query).id;
 
-  const { data: settlements, isLoading } = useSettlements(settlementId, dayjs(year).format("YYYY"));
+  const { data: settlements, isLoading } = useSettlements(groupId, dayjs(year).format("YYYY-MM"));
 
-  const totalRecords = settlements?.periods?.length || 0;
+  const unsettledCount = settlements?.filter((settlement) => !settlement.settled).length || 0;
+  const totalRecords = settlements?.length || 0;
 
   return (
-    <FormDialog title="Settlements" form="settlements">
+    <Box>
       <Filters>
-        <Typography noWrap variant="caption">
-          records {totalRecords}
-        </Typography>
+        <Chip
+          label={
+            unsettledCount > 0
+              ? `Unsettled (${unsettledCount})`
+              : totalRecords <= 0
+                ? "All settled"
+                : null
+          }
+        />
 
         <DatePicker
           maxDate={currentYear}
@@ -50,16 +57,21 @@ export function SettlementsDialog() {
         />
       </Filters>
 
-      <Box sx={{ width: { md: 520 }, mt: 6 }}>
+      <Typography noWrap variant="caption">
+        records {totalRecords}
+      </Typography>
+
+      <Box sx={{ width: { md: 520 }, mt: 8 }}>
         <Empty
+          sx={{ mb: 4 }}
           loading={isLoading}
           hasData={!!totalRecords}
-          message="No settlements found"
-          size={42}
+          title="No settlements found"
+          subtitle="There are no settlements for the selected period. Try changing the filter or check back later."
         >
           <SettlementsList data={settlements} />
         </Empty>
       </Box>
-    </FormDialog>
+    </Box>
   );
 }

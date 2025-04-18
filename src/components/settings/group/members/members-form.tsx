@@ -5,7 +5,7 @@ import { useAppContext } from "@/context/app-context";
 import { FullUser } from "@/lib/auth/current-user";
 import { GroupMemberSchemaType, GroupMembersSchema } from "@/lib/schema/group";
 import { TGroupExtended } from "@/lib/types/group";
-import { validateTotalPercentage } from "@/lib/utils/validate-percentage";
+import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
 import { addOrUpdateGroupMembersAction } from "@/server/actions/group";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CloseRounded } from "@mui/icons-material";
@@ -23,24 +23,42 @@ const GridContainer = styled(Grid)(({ theme }) => ({
   padding: theme.spacing(2),
   marginBlock: theme.spacing(2),
   border: `1px solid ${theme.palette.divider}`,
+  borderRadius: theme.shape.borderRadius,
+
+  ...theme.applyStyles("dark", {
+    borderColor: theme.palette.grey[700],
+  }),
 }));
 
 const NonEditableField = styled(Typography)(({ theme }) => ({
-  border: `1px solid ${theme.palette.divider}`,
   padding: theme.spacing(1),
-  color: theme.palette.text.secondary,
   whiteSpace: "nowrap",
   overflow: "hidden",
   textOverflow: "ellipsis",
+  border: `1px solid ${theme.palette.divider}`,
+  borderRadius: theme.shape.borderRadius,
+
+  ...theme.applyStyles("dark", {
+    borderColor: theme.palette.grey[700],
+  }),
 }));
 
-const getInitValues = (user: FullUser | undefined) => {
-  return {
-    name: user?.name || "",
-    email: user?.email || "",
-    user_id: user?.id || "",
-    expense_split_percentage: 100,
-  };
+const getInitValues = (group?: TGroupExtended, user?: FullUser | undefined) => {
+  if (Array.isArray(group?.members) && group.members.length > 0) {
+    return group.members;
+  }
+  if (user) {
+    return [
+      {
+        name: user?.name || "",
+        email: user?.email || "",
+        user_id: user?.id || "",
+        expense_split_percentage: 100,
+      },
+    ];
+  }
+
+  return [];
 };
 
 export function MembersForm({ group }: { group: TGroupExtended }) {
@@ -50,7 +68,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
   const form = useForm({
     resolver: zodResolver(GroupMembersSchema),
     defaultValues: {
-      members: group?.members ? group.members : [getInitValues(currentUser)],
+      members: getInitValues(group, currentUser),
     },
   });
 

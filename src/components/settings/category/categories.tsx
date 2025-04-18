@@ -8,6 +8,7 @@ import { CategoriesList } from "./categories-list";
 import { useQs } from "@/hooks/use-qs";
 import { parseFormQuery } from "@/lib/utils/query-params";
 import Loading from "@/components/loading";
+import { sortedCategories } from "@/lib/utils/mappers/category";
 
 export function Categories() {
   const { qs, query } = useQs();
@@ -30,7 +31,7 @@ export function Categories() {
         </Button>
       </Stack>
 
-      <CategoriesList categories={categories} />
+      <CategoriesList categories={sortedCategories(categories)} />
 
       <FormDialog form="category" title="Create category">
         {isLoading ? <Loading /> : <CategoryForm category={category} />}

@@ -1,14 +1,11 @@
 import { Document, model, Model, models, Schema, Types } from "mongoose";
 
-interface IPeriod {
-  period: string; // "YYYY-MM"
-  is_settled: boolean;
-}
-
 interface ISettlement extends Document<string> {
   group_id: string;
-  year: string; // "YYYY"
-  periods: IPeriod[];
+  period: string; // "YYYY-MM"
+  settled: boolean;
+  created_by: string;
+  updated_by?: string;
   created_at: Date;
   updated_at: Date;
 }
@@ -17,13 +14,8 @@ const SettlementSchema = new Schema(
   {
     _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
     group_id: { type: String, required: true },
-    year: { type: String, required: true },
-    periods: [
-      {
-        period: { type: String, required: true },
-        is_settled: { type: Boolean, default: false },
-      },
-    ],
+    period: { type: String, required: true, trim: true, match: /^\d{4}-(0[1-9]|1[0-2])$/ }, // YYYY-MM format
+    settled: { type: Boolean, default: false },
     created_by: { type: String, required: true },
     updated_by: { type: String, required: false },
   },
@@ -35,8 +27,8 @@ const SettlementSchema = new Schema(
   }
 );
 
-// Compound index for group_id and year
-SettlementSchema.index({ group_id: 1, year: 1 }, { unique: true });
+// Compound index for group_id and period
+SettlementSchema.index({ group_id: 1, period: 1 }, { unique: true });
 
 const SettlementModel: Model<ISettlement> =
   models.Settlement ?? model<ISettlement>("Settlement", SettlementSchema);

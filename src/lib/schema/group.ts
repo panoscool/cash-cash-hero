@@ -1,4 +1,4 @@
-import { GROUP_TYPES } from "@/lib/constants";
+import { GROUP_TYPES } from "@/constants";
 import { z } from "zod";
 
 export const GroupSchema = z.object({
@@ -6,7 +6,7 @@ export const GroupSchema = z.object({
   type: z.enum(GROUP_TYPES),
   currency: z.string().min(1, { message: "Currency is required" }),
   description: z.string().optional(),
-  is_active: z.boolean().default(true),
+  active: z.boolean().default(true),
   members: z
     .array(z.object({ user_id: z.string(), expense_split_percentage: z.number() }))
     .optional()

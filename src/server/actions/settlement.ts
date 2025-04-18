@@ -14,7 +14,7 @@ export async function updateSettlementAction(data: Omit<TSettlementUpdate, "upda
       throw unauthorizedError();
     }
 
-    await SettlementService.updateSettlement({ ...data, updated_by: user.id });
+    await SettlementService.updateSettlement(user.id, { ...data, updated_by: user.id });
 
     return { success: "Settlement updated successfully" };
   } catch (err) {

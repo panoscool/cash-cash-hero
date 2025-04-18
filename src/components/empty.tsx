@@ -1,13 +1,14 @@
 "use client";
 
-import { DoNotDisturbOutlined } from "@mui/icons-material";
+import { ErrorOutline } from "@mui/icons-material";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { styled, SxProps, Theme } from "@mui/material/styles";
 
 type Props = {
   loading: boolean;
   hasData: boolean;
-  message?: string;
+  title?: string;
+  subtitle?: string;
   sx?: SxProps<Theme>;
   size?: number;
   action?: React.ReactNode;
@@ -19,10 +20,23 @@ const EmptyBox = styled(Box)(({ theme }) => ({
   flexDirection: "column",
   justifyContent: "center",
   alignItems: "center",
-  gap: theme.spacing(2),
+  gap: theme.spacing(1),
+  minWidth: 320,
 }));
 
-export function Empty({ loading, hasData, message, action, children, sx, size = 64 }: Props) {
+const ErrorIcon = styled(ErrorOutline)(({ theme }) => ({
+  fontSize: 80,
+  borderRadius: "50%",
+  padding: theme.spacing(1),
+  backgroundColor: theme.palette.grey[200],
+
+  ...theme.applyStyles("dark", {
+    color: theme.palette.grey[400],
+    backgroundColor: theme.palette.grey[700],
+  }),
+}));
+
+export function Empty({ loading, hasData, title, subtitle, action, children, sx }: Props) {
   if (loading) {
     return (
       <EmptyBox sx={sx}>
@@ -37,8 +51,13 @@ export function Empty({ loading, hasData, message, action, children, sx, size = 
 
   return (
     <EmptyBox sx={sx}>
-      {message && <DoNotDisturbOutlined sx={{ color: "text.secondary", fontSize: size }} />}
-      {message && <Typography variant="body2">{message}</Typography>}
+      {title && <ErrorIcon />}
+      {title && <Typography variant="h6">{title}</Typography>}
+      {subtitle && (
+        <Typography variant="body2" maxWidth={320} textAlign="center">
+          {subtitle}
+        </Typography>
+      )}
       {action}
     </EmptyBox>
   );

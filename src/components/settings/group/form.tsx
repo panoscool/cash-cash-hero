@@ -5,7 +5,7 @@ import { RenderCurrency } from "@/components/form-fields/input-autocomplete-rend
 import { InputField } from "@/components/form-fields/input-field";
 import { InputSelect } from "@/components/form-fields/input-select";
 import { InputSwitch } from "@/components/form-fields/input-switch";
-import { CURRENCIES, GROUP_TYPES } from "@/lib/constants";
+import { CURRENCIES, GROUP_TYPES } from "@/constants";
 import { GroupSchema, GroupSchemaType } from "@/lib/schema/group";
 import { GroupType, TGroup } from "@/lib/types/group";
 import { mapGroupToFormValues } from "@/lib/utils/form";
@@ -20,8 +20,7 @@ type InitValues = {
   type: GroupType;
   currency: string;
   description: string;
-  is_active: boolean;
-  is_default: boolean;
+  active: boolean;
 };
 
 const INITIAL_VALUES: InitValues = {
@@ -29,8 +28,7 @@ const INITIAL_VALUES: InitValues = {
   type: "personal",
   currency: "AED",
   description: "",
-  is_active: true,
-  is_default: false,
+  active: true,
 };
 
 export function GroupForm({ group }: { group?: TGroup }) {
@@ -142,7 +140,7 @@ export function GroupForm({ group }: { group?: TGroup }) {
 
       <Grid size={12}>
         <Controller
-          name="is_active"
+          name="active"
           control={form.control}
           render={({ field: { onChange, value } }) => (
             <InputSwitch name="active" label="Active" checked={value} onChange={onChange} />

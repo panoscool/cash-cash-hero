@@ -1,5 +1,5 @@
 import { IGroup } from "@/server/models/group";
-import currenciesJSON from "./data/currencies.json";
+import currenciesJSON from "./lib/data/currencies.json";
 
 const currenciesList: Record<string, string> = currenciesJSON;
 
@@ -33,7 +33,7 @@ export const DEFAULT_GROUP: Partial<IGroup> = {
   currency: "EUR",
   description: "Default personal group",
   type: "personal",
-  is_active: true,
+  active: true,
 };
 
 export const ENTRY_TYPES = ["expense", "income"] as const;

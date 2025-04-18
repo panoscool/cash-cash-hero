@@ -22,7 +22,7 @@ import { Emoji } from "../emoji";
 import { InputField } from "../form-fields/input-field";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { EntryType } from "@/lib/types/common";
-import { ENTRY_TYPES } from "@/lib/constants";
+import { ENTRY_TYPES } from "@/constants";
 
 const DrawerContent = styled(Box)(({ theme }) => ({
   display: "flex",

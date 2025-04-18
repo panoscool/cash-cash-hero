@@ -28,9 +28,12 @@ export function useGroups(): TReturn<TGroup[]> {
   };
 }
 
-export function useGroup(groupId: string | null): TReturn<TGroupExtended> {
+export function useGroup(query: {
+  groupId: string | null;
+  extended?: boolean;
+}): TReturn<TGroupExtended> {
   const { data, error, isLoading, isValidating, mutate } = useSWR(
-    groupId ? `/api/groups/${groupId}` : null,
+    query.groupId ? `/api/groups/${query.groupId}?extended=${query.extended}` : null,
     (url: string) => fetcher(url)
   );
 
@@ -118,9 +121,9 @@ export function useTransactionsStats<T>(query: TQuery): TReturn<T> {
   };
 }
 
-export function useSettlements(groupId: string | null, year: string): TReturn<TSettlement> {
+export function useSettlements(groupId: string | null, period: string): TReturn<TSettlement[]> {
   const { data, error, isLoading, isValidating, mutate } = useSWR(
-    groupId ? `/api/groups/${groupId}/settlements?year=${year}` : null,
+    groupId ? `/api/groups/${groupId}/settlements?period=${period}` : null,
     (url: string) => fetcher(url)
   );
 
@@ -133,13 +136,9 @@ export function useSettlements(groupId: string | null, year: string): TReturn<TS
   };
 }
 
-export function useSettlement(query: {
-  group_id: string;
-  year: string;
-  period: string;
-}): TReturn<TSettlement> {
+export function useSettlement(query: { groupId: string; period: string }): TReturn<TSettlement[]> {
   const { data, error, isLoading, isValidating, mutate } = useSWR(
-    query.group_id ? withParams(`/api/groups/${query.group_id}/settlements`, query) : null,
+    query.groupId ? withParams(`/api/groups/${query.groupId}/settlements`, query) : null,
     (url: string) => fetcher(url)
   );
 

@@ -1,16 +1,19 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { TQuery } from "@/lib/types/common";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import { mapGroupForResponse } from "@/lib/utils/mappers/group";
+import { parseQuery } from "@/lib/utils/query-params";
 import { getGroup, getGroupExtended } from "@/server/services/group";
 import { NextResponse, type NextRequest } from "next/server";
 
-type Params = { id: string; extended: boolean };
+type Params = { id: string };
 
 export async function GET(request: NextRequest, props: { params: Promise<Params> }) {
   const params = await props.params;
   const user = await getCurrentUser();
+  const query: TQuery = parseQuery(request.nextUrl.searchParams);
 
   try {
     if (!user) {
@@ -18,7 +21,7 @@ export async function GET(request: NextRequest, props: { params: Promise<Params>
     }
 
     let data: TGroup | TGroupExtended;
-    if (params.extended) {
+    if (query.extended) {
       data = await getGroupExtended(params.id);
     } else {
       const group = await getGroup(params.id);

@@ -3,8 +3,9 @@
 import { useSettlement } from "@/hooks/use-service";
 import { TGroup, TMemberExtended } from "@/lib/types/group";
 import { TExpense, TTransactionGrouped } from "@/lib/types/transaction";
-import { calculateExpensesSplit } from "@/lib/utils/calculate-expenses-split";
+import { calculateExpensesSplit } from "@/lib/utils/calculations/calculate-expenses-split";
 import { formatCurrency } from "@/lib/utils/format-number";
+import { isPeriodSettled } from "@/lib/utils/is-period-settled";
 import { mapUserNameToSplits } from "@/lib/utils/mappers/transaction";
 import { updateSettlementAction } from "@/server/actions/settlement";
 import {
@@ -66,17 +67,18 @@ export function ExpensesSplits({ group, transactions }: Props) {
   const currentPeriod = searchParams.get("period");
 
   const { data: settlements, mutate } = useSettlement({
-    group_id: group_id,
-    year: formatDate(currentPeriod, "YYYY"),
+    groupId: group_id,
     period: formatDate(currentPeriod, "YYYY-MM"),
   });
+
+  const isSettled = isPeriodSettled(settlements, currentPeriod);
 
   const handleSettle = () => {
     const payload = {
       group_id: group_id,
       year: formatDate(currentPeriod, "YYYY"),
       period: formatDate(currentPeriod, "YYYY-MM"),
-      is_settled: !isSettled,
+      settled: !isSettled,
     };
 
     startTransition(() => {
@@ -107,9 +109,6 @@ export function ExpensesSplits({ group, transactions }: Props) {
 
   const payeeSplits = enrichedSplits.filter((split) => split.amount > 0); // The user should receive
   const payerSplits = enrichedSplits.filter((split) => split.amount < 0); // The user should pay
-  const isSettled =
-    settlements?.periods?.find(({ period }) => period === formatDate(currentPeriod, "YYYY-MM"))
-      ?.is_settled || false;
 
   return (
     <Accordion>
