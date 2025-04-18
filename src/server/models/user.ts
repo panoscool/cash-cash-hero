@@ -7,6 +7,7 @@ export interface IUser extends Document<string> {
   password: string | null;
   picture: string | null;
   role: UserSession["role"];
+  setup_complete: boolean; // Indicate if the default group and categories are created (post-setup step)
   created_at: Date;
   updated_at: Date;
 }
@@ -19,6 +20,7 @@ const UserSchema: Schema = new Schema(
     password: { type: String, required: false, trim: true, default: null },
     picture: { type: String, required: false, default: null },
     role: { type: String, enum: ["user", "admin"], default: "user" },
+    setup_complete: { type: Boolean, default: false },
   },
   {
     timestamps: {

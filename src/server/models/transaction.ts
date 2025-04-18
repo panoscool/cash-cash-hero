@@ -1,5 +1,5 @@
-import { TRANSACTION_TYPES } from "@/lib/constants";
-import { ETransactionType } from "@/lib/types/transaction";
+import { ENTRY_TYPES } from "@/lib/constants";
+import { EntryType } from "@/lib/types/common";
 import { Document, Model, model, models, Schema, Types } from "mongoose";
 
 interface IExpenseSplit {
@@ -16,7 +16,7 @@ export interface ITransaction extends Document<string> {
   user_id: string;
   group_id: string;
   category: ICategory;
-  type: ETransactionType;
+  type: EntryType;
   date: string;
   amount: number;
   currency: string;
@@ -44,7 +44,7 @@ const TransactionSchema: Schema = new Schema(
     _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
     user_id: { type: String, required: true },
     group_id: { type: String, required: true, index: true },
-    type: { type: String, required: true, enum: TRANSACTION_TYPES },
+    type: { type: String, required: true, enum: ENTRY_TYPES },
     date: { type: String, required: true },
     amount: { type: Number, required: true },
     currency: { type: String, required: true },

@@ -1,13 +1,10 @@
-export enum ETransactionType {
-  Expense = "expense",
-  Income = "income",
-}
+import { EntryType } from "./common";
 
 export type TTransaction = {
   id: string;
   user_id: string;
   group_id: string;
-  type: ETransactionType;
+  type: EntryType;
   category: { name: string; icon: string };
   date: string;
   amount: number;
@@ -59,6 +56,6 @@ export type TSplitResult = {
 };
 
 export type TExpense = Omit<TTransaction, "type" | "expense_split"> & {
-  type: ETransactionType.Expense;
+  type: "expense";
   expense_split: { user_id: string; percentage: number }[];
 };

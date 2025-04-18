@@ -1,7 +1,6 @@
-export enum EGroupType {
-  Personal = "personal",
-  Shared = "shared",
-}
+import { GROUP_TYPES } from "../constants";
+
+export type GroupType = (typeof GROUP_TYPES)[number];
 
 export type TMember = {
   user_id: string;
@@ -11,7 +10,7 @@ export type TMember = {
 export type TGroup = {
   id: string;
   user_id: string;
-  type: EGroupType;
+  type: GroupType;
   name: string;
   currency: string;
   description: string | null;

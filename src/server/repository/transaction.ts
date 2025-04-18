@@ -1,9 +1,8 @@
 import dbConnect from "@/config/db-connect";
 import { TransactionSchemaType } from "@/lib/schema/transaction";
-import { TDateRange, TQuery, TWithUserId } from "@/lib/types/common";
+import { EntryType, TDateRange, TQuery, TWithUserId } from "@/lib/types/common";
 import TransactionModel, { ITransaction } from "@/server/models/transaction";
 import { FilterQuery } from "mongoose";
-import { ETransactionType } from "../../lib/types/transaction";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -24,7 +23,7 @@ export async function updateById(id: string, transaction: TWithUserId<Transactio
   });
 }
 
-export async function removeById(id: string) {
+export async function deleteById(id: string) {
   await dbConnect();
   return await TransactionModel.deleteOne(GET_BY_ID(id));
 }
@@ -166,7 +165,7 @@ export async function getTotalAmountPerDayAndPeriod(groupId: string, date: TDate
 
 export async function getTotalAmountPerCategoryAndPeriod(
   groupId: string,
-  type: ETransactionType,
+  type: EntryType,
   date: TDateRange
 ) {
   await dbConnect();

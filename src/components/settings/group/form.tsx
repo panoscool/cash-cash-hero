@@ -7,7 +7,7 @@ import { InputSelect } from "@/components/form-fields/input-select";
 import { InputSwitch } from "@/components/form-fields/input-switch";
 import { CURRENCIES, GROUP_TYPES } from "@/lib/constants";
 import { GroupSchema, GroupSchemaType } from "@/lib/schema/group";
-import { EGroupType, TGroup } from "@/lib/types/group";
+import { GroupType, TGroup } from "@/lib/types/group";
 import { mapGroupToFormValues } from "@/lib/utils/form";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,9 +15,18 @@ import { Box, Button, Grid, MenuItem } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 import { useActions } from "./use-actions";
 
-const INITIAL_VALUES = {
+type InitValues = {
+  name: string;
+  type: GroupType;
+  currency: string;
+  description: string;
+  is_active: boolean;
+  is_default: boolean;
+};
+
+const INITIAL_VALUES: InitValues = {
   name: "",
-  type: EGroupType.Personal,
+  type: "personal",
   currency: "AED",
   description: "",
   is_active: true,

@@ -3,7 +3,7 @@ import "server-only";
 import { ParsedUser } from "@/lib/schema/auth";
 import { conflictError } from "@/lib/utils/errors/type-error";
 import * as Repository from "../repository/account";
-import { createUser, deleteUserById, getMinimalUserByEmail } from "./user";
+import * as UserService from "./user";
 
 export async function getAccountByUserId(userId: string) {
   return await Repository.getByUserId(userId);
@@ -12,16 +12,18 @@ export async function getAccountByUserId(userId: string) {
 export async function linkOrRegisterUserWithProvider(provider: string, oAuthUser: ParsedUser) {
   const { id, email, name, picture } = oAuthUser;
 
-  let user = await getMinimalUserByEmail(email);
   let isNewUser = false;
-
-  if (!user) {
-    const createdUsers = await createUser({ email, name, picture });
-    user = createdUsers;
-    isNewUser = true;
-  }
+  let user: Awaited<ReturnType<typeof UserService.getMinimalUserByEmail>> | null = null;
 
   try {
+    user = await UserService.getMinimalUserByEmail(email);
+
+    if (!user) {
+      // If the user doesn't exist, create a new one and assign it to the user variable
+      user = await UserService.createUser({ email, name, picture });
+      isNewUser = true;
+    }
+
     // Check if the account already exists and belongs to another user
     const existingAccount = await Repository.getByProviderId(provider, id);
 
@@ -35,12 +37,20 @@ export async function linkOrRegisterUserWithProvider(provider: string, oAuthUser
       user_id: user._id,
       picture,
     });
+
+    // non-critical post-setup step
+    await UserService.completeUserSetupIfMissing(user._id);
+
     return user;
   } catch (error) {
     // rollback if user was just created and account creation failed
-    if (isNewUser) {
-      await deleteUserById(user._id);
+    if (isNewUser && user) {
+      // remove the provider account link
+      await Repository.deleteByProviderId(provider, id);
+      // delete the user
+      await UserService.deleteUserById(user._id);
     }
+
     throw error;
   }
 }

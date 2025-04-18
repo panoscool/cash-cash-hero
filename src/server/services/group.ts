@@ -1,16 +1,16 @@
 import "server-only";
 
 import { GroupMemberSchemaType, GroupSchemaType } from "@/lib/schema/group";
-import { EGroupType } from "@/lib/types/group";
 import { badRequestError, forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
 import { hasAccess } from "@/lib/utils/has-access";
 import { mapGroupForResponse, mapUserDetailsToGroup } from "@/lib/utils/mappers/group";
 import { validateTotalPercentage } from "@/lib/utils/validate-percentage";
 import * as Repository from "../repository/group";
 import { getUsersByEmail, getUsersByIds } from "./user";
+import { DEFAULT_GROUP } from "@/lib/constants";
 
 export async function getGroups(userId: string) {
-  return await Repository.getAll(userId);
+  return await Repository.getAllByUserId(userId);
 }
 
 export async function getGroup(groupId: string) {
@@ -24,7 +24,7 @@ export async function getGroup(groupId: string) {
 }
 
 export async function createGroup(userId: string, values: GroupSchemaType) {
-  const isShared = values.type === EGroupType.Shared;
+  const isShared = values.type === "shared";
 
   const payload = {
     ...values,
@@ -59,7 +59,7 @@ export async function deleteGroup(userId: string, groupId: string) {
     throw forbiddenError("You are not allowed to delete this group");
   }
 
-  return await Repository.removeById(groupId);
+  return await Repository.deleteById(groupId);
 }
 
 export async function addOrUpdateMembers(
@@ -125,4 +125,12 @@ export async function getGroupExtended(groupId: string) {
   if (!users) throw notFoundError("Users not found");
 
   return mapUserDetailsToGroup(mapGroupForResponse(data), users);
+}
+
+export async function createDefaultGroup(userId: string) {
+  const existing = await Repository.getAllByUserId(userId);
+
+  if (existing && existing.length > 0) return;
+
+  return await Repository.createDefaultGroup({ ...DEFAULT_GROUP, user_id: userId });
 }

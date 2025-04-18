@@ -1,10 +1,10 @@
-import { ETransactionType } from "./transaction";
+import { EntryType } from "./common";
 
 export type TCategory = {
   id: string;
   user_id: string;
   name: string;
-  type: ETransactionType;
+  type: EntryType;
   icon: string;
   created_at: string;
   updated_at: string;

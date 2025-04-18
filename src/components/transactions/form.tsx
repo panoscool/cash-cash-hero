@@ -3,9 +3,9 @@
 import { CalculatorDialog } from "@/components/calculator/calculator-dialog";
 import { useAppContext } from "@/context/app-context";
 import { useCategories, useCurrencyExchange, useGroup, useGroups } from "@/hooks/use-service";
-import { CURRENCIES, TRANSACTION_TYPES } from "@/lib/constants";
+import { CURRENCIES, ENTRY_TYPES } from "@/lib/constants";
 import { TransactionSchema, TransactionSchemaType } from "@/lib/schema/transaction";
-import { ETransactionType, TTransaction } from "@/lib/types/transaction";
+import { TTransaction } from "@/lib/types/transaction";
 import { getSplitMembers, mapTransactionToFormValues } from "@/lib/utils/form";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -41,11 +41,23 @@ import { InputField } from "../form-fields/input-field";
 import { ToggleGroup } from "../toggle-group";
 import { CurrencyExchangeTooltip } from "./currency-exchange-tooltip";
 import { useActions } from "./use-actions";
+import { EntryType } from "@/lib/types/common";
 
-const INITIAL_VALUES = {
+type InitValues = {
+  user_id: string;
+  group_id: string;
+  type: EntryType;
+  date: string;
+  category: { name: string; icon: string };
+  amount: string;
+  currency: string;
+  description: string;
+};
+
+const INITIAL_VALUES: InitValues = {
   user_id: "",
   group_id: "",
-  type: ETransactionType.Expense,
+  type: "expense",
   date: dayjs().format("YYYY-MM-DD"),
   category: { name: "", icon: "" },
   amount: "",
@@ -79,7 +91,7 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
 
   const isEditing = !!transaction?.id;
   const isSplitEnabled = members.length > 1;
-  const isExpense = formValues.type === ETransactionType.Expense;
+  const isExpense = formValues.type === "expense";
 
   const onToggleExchangeRate = () => {
     setIsExchangeRateOpen(!isExchangeRateOpen);
@@ -148,7 +160,7 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
               exclusive
               value={value}
               onChange={onChange}
-              options={TRANSACTION_TYPES.map((type) => ({ value: type, label: type }))}
+              options={ENTRY_TYPES.map((type) => ({ value: type, label: type }))}
             />
           )}
         />

@@ -1,3 +1,7 @@
+import { ENTRY_TYPES } from "../constants";
+
+export type EntryType = (typeof ENTRY_TYPES)[number];
+
 export type FloatRateResponse = {
   [key: string]: {
     code: string;

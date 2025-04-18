@@ -1,4 +1,4 @@
-import { TRANSACTION_TYPES } from "@/lib/constants";
+import { ENTRY_TYPES } from "@/lib/constants";
 import { z } from "zod";
 
 const dateSchema = z
@@ -24,7 +24,7 @@ export const TransactionSchema = z.object({
     name: z.string().min(1, { message: "Category is required" }),
     icon: z.string().optional(),
   }),
-  type: z.enum(TRANSACTION_TYPES),
+  type: z.enum(ENTRY_TYPES),
   amount: z.string().min(1, { message: "Amount is required" }),
   currency: z.string().min(1, { message: "Currency is required" }),
   original_amount: z.string().optional(),

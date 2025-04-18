@@ -4,7 +4,7 @@ import { InputField } from "@/components/form-fields/input-field";
 import { useAppContext } from "@/context/app-context";
 import { FullUser } from "@/lib/auth/current-user";
 import { GroupMemberSchemaType, GroupMembersSchema } from "@/lib/schema/group";
-import { EGroupType, TGroupExtended } from "@/lib/types/group";
+import { TGroupExtended } from "@/lib/types/group";
 import { validateTotalPercentage } from "@/lib/utils/validate-percentage";
 import { addOrUpdateGroupMembersAction } from "@/server/actions/group";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,11 +12,11 @@ import { CloseRounded } from "@mui/icons-material";
 import { Alert, Box, Button, Grid, IconButton, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useRouter } from "next/navigation";
+import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { mutate } from "swr";
 import { PercentageFeedback } from "./percentage-feedback";
-import { enqueueSnackbar } from "notistack";
 
 const GridContainer = styled(Grid)(({ theme }) => ({
   alignItems: "center",
@@ -100,7 +100,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
 
   return (
     <Box>
-      {group?.type === EGroupType.Personal && (
+      {group?.type === "personal" && (
         <Alert severity="warning" sx={{ mb: 4 }}>
           Change the group type to shared so other members can access it.
         </Alert>

@@ -1,10 +1,10 @@
-import { TRANSACTION_TYPES } from "@/lib/constants";
+import { ENTRY_TYPES } from "@/lib/constants";
 import { z } from "zod";
 
 export const CategorySchema = z.object({
   name: z.string().min(3, { message: "Category name is required" }),
   icon: z.string(),
-  type: z.enum(TRANSACTION_TYPES),
+  type: z.enum(ENTRY_TYPES),
 });
 
 export type CategorySchemaType = z.infer<typeof CategorySchema>;

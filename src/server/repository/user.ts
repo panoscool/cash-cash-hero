@@ -46,3 +46,8 @@ export async function deleteById(id: string) {
   await dbConnect();
   return await UserModel.deleteOne(GET_BY_ID(id));
 }
+
+export async function completeUserSetup(userId: string): Promise<void> {
+  await dbConnect();
+  await UserModel.updateOne(GET_BY_ID(userId), { setup_complete: true });
+}

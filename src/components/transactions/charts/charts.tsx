@@ -1,6 +1,6 @@
 "use client";
 
-import { EGroupType, TGroup } from "@/lib/types/group";
+import { TGroup } from "@/lib/types/group";
 import { ExpandMoreRounded } from "@mui/icons-material";
 import { Accordion, AccordionDetails, AccordionSummary, Box, Card, Grid } from "@mui/material";
 import dynamic from "next/dynamic";
@@ -19,7 +19,7 @@ export function Charts({ group }: { group: TGroup }) {
         </Grid>
 
         <Grid size={{ xs: 12, md: 3 }}>
-          {group?.type === EGroupType.Personal ? (
+          {group?.type === "personal" ? (
             <PerType groupId={group.id} currency={group?.currency} />
           ) : (
             <PerUser groupId={group?.id} currency={group?.currency} />

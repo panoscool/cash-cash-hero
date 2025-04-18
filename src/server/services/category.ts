@@ -7,7 +7,7 @@ import { hasAccess } from "@/lib/utils/has-access";
 import { DEFAULT_CATEGORIES } from "@/lib/constants";
 
 export async function getCategories(userId: string, type?: string) {
-  return await Repository.getAll(userId, type);
+  return await Repository.getAllByUserId(userId, type);
 }
 
 export async function getCategory(id: string) {
@@ -49,14 +49,30 @@ export async function deleteCategory(userId: string, id: string) {
     throw forbiddenError("You are not allowed to delete this category");
   }
 
-  return await Repository.removeById(id);
+  return await Repository.deleteById(id);
 }
 
 export async function createDefaultCategories(userId: string) {
+  const existing = await Repository.getAllByUserId(userId);
+
+  if (existing && existing.length > 0) return;
+
   const categories = DEFAULT_CATEGORIES.map((cat) => ({
     ...cat,
     user_id: userId,
   }));
 
   return await Repository.createDefaultCategories(categories);
+}
+
+export async function deleteCategoriesByUserId(userId: string) {
+  const categories = await Repository.getAllByUserId(userId);
+
+  for (const category of categories) {
+    if (!hasAccess(userId, category.user_id)) {
+      throw forbiddenError("You are not allowed to delete these categories");
+    }
+  }
+
+  return await Repository.deleteCategoriesByUserId(userId);
 }

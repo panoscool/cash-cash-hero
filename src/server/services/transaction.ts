@@ -1,9 +1,7 @@
 import "server-only";
 
 import { TransactionSchemaType } from "@/lib/schema/transaction";
-import { TQuery, TWithUserId } from "@/lib/types/common";
-import { EGroupType } from "@/lib/types/group";
-import { ETransactionType } from "@/lib/types/transaction";
+import { EntryType, TQuery, TWithUserId } from "@/lib/types/common";
 import { getMonthStartEnd } from "@/lib/utils/date";
 import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
 import { hasAccess } from "@/lib/utils/has-access";
@@ -17,20 +15,22 @@ import * as Repository from "../repository/transaction";
 
 export async function createTransaction(userId: string, data: TWithUserId<TransactionSchemaType>) {
   const group = await GroupServices.getGroup(data.group_id);
+  const isGroupShared = group.type === "shared";
+  const isExpense = data.type === "expense";
 
   const payload = {
     ...data,
     user_id: data?.user_id || userId,
     created_by: userId,
-    ...(data.type === ETransactionType.Expense &&
-      group?.type === EGroupType.Shared && {
+    ...(isExpense &&
+      isGroupShared && {
         expense_split: data.expense_split,
       }),
   };
 
   await Repository.create(payload);
 
-  if (data.type === ETransactionType.Expense && group?.type === EGroupType.Shared) {
+  if (isExpense && isGroupShared) {
     const existingSettlement = await SettlementService.getSettlement(
       data.group_id,
       dayjs(data.date).format("YYYY"),
@@ -64,13 +64,15 @@ export async function updateTransaction(
   }
 
   const group = await GroupServices.getGroup(data.group_id);
+  const isGroupShared = group.type === "shared";
+  const isExpense = data.type === "expense";
 
   const payload = {
     ...data,
     user_id: data?.user_id || userId,
     updated_by: userId,
-    ...(data.type === ETransactionType.Expense &&
-      group?.type === EGroupType.Shared && {
+    ...(isExpense &&
+      isGroupShared && {
         expense_split: data.expense_split,
       }),
   };
@@ -89,7 +91,7 @@ export async function deleteTransaction(userId: string, id: string) {
     throw forbiddenError("You are not allowed to delete this transaction");
   }
 
-  return await Repository.removeById(id);
+  return await Repository.deleteById(id);
 }
 
 export async function getTransaction(id: string) {
@@ -144,7 +146,7 @@ export async function getTotalAmountPerDayAndPeriod(groupId: string, period?: st
 
 export async function getTotalAmountPerCategoryAndPeriod(
   groupId: string,
-  params: { type: ETransactionType; period?: string }
+  params: { type: EntryType; period?: string }
 ) {
   const { from, to } = getMonthStartEnd(params.period);
 

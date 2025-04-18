@@ -1,7 +1,7 @@
 import dbConnect from "@/config/db-connect";
 import { GroupSchemaType } from "@/lib/schema/group";
 import { TWithUserId } from "@/lib/types/common";
-import GroupModel, { IMember } from "@/server/models/group";
+import GroupModel, { IGroup, IMember } from "@/server/models/group";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -25,7 +25,7 @@ export async function updateById(id: string, group: GroupSchemaType) {
   return await GroupModel.updateOne(GET_BY_ID(id), { $set: group });
 }
 
-export async function removeById(id: string) {
+export async function deleteById(id: string) {
   await dbConnect();
   return await GroupModel.deleteOne(GET_BY_ID(id));
 }
@@ -35,7 +35,7 @@ export async function getById(id: string) {
   return await GroupModel.findOne(GET_BY_ID(id));
 }
 
-export async function getAll(userId: string) {
+export async function getAllByUserId(userId: string) {
   await dbConnect();
   return await GroupModel.find({
     $or: [
@@ -50,4 +50,9 @@ export async function getAll(userId: string) {
 export async function addOrUpdateMembers(id: string, members: IMember[]) {
   await dbConnect();
   return await GroupModel.updateOne(GET_BY_ID(id), { $set: { members: members } });
+}
+
+export async function createDefaultGroup(group: Partial<IGroup>) {
+  await dbConnect();
+  return await GroupModel.create(group);
 }

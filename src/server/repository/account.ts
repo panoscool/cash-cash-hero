@@ -34,3 +34,11 @@ export async function getByUserId(id: string) {
   await dbConnect();
   return await AccountModel.findOne({ user_id: { $eq: id } });
 }
+
+export async function deleteByProviderId(provider: string, providerAccountId: string) {
+  await dbConnect();
+  return await AccountModel.deleteOne({
+    provider: { $eq: provider },
+    provider_account_id: { $eq: providerAccountId },
+  });
+}

@@ -1,3 +1,4 @@
+import { IGroup } from "@/server/models/group";
 import currenciesJSON from "./data/currencies.json";
 
 const currenciesList: Record<string, string> = currenciesJSON;
@@ -8,26 +9,26 @@ export const CURRENCIES = Object.entries(currenciesList).map(([key, value]) => (
 }));
 
 export const DEFAULT_CATEGORIES = [
-  { name: "transportation", icon: "🚘" },
-  { name: "entertainment", icon: "🎭" },
-  { name: "supermarket", icon: "🛒" },
-  { name: "shopping", icon: "🛍️" },
-  { name: "dining", icon: "🍽️" },
-  { name: "water", icon: "💧" },
-  { name: "electricity", icon: "⚡" },
-  { name: "telecommunication", icon: "📞" },
-  { name: "subscription", icon: "🔁" },
-  { name: "household", icon: "🧼" },
-  { name: "beauty", icon: "💅" },
-  { name: "trips", icon: "🧳" },
-  { name: "rent", icon: "🏠" },
-  { name: "education", icon: "🎓" },
-  { name: "health", icon: "🩺" },
-  { name: "gift", icon: "🎁" },
-  { name: "other", icon: "🔍" },
+  { type: "expense", name: "transportation", icon: "🚘" },
+  { type: "expense", name: "entertainment", icon: "🎭" },
+  { type: "expense", name: "supermarket", icon: "🛒" },
+  { type: "expense", name: "shopping", icon: "🛍️" },
+  { type: "expense", name: "dining", icon: "🍽️" },
+  { type: "expense", name: "water", icon: "💧" },
+  { type: "expense", name: "electricity", icon: "⚡" },
+  { type: "expense", name: "telecommunication", icon: "📞" },
+  { type: "expense", name: "subscription", icon: "🔁" },
+  { type: "expense", name: "household", icon: "🧼" },
+  { type: "expense", name: "beauty", icon: "💅" },
+  { type: "expense", name: "trips", icon: "🧳" },
+  { type: "expense", name: "rent", icon: "🏠" },
+  { type: "expense", name: "education", icon: "🎓" },
+  { type: "expense", name: "health", icon: "🩺" },
+  { type: "expense", name: "gift", icon: "🎁" },
+  { type: "expense", name: "other", icon: "🔍" },
 ];
 
-export const DEFAULT_GROUP = {
+export const DEFAULT_GROUP: Partial<IGroup> = {
   name: "Personal",
   currency: "EUR",
   description: "Default personal group",
@@ -35,7 +36,7 @@ export const DEFAULT_GROUP = {
   is_active: true,
 };
 
-export const TRANSACTION_TYPES = ["expense", "income"] as const;
+export const ENTRY_TYPES = ["expense", "income"] as const;
 export const GROUP_TYPES = ["personal", "shared"] as const;
 
 export const SETTINGS = [

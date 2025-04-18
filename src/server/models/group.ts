@@ -1,6 +1,6 @@
 import { GROUP_TYPES } from "@/lib/constants";
+import { GroupType } from "@/lib/types/group";
 import { Document, model, Model, models, Schema, Types } from "mongoose";
-import { EGroupType } from "@/lib/types/group";
 
 export interface IMember {
   user_id: string;
@@ -9,11 +9,11 @@ export interface IMember {
 
 export interface IGroup extends Document<string> {
   user_id: string;
-  type: EGroupType;
+  type: GroupType;
   name: string;
   currency: string;
-  description: string | null;
-  members: IMember[] | null;
+  description?: string;
+  members?: IMember[];
   is_active: boolean;
   created_at: Date;
   updated_at: Date;
@@ -34,7 +34,8 @@ const GroupSchema: Schema = new Schema(
           expense_split_percentage: { type: Number, required: true },
         },
       ],
-      default: null,
+      required: false,
+      default: undefined,
     },
     is_active: { type: Boolean, required: false, default: true },
   },

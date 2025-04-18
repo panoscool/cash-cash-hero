@@ -1,6 +1,5 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { TQuery } from "@/lib/types/common";
-import { ETransactionType } from "@/lib/types/transaction";
 import { parseQuery } from "@/lib/utils/query-params";
 import * as Services from "@/server/services/transaction";
 import { NextResponse, type NextRequest } from "next/server";
@@ -11,7 +10,7 @@ export async function GET(request: NextRequest) {
   try {
     const query: TQuery = parseQuery(request.nextUrl.searchParams);
 
-    const { group_id, period, type = ETransactionType.Expense, view } = query;
+    const { group_id, period, type = "expense", view } = query;
 
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -32,7 +31,7 @@ export async function GET(request: NextRequest) {
         break;
       case "per_category":
         data = await Services.getTotalAmountPerCategoryAndPeriod(group_id, {
-          type: type as ETransactionType,
+          type,
           period,
         });
         break;

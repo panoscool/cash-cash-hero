@@ -2,10 +2,9 @@
 
 import { InputField } from "@/components/form-fields/input-field";
 import { InputSelect } from "@/components/form-fields/input-select";
-import { TRANSACTION_TYPES } from "@/lib/constants";
+import { ENTRY_TYPES } from "@/lib/constants";
 import { CategorySchema, CategorySchemaType } from "@/lib/schema/category";
 import { TCategory } from "@/lib/types/category";
-import { ETransactionType } from "@/lib/types/transaction";
 import { mapCategoryToFormValues } from "@/lib/utils/form";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import data from "@emoji-mart/data";
@@ -16,6 +15,7 @@ import { styled } from "@mui/material/styles";
 import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
 import { Controller, useForm } from "react-hook-form";
 import { useActions } from "./use-actions";
+import { EntryType } from "@/lib/types/common";
 
 const Icon = styled("span")(({ theme }) => ({
   color: theme.palette.text.primary,
@@ -43,8 +43,14 @@ const IconButton = styled("button")(({ theme }) => ({
   },
 }));
 
-const INITIAL_VALUES = {
-  type: ETransactionType.Expense,
+type InitValues = {
+  type: EntryType;
+  name: string;
+  icon: string;
+};
+
+const INITIAL_VALUES: InitValues = {
+  type: "expense",
   name: "",
   icon: "",
 };
@@ -108,7 +114,7 @@ export function CategoryForm({ category }: { category?: TCategory }) {
               helperText={formState.errors.type?.message}
               renderValue={(value: string) => capitalizeFirstLetter(value)}
             >
-              {TRANSACTION_TYPES.map((type) => (
+              {ENTRY_TYPES.map((type) => (
                 <MenuItem key={type} value={type}>
                   {capitalizeFirstLetter(type)}
                 </MenuItem>

@@ -3,7 +3,6 @@
 import { useQs } from "@/hooks/use-qs";
 import { TCategory } from "@/lib/types/category";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
-import { ETransactionType } from "@/lib/types/transaction";
 import { getSplitMembers } from "@/lib/utils/form";
 import { FilterListRounded, SearchRounded } from "@mui/icons-material";
 import { Drawer } from "@mui/material";
@@ -22,6 +21,8 @@ import { useState } from "react";
 import { Emoji } from "../emoji";
 import { InputField } from "../form-fields/input-field";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
+import { EntryType } from "@/lib/types/common";
+import { ENTRY_TYPES } from "@/lib/constants";
 
 const DrawerContent = styled(Box)(({ theme }) => ({
   display: "flex",
@@ -51,7 +52,7 @@ type Filter = {
 };
 
 type GroupedCategories = {
-  [key in ETransactionType]: TCategory[];
+  [key in EntryType]: TCategory[];
 };
 
 const isArray = (value: unknown): value is string[] => Array.isArray(value);
@@ -175,7 +176,7 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
 
             <Typography pt={members?.length ? 2 : 3}>Type</Typography>
             <FormGroup>
-              {Object.values(ETransactionType).map((type) => (
+              {ENTRY_TYPES.map((type) => (
                 <FormControlLabel
                   key={`type-${type}`}
                   control={<Checkbox />}
@@ -188,7 +189,7 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
 
             <Typography pt={2}>Categories</Typography>
             <FormGroup>
-              {Object.values(ETransactionType).map((type) => {
+              {ENTRY_TYPES.map((type) => {
                 return groupedCategories[type]?.map((category) => (
                   <FormControlLabel
                     key={`category-${category.id}`}

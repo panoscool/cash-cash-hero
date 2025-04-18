@@ -28,6 +28,7 @@ export async function verifyOrSendOtp(email: string, otp?: string): Promise<OtpR
 
     const newOtp = await createOTP(email);
     await sendOtpEmail(email, newOtp);
+    console.log(`OTP sent to ${email}: ${newOtp}`);
 
     const ttl = await getTTL(email);
     return {
@@ -40,7 +41,6 @@ export async function verifyOrSendOtp(email: string, otp?: string): Promise<OtpR
 
   // OTP provided: validate
   const isValid = await validateOTP(email, Number(otp));
-  console.log("isValid", isValid);
   if (!isValid) {
     return {
       ok: false,

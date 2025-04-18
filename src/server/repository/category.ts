@@ -23,7 +23,7 @@ export async function updateById(id: string, category: Partial<CategorySchemaTyp
   return await CategoryModel.updateOne(GET_BY_ID(id), { $set: category });
 }
 
-export async function removeById(id: string) {
+export async function deleteById(id: string) {
   await dbConnect();
   return await CategoryModel.deleteOne(GET_BY_ID(id));
 }
@@ -33,7 +33,7 @@ export async function getById(id: string) {
   return await CategoryModel.findOne(GET_BY_ID(id));
 }
 
-export async function getAll(userId: string, type?: string) {
+export async function getAllByUserId(userId: string, type?: string) {
   await dbConnect();
   const query: FilterQuery<ICategory> = { user_id: { $eq: userId } };
 
@@ -46,4 +46,8 @@ export async function getAll(userId: string, type?: string) {
 
 export async function createDefaultCategories(categories: { name: string; icon: string }[]) {
   return await CategoryModel.insertMany(categories);
+}
+
+export async function deleteCategoriesByUserId(userId: string) {
+  return await CategoryModel.deleteMany({ user_id: userId });
 }
