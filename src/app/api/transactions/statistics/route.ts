@@ -1,8 +1,15 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { TQuery } from "@/lib/types/common";
+import { EntryType, TQuery } from "@/lib/types/common";
 import { parseQuery } from "@/lib/utils/query-params";
 import * as Services from "@/server/services/transaction";
 import { NextResponse, type NextRequest } from "next/server";
+
+type Params = {
+  group_id: string;
+  period?: string;
+  type?: EntryType;
+  view: string;
+};
 
 export async function GET(request: NextRequest) {
   const user = await getCurrentUser();
@@ -10,7 +17,7 @@ export async function GET(request: NextRequest) {
   try {
     const query: TQuery = parseQuery(request.nextUrl.searchParams);
 
-    const { group_id, period, type = "expense", view } = query;
+    const { group_id, period, type = "expense", view } = query as Params;
 
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

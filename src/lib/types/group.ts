@@ -13,7 +13,7 @@ export type TGroup = {
   type: GroupType;
   name: string;
   currency: string;
-  description: string | null;
+  description?: string;
   members: TMember[] | null;
   is_active: boolean;
   created_at: string;
