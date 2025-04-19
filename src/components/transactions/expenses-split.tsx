@@ -1,25 +1,30 @@
 "use client";
 
 import { useSettlement } from "@/hooks/use-service";
-import { TGroup, TMemberExtended } from "@/lib/types/group";
-import { TExpense, TTransactionGrouped } from "@/lib/types/transaction";
-import { calculateExpensesSplit } from "@/lib/utils/calculations/calculate-expenses-split";
+import { TGroupExtended } from "@/lib/types/group";
+import { TTransactionGrouped } from "@/lib/types/transaction";
+import { getEnrichedSplits } from "@/lib/utils/calculations/calculate-expenses-split";
 import { formatCurrency } from "@/lib/utils/format-number";
 import { isPeriodSettled } from "@/lib/utils/is-period-settled";
-import { mapUserNameToSplits } from "@/lib/utils/mappers/transaction";
+import { getInitials } from "@/lib/utils/text-transform";
 import { updateSettlementAction } from "@/server/actions/settlement";
+import { ExpandMoreRounded } from "@mui/icons-material";
 import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
   Alert,
+  Avatar,
   Button,
   Card,
+  Chip,
   Grid,
   List,
   ListItem,
+  ListItemAvatar,
   ListItemText,
   ListSubheader,
+  Typography,
 } from "@mui/material";
 import dayjs from "dayjs";
 import { useParams, useSearchParams } from "next/navigation";
@@ -28,23 +33,50 @@ import { useTransition } from "react";
 
 type Props = {
   transactions: TTransactionGrouped[];
-  group: TGroup | null;
+  group: TGroupExtended | null;
 };
 
-type TSplits = { user_id: string; name: string; amount: number };
+type Splits = {
+  user_id: string;
+  name: string;
+  amount: number;
+  picture: string | null;
+  last_transaction: string;
+};
 
-function SplitComp({ splits, label }: { splits: TSplits[]; label: string }) {
+type SplitProps = {
+  splits: Splits[];
+  label: string;
+  color: "success" | "error";
+};
+
+function SplitComp({ splits, label, color }: SplitProps) {
   return (
     <List
+      sx={{ p: 3 }}
       subheader={
-        <ListSubheader component="div" id="list-subheader" sx={{ lineHeight: 1 }}>
-          {label}
+        <ListSubheader
+          component="div"
+          id="list-subheader"
+          sx={{ display: "flex", alignItems: "center", gap: 1 }}
+        >
+          <Typography color={color} fontWeight="bold" variant="h6">
+            {label}
+          </Typography>
+          <Chip size="small" color={color} label={`${splits.length} person`} />
         </ListSubheader>
       }
     >
       {splits.map((split) => (
-        <ListItem key={split.user_id}>
-          <ListItemText primary={split.name} secondary={formatCurrency(split.amount)} />
+        <ListItem key={split.user_id} component={Card} variant="outlined" sx={{ mt: 3, mb: 1 }}>
+          <ListItemAvatar>
+            <Avatar src={split?.picture || ""}>{getInitials(split?.name)}</Avatar>
+          </ListItemAvatar>
+          <ListItemText
+            primary={split.name}
+            secondary={`Last expense: ${dayjs(split.last_transaction).format("MMMM D")}`}
+          />
+          <Typography fontWeight="bold">{formatCurrency(split.amount)}</Typography>
         </ListItem>
       ))}
     </List>
@@ -99,25 +131,28 @@ export function ExpensesSplits({ group, transactions }: Props) {
     });
   };
 
-  const expenses = transactions
-    .map((transaction) => transaction.transactions)
-    .flat()
-    .filter(({ type }) => type === "expense");
+  const { expenses, splits } = getEnrichedSplits({
+    transactions,
+    members: group?.members || [],
+  });
 
-  const splits = calculateExpensesSplit(expenses as TExpense[]);
-  const enrichedSplits = mapUserNameToSplits((group?.members as TMemberExtended[]) || [], splits);
-
-  const payeeSplits = enrichedSplits.filter((split) => split.amount > 0); // The user should receive
-  const payerSplits = enrichedSplits.filter((split) => split.amount < 0); // The user should pay
+  const payeeSplits = splits.filter((split) => split.amount > 0); // The user should receive
+  const payerSplits = splits.filter((split) => split.amount < 0); // The user should pay
 
   return (
     <Accordion>
-      <AccordionSummary>Expense split</AccordionSummary>
+      <AccordionSummary
+        expandIcon={<ExpandMoreRounded />}
+        aria-controls="panel1-split-content"
+        id="panel1-split-header"
+      >
+        Expense split
+      </AccordionSummary>
       <AccordionDetails>
         <Alert
           severity={isSettled ? "success" : "info"}
           action={
-            <Button variant="outlined" disabled={isPending} onClick={handleSettle}>
+            <Button size="small" variant="outlined" disabled={isPending} onClick={handleSettle}>
               {isSettled ? "Unsettle" : "Settle"}
             </Button>
           }
@@ -127,12 +162,12 @@ export function ExpensesSplits({ group, transactions }: Props) {
         </Alert>
 
         {expenses.length > 0 && (
-          <Grid container spacing={4} component={Card} mt={2} pt={2}>
-            <Grid size={6}>
-              <SplitComp splits={payeeSplits} label="You are owed" />
+          <Grid container spacing={4} mt={2} pt={2}>
+            <Grid size={{ xs: 12, md: 6 }} component={Card} variant="outlined">
+              <SplitComp splits={payeeSplits} label="You are owed" color="success" />
             </Grid>
-            <Grid size={6}>
-              <SplitComp splits={payerSplits} label="You owe" />
+            <Grid size={{ xs: 12, md: 6 }} component={Card} variant="outlined">
+              <SplitComp splits={payerSplits} label="You owe" color="error" />
             </Grid>
           </Grid>
         )}

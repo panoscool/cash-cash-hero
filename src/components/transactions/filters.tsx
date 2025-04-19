@@ -112,7 +112,7 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
   const members = getSplitMembers(group?.members as TGroupExtended["members"]);
 
   return (
-    <Box mb={2}>
+    <Box mt={3} mb={2}>
       <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
         <InputField
           type="search"

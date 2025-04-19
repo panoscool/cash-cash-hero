@@ -10,9 +10,12 @@ import { hasAccess } from "@/lib/utils/has-access";
 type CreateSettlement = { groupId: string; date: string; createdBy: string };
 
 export async function createSettlement(data: CreateSettlement) {
-  const existing = await Repository.getByGroupId(data.groupId, dayjs(data.date).format("YYYY-MM"));
+  const existing = await Repository.getByGroupIdAndPeriod(
+    data.groupId,
+    dayjs(data.date).format("YYYY-MM")
+  );
 
-  if (!existing) return;
+  if (existing) return;
 
   return await Repository.create({
     group_id: data.groupId,
@@ -23,7 +26,7 @@ export async function createSettlement(data: CreateSettlement) {
 }
 
 export async function getSettlements(groupId: string, period?: string) {
-  return await Repository.getByGroupId(groupId, period);
+  return await Repository.getByGroupIdAndYear(groupId, period);
 }
 
 export async function updateSettlement(userId: string, data: TSettlementUpdate) {

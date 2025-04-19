@@ -17,6 +17,7 @@ import { useTransition } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { mutate } from "swr";
 import { PercentageFeedback } from "./percentage-feedback";
+import { useQs } from "@/hooks/use-qs";
 
 const GridContainer = styled(Grid)(({ theme }) => ({
   alignItems: "center",
@@ -63,6 +64,7 @@ const getInitValues = (group?: TGroupExtended, user?: FullUser | undefined) => {
 
 export function MembersForm({ group }: { group: TGroupExtended }) {
   const router = useRouter();
+  const { qs } = useQs();
   const { user: currentUser } = useAppContext();
   const [isPending, startTransition] = useTransition();
   const form = useForm({
@@ -92,7 +94,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
         .then((res) => {
           if (res.success) {
             mutate(`/api/groups`);
-            router.push("/settings/groups");
+            router.push(qs({ form: undefined }), { scroll: false });
             enqueueSnackbar(res.success, { variant: "error" });
           }
           if (res.error) {

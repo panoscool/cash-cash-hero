@@ -88,24 +88,21 @@ export async function getGroupedTransactions(groupId: string, params: TQuery) {
       $match: query,
     },
     {
-      $addFields: {
-        date: { $toDate: "$date" },
-      },
-    },
-    {
       $group: {
-        _id: { $dateToString: { format: "%Y-%m-%d", date: "$date" } },
+        _id: "$date", // group by raw stored date string
         expenses: {
           $sum: { $cond: [{ $eq: ["$type", "expense"] }, { $round: ["$amount", 2] }, 0] },
         },
-        incomes: { $sum: { $cond: [{ $eq: ["$type", "income"] }, { $round: ["$amount", 2] }, 0] } },
+        incomes: {
+          $sum: { $cond: [{ $eq: ["$type", "income"] }, { $round: ["$amount", 2] }, 0] },
+        },
         transactions: { $push: "$$ROOT" },
       },
     },
     {
       $project: {
         _id: 0,
-        date: "$_id",
+        date: "$_id", // just return the original stored string
         expenses: 1,
         incomes: 1,
         balance: { $round: [{ $subtract: ["$incomes", "$expenses"] }, 2] },

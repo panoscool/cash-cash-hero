@@ -30,13 +30,13 @@ const GroupSchema: Schema = new Schema(
     members: {
       type: [
         {
-          _id: false, // Prevent creation of an _id field for each member since user_id is already unique
+          _id: false, // Prevent creation of an _id field for each member
           user_id: { type: String, required: true },
           expense_split_percentage: { type: Number, required: true },
         },
       ],
       required: false,
-      default: undefined,
+      default: undefined, // Default to undefined instead of an empty array
     },
     active: { type: Boolean, required: false, default: true },
   },

@@ -2,7 +2,7 @@
 
 import { useQs } from "@/hooks/use-qs";
 import { useCategories, useTransactions } from "@/hooks/use-service";
-import { TGroup, TMemberExtended } from "@/lib/types/group";
+import { TGroupExtended, TMemberExtended } from "@/lib/types/group";
 import { filterBySearch } from "@/lib/utils/filter-by-search";
 import { getSplitMembers } from "@/lib/utils/form";
 import { Box, Typography } from "@mui/material";
@@ -13,7 +13,7 @@ import { ExpensesSplits } from "./expenses-split";
 import { TransactionsFilters } from "./filters";
 import { ListItemCard } from "./list-item-card";
 
-export const Transactions = ({ group }: { group: TGroup | null }) => {
+export const Transactions = ({ group }: { group: TGroupExtended | null }) => {
   const { query } = useQs();
   const params = useParams<{ group_id: string }>();
   const [search, setSearch] = useState("");
@@ -56,7 +56,7 @@ export const Transactions = ({ group }: { group: TGroup | null }) => {
 
       <Empty loading={isLoading} title="No transactions found" hasData={!!transactionsCount}>
         {filteredTransactions.map((transactions, index) => (
-          <ListItemCard key={index} transactionGroup={transactions} />
+          <ListItemCard key={index} transactionGroup={transactions} group={group} />
         ))}
       </Empty>
     </Box>

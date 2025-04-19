@@ -12,7 +12,7 @@ const PerCategory = dynamic(() => import("./per-category"), { ssr: false });
 
 export function Charts({ group }: { group: TGroup }) {
   return (
-    <Box mb={4}>
+    <Box mb={1}>
       <Grid container spacing={2} mb={3} component={Card}>
         <Grid size={{ md: 9 }} sx={{ display: { xs: "none", md: "block" } }}>
           <PerDay groupId={group?.id} currency={group?.currency} />
@@ -30,8 +30,8 @@ export function Charts({ group }: { group: TGroup }) {
       <Accordion>
         <AccordionSummary
           expandIcon={<ExpandMoreRounded />}
-          aria-controls="panel1-content"
-          id="panel1-header"
+          aria-controls="panel1-categories-content"
+          id="panel1-categories-header"
         >
           Categories
         </AccordionSummary>

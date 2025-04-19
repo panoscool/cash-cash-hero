@@ -4,7 +4,7 @@ import { Empty } from "@/components/empty";
 import { useQs } from "@/hooks/use-qs";
 import { useSettlements } from "@/hooks/use-service";
 import { parseFormQuery } from "@/lib/utils/query-params";
-import { Box, Chip, Typography } from "@mui/material";
+import { Box, Card, Chip } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { DatePicker } from "@mui/x-date-pickers";
 import dayjs from "dayjs";
@@ -13,12 +13,12 @@ import { SettlementsList } from "./settlements-list";
 
 const currentYear = dayjs();
 
-const Filters = styled(Box)(({ theme }) => ({
+const Filters = styled(Card)(({ theme }) => ({
   display: "flex",
   justifyContent: "space-between",
   alignItems: "flex-end",
   gap: theme.spacing(2),
-  marginTop: theme.spacing(1),
+  padding: theme.spacing(2),
   marginBottom: theme.spacing(2),
 }));
 
@@ -57,11 +57,7 @@ export function Settlements() {
         />
       </Filters>
 
-      <Typography noWrap variant="caption">
-        records {totalRecords}
-      </Typography>
-
-      <Box sx={{ width: { md: 520 }, mt: 8 }}>
+      <Box sx={{ width: { md: 520 } }}>
         <Empty
           sx={{ mb: 4 }}
           loading={isLoading}

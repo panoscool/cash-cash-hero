@@ -1,4 +1,6 @@
-import { TExpense, TSplitResult } from "@/lib/types/transaction";
+import { TMemberExtended } from "@/lib/types/group";
+import { TExpense, TSplitResult, TTransactionGrouped } from "@/lib/types/transaction";
+import { mapUserNameToSplits } from "../mappers/transaction";
 
 /**
  * Calculate the overall expense split among users.
@@ -41,4 +43,45 @@ export function calculateExpensesSplit(expenses: TExpense[]): TSplitResult {
   // results[userId] < 0 => user owes that amount
 
   return results;
+}
+
+type Split = {
+  user_id: string;
+  name: string;
+  amount: number;
+  picture: string | null;
+  last_transaction: string;
+};
+
+type Params = {
+  transactions: TTransactionGrouped[];
+  members: TMemberExtended[];
+};
+
+export function getEnrichedSplits({ transactions, members }: Params): {
+  expenses: TExpense[];
+  splits: Split[];
+} {
+  const expenses = transactions
+    .flatMap((t) => t.transactions)
+    .filter((t) => t.type === "expense") as TExpense[];
+
+  const rawSplits = calculateExpensesSplit(expenses);
+  const enrichedBase = mapUserNameToSplits(members, rawSplits);
+
+  const lastExpenseMap = new Map<string, TExpense>();
+  expenses.forEach((expense) => {
+    const existing = lastExpenseMap.get(expense.user_id);
+    if (!existing || new Date(expense.date) > new Date(existing.date)) {
+      lastExpenseMap.set(expense.user_id, expense);
+    }
+  });
+
+  return {
+    expenses,
+    splits: enrichedBase.map((split) => ({
+      ...split,
+      last_transaction: lastExpenseMap.get(split.user_id)?.date ?? "",
+    })),
+  };
 }

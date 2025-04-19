@@ -34,12 +34,12 @@ export async function getByGroupIdAndPeriod(groupId: string, period: string) {
   return await SettlementModel.findOne(query);
 }
 
-export async function getByGroupId(groupId: string, period?: string) {
+export async function getByGroupIdAndYear(groupId: string, period?: string) {
   await dbConnect();
 
   const query: FilterQuery<TSettlement> = {
     group_id: { $eq: groupId },
-    ...(period && { period: { $eq: period } }),
+    ...(period && { period: { $regex: new RegExp(`^${period.replace(/-.*/, "")}`) } }),
   };
 
   return await SettlementModel.find(query).sort({ period: -1 });

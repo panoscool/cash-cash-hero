@@ -2,6 +2,7 @@
 
 import { Emoji } from "@/components/emoji";
 import { useQs } from "@/hooks/use-qs";
+import { TGroupExtended } from "@/lib/types/group";
 import { TTransactionGrouped } from "@/lib/types/transaction";
 import { formatCurrency } from "@/lib/utils/format-number";
 import { stringToColorRGBA } from "@/lib/utils/string-to-color";
@@ -50,7 +51,12 @@ const DayTotal = ({ incomes, expenses, currency }: TDayTotal) => {
   );
 };
 
-export const ListItemCard = ({ transactionGroup }: { transactionGroup: TTransactionGrouped }) => {
+type Props = {
+  transactionGroup: TTransactionGrouped;
+  group?: TGroupExtended | null;
+};
+
+export const ListItemCard = ({ transactionGroup, group }: Props) => {
   const { qs } = useQs();
   const router = useRouter();
 
@@ -65,6 +71,13 @@ export const ListItemCard = ({ transactionGroup }: { transactionGroup: TTransact
   };
 
   const formatDate = (fmt: "DD" | "dddd" | "MMMM YYYY") => dayjs(date).format(fmt);
+
+  const isSharedGroup = group?.type === "shared";
+
+  const getUserName = (userId: string) => {
+    const member = group?.members?.find((member) => member.user_id === userId);
+    return member ? member.name : "Unknown";
+  };
 
   return (
     <Card variant="outlined" sx={{ mb: 1 }}>
@@ -91,7 +104,11 @@ export const ListItemCard = ({ transactionGroup }: { transactionGroup: TTransact
                   </ListItemIcon>
                   <ListItemText
                     primary={capitalizeFirstLetter(transaction.description)}
-                    secondary={capitalizeFirstLetter(transaction.category.name)}
+                    secondary={
+                      isSharedGroup
+                        ? getUserName(transaction.user_id)
+                        : capitalizeFirstLetter(transaction.category.name)
+                    }
                   />
                   <Typography>{formatCurrency(transaction.amount, currency)}</Typography>
                 </ListItemButton>

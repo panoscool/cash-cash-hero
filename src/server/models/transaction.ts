@@ -59,6 +59,7 @@ const TransactionSchema: Schema = new Schema(
     expense_split: {
       type: [
         {
+          _id: false, // Prevent creation of an _id field for each split
           user_id: { type: String, required: true },
           percentage: { type: Number, required: true },
         },
