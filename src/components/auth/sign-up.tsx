@@ -13,6 +13,7 @@ import { Controller, useForm } from "react-hook-form";
 import { Header } from "./header";
 import { Social } from "./social";
 import { enqueueSnackbar } from "notistack";
+import { OAuthErrorAlert } from "./oauth-error";
 
 export default function SignUp() {
   const router = useRouter();
@@ -34,7 +35,7 @@ export default function SignUp() {
       signupAction(values)
         .then((data) => {
           if (data && data.reason === "otp_sent") {
-            router.push(qs({ otp_step: true }));
+            router.push(qs({ otp_sent: true }));
           }
           if (data && data.redirect) {
             router.push(data.redirect);
@@ -47,11 +48,12 @@ export default function SignUp() {
     });
   };
 
-  const showOtp = query.otp_step;
+  const showOtp = query.otp_sent;
 
   return (
     <Stack noValidate component="form" spacing={2} onSubmit={form.handleSubmit(onSubmit)}>
       <Header label="Sign up" />
+      <OAuthErrorAlert />
       {!showOtp && <Social />}
 
       {showOtp && (

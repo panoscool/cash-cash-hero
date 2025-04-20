@@ -1,18 +1,22 @@
 "use client";
 
+import { useQs } from "@/hooks/use-qs";
 import { ForgotPasswordSchema, ForgotPasswordSchemaType } from "@/lib/schema/auth";
 import { forgotPasswordAction } from "@/server/actions/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Stack } from "@mui/material";
+import { useRouter } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { InputField } from "../form-fields/input-field";
+import { EmailSentMessage } from "./email-sent-message";
 import { Header } from "./header";
 
 export function ForgotPassword() {
+  const router = useRouter();
+  const { qs, query } = useQs();
   const [isPending, startTransition] = useTransition();
-
   const form = useForm<ForgotPasswordSchemaType>({
     resolver: zodResolver(ForgotPasswordSchema),
     defaultValues: {
@@ -25,7 +29,7 @@ export function ForgotPassword() {
       forgotPasswordAction(values)
         .then((data) => {
           if (data.success) {
-            // TODO: Show a success message
+            router.push(qs({ email_sent: true }));
           }
         })
         .catch((err) => {
@@ -35,28 +39,36 @@ export function ForgotPassword() {
     });
   };
 
+  const emailSent = query.email_sent;
+
   return (
     <Stack noValidate spacing={2} component="form" onSubmit={form.handleSubmit(onSubmit)}>
       <Header label="Forgot password" />
 
-      <Controller
-        name="email"
-        control={form.control}
-        render={({ field: { onChange, value }, formState }) => (
-          <InputField
+      {emailSent && <EmailSentMessage />}
+
+      {!emailSent && (
+        <>
+          <Controller
             name="email"
-            type="email"
-            label="Email"
-            value={value}
-            onChange={onChange}
-            error={Boolean(formState.errors.email)}
-            helperText={formState.errors.email?.message}
+            control={form.control}
+            render={({ field: { onChange, value }, formState }) => (
+              <InputField
+                name="email"
+                type="email"
+                label="Email"
+                value={value}
+                onChange={onChange}
+                error={Boolean(formState.errors.email)}
+                helperText={formState.errors.email?.message}
+              />
+            )}
           />
-        )}
-      />
-      <Button type="submit" variant="contained" disabled={isPending}>
-        Send reset link
-      </Button>
+          <Button type="submit" variant="contained" disabled={isPending}>
+            Send reset link
+          </Button>
+        </>
+      )}
     </Stack>
   );
 }

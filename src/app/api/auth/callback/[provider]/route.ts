@@ -18,7 +18,7 @@ export async function GET(
   const provider = z.enum(oAuthProviders).parse(rawProvider);
 
   if (typeof code !== "string" || typeof state !== "string") {
-    redirect(`/sign-in?oauthError=${encodeURIComponent("Failed to connect. Please try again.")}`);
+    redirect(`/sign-in?OAuthError=${encodeURIComponent("Failed to connect. Please try again.")}`);
   }
 
   const oAuthClient = getOAuthClient(provider);
@@ -28,7 +28,7 @@ export async function GET(
     await createUserSession({ id: user.id, role: "user" }, await cookies());
   } catch (error) {
     console.error(error);
-    redirect(`/sign-in?oauthError=${encodeURIComponent("Failed to connect. Please try again.")}`);
+    redirect(`/sign-in?OAuthError=${encodeURIComponent("Failed to connect. Please try again.")}`);
   }
 
   redirect(AUTH_SUCCESS_REDIRECT);

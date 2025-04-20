@@ -7,23 +7,17 @@ import { signinAction } from "@/server/actions/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Stack, Typography } from "@mui/material";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Header } from "./header";
 import { Social } from "./social";
-import { enqueueSnackbar } from "notistack";
-
-const OAUTH_NOT_LINKED_ERROR = "OAuthAccountNotLinked";
+import { OAuthErrorAlert } from "./oauth-error";
 
 export default function SignIn() {
   const router = useRouter();
   const { qs, query } = useQs();
-  const searchParams = useSearchParams();
-  const urlAuthError = searchParams.get("error") === OAUTH_NOT_LINKED_ERROR;
-
-  console.log("urlAuthError", urlAuthError); // TODO: Remove and display the error message not with a toast
-
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<LoginSchemaType>({
@@ -40,7 +34,7 @@ export default function SignIn() {
       signinAction(values)
         .then((data) => {
           if (data && data.reason === "otp_sent") {
-            router.push(qs({ otp_step: true }));
+            router.push(qs({ otp_sent: true }));
           }
           if (data && data.redirect) {
             router.push(data.redirect);
@@ -53,11 +47,12 @@ export default function SignIn() {
     });
   };
 
-  const showOtp = query.otp_step;
+  const showOtp = query.otp_sent;
 
   return (
     <Stack noValidate component="form" spacing={2} onSubmit={form.handleSubmit(onSubmit)}>
       <Header label="Sign in" />
+      <OAuthErrorAlert />
       {!showOtp && <Social />}
 
       {showOtp && (
