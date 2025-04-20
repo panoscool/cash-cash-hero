@@ -8,7 +8,7 @@ import { CategoriesList } from "./categories-list";
 import { useQs } from "@/hooks/use-qs";
 import { parseFormQuery } from "@/lib/utils/query-params";
 import Loading from "@/components/loading";
-import { sortedCategories } from "@/lib/utils/mappers/category";
+import { sortedCategories } from "@/lib/utils/category";
 
 export function Categories() {
   const { qs, query } = useQs();

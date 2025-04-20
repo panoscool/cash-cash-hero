@@ -9,3 +9,7 @@ export const mapUserForResponse = (user: IUser): TUser => ({
   role: user.role,
   created_at: user.created_at.toISOString(),
 });
+
+export function hasAccess(userId: string, entityUserId: string) {
+  return userId === entityUserId;
+}

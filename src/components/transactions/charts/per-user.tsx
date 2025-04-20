@@ -4,7 +4,7 @@ import { useQs } from "@/hooks/use-qs";
 import { useTransactionsStats } from "@/hooks/use-service";
 import { TTransactionUserTotal } from "@/lib/types/transaction";
 import { formatCurrency } from "@/lib/utils/format-number";
-import { getColorMode } from "@/lib/utils/get-color-mode";
+import { getColorMode } from "@/lib/utils/colors";
 import { useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";

@@ -2,7 +2,7 @@ import "server-only";
 
 import { ParsedUser, RegisterSchemaType } from "@/lib/schema/auth";
 import { PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
-import { mapUserForResponse } from "@/lib/utils/mappers/user";
+import { mapUserForResponse } from "@/lib/utils/user";
 import * as Repository from "../repository/user";
 import * as GroupService from "./group";
 import * as CategoryService from "./category";

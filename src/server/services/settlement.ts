@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 import * as Repository from "../repository/settlement";
 import * as GroupServices from "@/server/services/group";
 import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
-import { hasAccess } from "@/lib/utils/has-access";
+import { hasAccess } from "@/lib/utils/user";
 
 type CreateSettlement = { groupId: string; date: string; createdBy: string };
 

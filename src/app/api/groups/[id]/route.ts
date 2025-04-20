@@ -3,7 +3,7 @@ import { TQuery } from "@/lib/types/common";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { unauthorizedError } from "@/lib/utils/errors/type-error";
-import { mapGroupForResponse } from "@/lib/utils/mappers/group";
+import { mapGroupForResponse } from "@/lib/utils/group";
 import { parseQuery } from "@/lib/utils/query-params";
 import { getGroup, getGroupExtended } from "@/server/services/group";
 import { NextResponse, type NextRequest } from "next/server";

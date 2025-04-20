@@ -8,7 +8,7 @@ import { InputSwitch } from "@/components/form-fields/input-switch";
 import { CURRENCIES, GROUP_TYPES } from "@/constants";
 import { GroupSchema, GroupSchemaType } from "@/lib/schema/group";
 import { GroupType, TGroup } from "@/lib/types/group";
-import { mapGroupToFormValues } from "@/lib/utils/form";
+import { mapGroupToFormValues } from "@/lib/utils/group";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Button, Grid, MenuItem } from "@mui/material";

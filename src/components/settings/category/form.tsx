@@ -5,7 +5,8 @@ import { InputSelect } from "@/components/form-fields/input-select";
 import { ENTRY_TYPES } from "@/constants";
 import { CategorySchema, CategorySchemaType } from "@/lib/schema/category";
 import { TCategory } from "@/lib/types/category";
-import { mapCategoryToFormValues } from "@/lib/utils/form";
+import { EntryType } from "@/lib/types/common";
+import { mapCategoryToFormValues } from "@/lib/utils/category";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import data from "@emoji-mart/data";
 import Picker from "@emoji-mart/react";
@@ -15,7 +16,6 @@ import { styled } from "@mui/material/styles";
 import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
 import { Controller, useForm } from "react-hook-form";
 import { useActions } from "./use-actions";
-import { EntryType } from "@/lib/types/common";
 
 const Icon = styled("span")(({ theme }) => ({
   color: theme.palette.text.primary,

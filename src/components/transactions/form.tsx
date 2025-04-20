@@ -6,7 +6,7 @@ import { useCategories, useCurrencyExchange, useGroup, useGroups } from "@/hooks
 import { CURRENCIES, ENTRY_TYPES } from "@/constants";
 import { TransactionSchema, TransactionSchemaType } from "@/lib/schema/transaction";
 import { TTransaction } from "@/lib/types/transaction";
-import { getSplitMembers, mapTransactionToFormValues } from "@/lib/utils/form";
+import { mapTransactionToFormValues } from "@/lib/utils/transaction";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -42,7 +42,8 @@ import { ToggleGroup } from "../toggle-group";
 import { CurrencyExchangeTooltip } from "./currency-exchange-tooltip";
 import { useActions } from "./use-actions";
 import { EntryType } from "@/lib/types/common";
-import { sortedCategories } from "@/lib/utils/mappers/category";
+import { sortedCategories } from "@/lib/utils/category";
+import { getSplitMembers } from "@/lib/utils/group";
 
 type InitValues = {
   user_id: string;

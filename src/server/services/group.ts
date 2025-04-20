@@ -2,8 +2,8 @@ import "server-only";
 
 import { GroupMemberSchemaType, GroupSchemaType } from "@/lib/schema/group";
 import { badRequestError, forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
-import { hasAccess } from "@/lib/utils/has-access";
-import { mapGroupForResponse, mapUserDetailsToGroup } from "@/lib/utils/mappers/group";
+import { hasAccess } from "@/lib/utils/user";
+import { mapGroupForResponse, mapUserDetailsToGroup } from "@/lib/utils/group";
 import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
 import * as Repository from "../repository/group";
 import { getUsersByEmail, getUsersByIds } from "./user";
@@ -132,15 +132,17 @@ export async function addOrUpdateMembers(
 export async function getGroupExtended(groupId: string) {
   const data = await Repository.getById(groupId);
 
-  if (!data || !data.members) {
+  if (!data) {
     throw notFoundError("Group or members not found");
   }
 
-  const users = await getUsersByIds(data.members.map((member) => member.user_id));
+  if (data?.members) {
+    const users = await getUsersByIds(data.members.map((member) => member.user_id));
+    if (!users) throw notFoundError("Users not found");
+    return mapUserDetailsToGroup(mapGroupForResponse(data), users);
+  }
 
-  if (!users) throw notFoundError("Users not found");
-
-  return mapUserDetailsToGroup(mapGroupForResponse(data), users);
+  return mapGroupForResponse(data);
 }
 
 export async function createDefaultGroup(userId: string) {

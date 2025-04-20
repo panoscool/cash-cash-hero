@@ -1,7 +1,21 @@
+import { TransactionSchemaType } from "@/lib/schema/transaction";
 import { TMemberExtended } from "@/lib/types/group";
 import { TSplitResult, TTransaction } from "@/lib/types/transaction";
 import { TUser } from "@/lib/types/user";
 import { ITransaction } from "@/server/models/transaction";
+
+export const mapTransactionToFormValues = (transaction: TTransaction): TransactionSchemaType => ({
+  user_id: transaction.user_id,
+  date: transaction.date,
+  group_id: transaction.group_id,
+  type: transaction.type,
+  category: transaction.category,
+  amount: `${transaction.amount}`,
+  currency: transaction.currency,
+  description: transaction.description,
+  original_amount: transaction.original_amount ? `${transaction.original_amount}` : undefined,
+  original_currency: transaction.original_currency,
+});
 
 export const mapTransactionForResponse = (transaction: ITransaction): TTransaction => ({
   id: transaction._id,

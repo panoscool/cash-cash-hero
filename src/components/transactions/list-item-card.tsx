@@ -2,10 +2,11 @@
 
 import { Emoji } from "@/components/emoji";
 import { useQs } from "@/hooks/use-qs";
-import { TGroupExtended } from "@/lib/types/group";
+import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { TTransactionGrouped } from "@/lib/types/transaction";
+import { stringToColorRGBA } from "@/lib/utils/colors";
 import { formatCurrency } from "@/lib/utils/format-number";
-import { stringToColorRGBA } from "@/lib/utils/string-to-color";
+import { isExtendedMember } from "@/lib/utils/group";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { InfoOutlined } from "@mui/icons-material";
 import { Stack, Tooltip } from "@mui/material";
@@ -53,13 +54,14 @@ const DayTotal = ({ incomes, expenses, currency }: TDayTotal) => {
 
 type Props = {
   transactionGroup: TTransactionGrouped;
-  group?: TGroupExtended | null;
+  group?: TGroup | TGroupExtended | null;
 };
 
 export const ListItemCard = ({ transactionGroup, group }: Props) => {
   const { qs } = useQs();
   const router = useRouter();
 
+  const isSharedGroup = group?.type === "shared";
   const { date, transactions, incomes, expenses, currency } = transactionGroup;
 
   const handleClick = (id: string) => {
@@ -72,11 +74,9 @@ export const ListItemCard = ({ transactionGroup, group }: Props) => {
 
   const formatDate = (fmt: "DD" | "dddd" | "MMMM YYYY") => dayjs(date).format(fmt);
 
-  const isSharedGroup = group?.type === "shared";
-
-  const getUserName = (userId: string) => {
-    const member = group?.members?.find((member) => member.user_id === userId);
-    return member ? member.name : "Unknown";
+  const getUserName = (userId: string): string => {
+    const member = group?.members?.find((m) => m.user_id === userId);
+    return isExtendedMember(member) ? member.name : "Unknown";
   };
 
   return (

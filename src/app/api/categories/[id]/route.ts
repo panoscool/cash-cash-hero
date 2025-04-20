@@ -1,7 +1,7 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getCategory } from "@/server/services/category";
 import { NextResponse, type NextRequest } from "next/server";
-import { mapCategoryForResponse } from "@/lib/utils/mappers/category";
+import { mapCategoryForResponse } from "@/lib/utils/category";
 import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import { handleError } from "@/lib/utils/errors/handle-error";
 

@@ -5,7 +5,7 @@ import { Card, useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { ChartTitle } from "../chart-title";
-import { getColorMode } from "@/lib/utils/get-color-mode";
+import { getColorMode } from "@/lib/utils/colors";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 

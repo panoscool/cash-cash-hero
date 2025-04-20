@@ -1,6 +1,6 @@
 import { TMemberExtended } from "@/lib/types/group";
 import { TExpense, TSplitResult, TTransactionGrouped } from "@/lib/types/transaction";
-import { mapUserNameToSplits } from "../mappers/transaction";
+import { mapUserNameToSplits } from "../transaction";
 
 /**
  * Calculate the overall expense split among users.
@@ -15,6 +15,9 @@ export function calculateExpensesSplit(expenses: TExpense[]): TSplitResult {
     const totalAmount = expense.amount;
     const payerId = expense.user_id;
     const splits = expense.expense_split;
+
+    // Check if there are splits
+    if (!Array.isArray(splits)) return; // skip this expense, not all of them
 
     // Calculate each user's share
     const userShares: { [userId: string]: number } = {};
@@ -45,12 +48,12 @@ export function calculateExpensesSplit(expenses: TExpense[]): TSplitResult {
   return results;
 }
 
-type Split = {
+export type Split = {
   user_id: string;
   name: string;
   amount: number;
   picture: string | null;
-  last_transaction: string;
+  last_expense: string;
 };
 
 type Params = {
@@ -58,10 +61,12 @@ type Params = {
   members: TMemberExtended[];
 };
 
-export function getEnrichedSplits({ transactions, members }: Params): {
+type EnrichedReturn = {
   expenses: TExpense[];
   splits: Split[];
-} {
+};
+
+export function getEnrichedSplits({ transactions, members }: Params): EnrichedReturn {
   const expenses = transactions
     .flatMap((t) => t.transactions)
     .filter((t) => t.type === "expense") as TExpense[];
@@ -81,7 +86,7 @@ export function getEnrichedSplits({ transactions, members }: Params): {
     expenses,
     splits: enrichedBase.map((split) => ({
       ...split,
-      last_transaction: lastExpenseMap.get(split.user_id)?.date ?? "",
+      last_expense: lastExpenseMap.get(split.user_id)?.date ?? "",
     })),
   };
 }

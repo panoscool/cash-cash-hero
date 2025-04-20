@@ -3,9 +3,9 @@
 import { useSettlement } from "@/hooks/use-service";
 import { TGroupExtended } from "@/lib/types/group";
 import { TTransactionGrouped } from "@/lib/types/transaction";
-import { getEnrichedSplits } from "@/lib/utils/calculations/calculate-expenses-split";
+import { getEnrichedSplits, Split } from "@/lib/utils/calculations/calculate-expenses-split";
 import { formatCurrency } from "@/lib/utils/format-number";
-import { isPeriodSettled } from "@/lib/utils/is-period-settled";
+import { isPeriodSettled } from "@/lib/utils/settlement";
 import { getInitials } from "@/lib/utils/text-transform";
 import { updateSettlementAction } from "@/server/actions/settlement";
 import { ExpandMoreRounded } from "@mui/icons-material";
@@ -36,16 +36,8 @@ type Props = {
   group: TGroupExtended | null;
 };
 
-type Splits = {
-  user_id: string;
-  name: string;
-  amount: number;
-  picture: string | null;
-  last_transaction: string;
-};
-
 type SplitProps = {
-  splits: Splits[];
+  splits: Split[];
   label: string;
   color: "success" | "error";
 };
@@ -74,7 +66,7 @@ function SplitComp({ splits, label, color }: SplitProps) {
           </ListItemAvatar>
           <ListItemText
             primary={split.name}
-            secondary={`Last expense: ${dayjs(split.last_transaction).format("MMMM D")}`}
+            secondary={`Last expense: ${dayjs(split.last_expense).format("MMMM D")}`}
           />
           <Typography fontWeight="bold">{formatCurrency(split.amount)}</Typography>
         </ListItem>

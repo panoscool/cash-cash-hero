@@ -1,6 +1,13 @@
 import { DEFAULT_CATEGORIES } from "@/constants";
+import { CategorySchemaType } from "@/lib/schema/category";
 import { TCategory } from "@/lib/types/category";
 import { ICategory } from "@/server/models/category";
+
+export const mapCategoryToFormValues = (category: TCategory): CategorySchemaType => ({
+  name: category.name,
+  type: category.type,
+  icon: category.icon,
+});
 
 export const mapCategoryForResponse = (category: ICategory): TCategory => ({
   id: category._id,

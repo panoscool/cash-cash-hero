@@ -3,7 +3,7 @@ import "server-only";
 import * as Repository from "../repository/category";
 import { CategorySchemaType } from "@/lib/schema/category";
 import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
-import { hasAccess } from "@/lib/utils/has-access";
+import { hasAccess } from "@/lib/utils/user";
 import { DEFAULT_CATEGORIES } from "@/constants";
 
 export async function getCategories(userId: string, type?: string) {

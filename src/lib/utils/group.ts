@@ -1,6 +1,15 @@
-import { TGroup, TGroupExtended } from "@/lib/types/group";
+import { TGroup, TGroupExtended, TMemberExtended } from "@/lib/types/group";
 import { IGroup } from "@/server/models/group";
 import { TUser } from "@/lib/types/user";
+import { GroupSchemaType } from "@/lib/schema/group";
+
+export const mapGroupToFormValues = (group: TGroup): GroupSchemaType => ({
+  name: group.name,
+  type: group.type,
+  currency: group.currency,
+  active: group.active,
+  description: group.description || undefined,
+});
 
 export const mapGroupForResponse = (group: IGroup): TGroup => ({
   id: group._id,
@@ -33,3 +42,20 @@ export const mapUserDetailsToGroup = (group: TGroup, users: TUser[]): TGroupExte
       })) || null,
   };
 };
+
+export const getSplitMembers = (members?: TMemberExtended[] | null): TMemberExtended[] => {
+  if (!members) return [];
+  return members.filter((member) => member.expense_split_percentage > 0);
+};
+
+export function isGroupExtended(group: TGroup | TGroupExtended): group is TGroupExtended {
+  return (
+    "members" in group &&
+    !!group.members &&
+    Array.isArray(group.members) &&
+    group.members.length > 0
+  );
+}
+
+export const isExtendedMember = (member: unknown): member is TMemberExtended =>
+  typeof member === "object" && member !== null && "name" in member;

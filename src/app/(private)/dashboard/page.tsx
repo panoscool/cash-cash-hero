@@ -9,7 +9,7 @@ import { Empty } from "@/components/empty";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { TPeriod } from "@/lib/types/common";
 import { DEFAULT_FROM, DEFAULT_PERIOD, DEFAULT_TO } from "@/lib/utils/date";
-import { mapGroupForResponse } from "@/lib/utils/mappers/group";
+import { mapGroupForResponse } from "@/lib/utils/group";
 import { getGroups } from "@/server/services/group";
 import { Card, Container, Grid } from "@mui/material";
 

@@ -1,7 +1,7 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { unauthorizedError } from "@/lib/utils/errors/type-error";
-import { mapGroupForResponse } from "@/lib/utils/mappers/group";
+import { mapGroupForResponse } from "@/lib/utils/group";
 import { getGroups } from "@/server/services/group";
 import { NextResponse } from "next/server";
 

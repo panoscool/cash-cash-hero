@@ -2,9 +2,8 @@
 
 import { useQs } from "@/hooks/use-qs";
 import { useCategories, useTransactions } from "@/hooks/use-service";
-import { TGroupExtended, TMemberExtended } from "@/lib/types/group";
+import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { filterBySearch } from "@/lib/utils/filter-by-search";
-import { getSplitMembers } from "@/lib/utils/form";
 import { Box, Typography } from "@mui/material";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -12,8 +11,9 @@ import { Empty } from "../empty";
 import { ExpensesSplits } from "./expenses-split";
 import { TransactionsFilters } from "./filters";
 import { ListItemCard } from "./list-item-card";
+import { isGroupExtended } from "@/lib/utils/group";
 
-export const Transactions = ({ group }: { group: TGroupExtended | null }) => {
+export const Transactions = ({ group }: { group: TGroup | TGroupExtended | null }) => {
   const { query } = useQs();
   const params = useParams<{ group_id: string }>();
   const [search, setSearch] = useState("");
@@ -37,11 +37,11 @@ export const Transactions = ({ group }: { group: TGroupExtended | null }) => {
     return acc + transaction.transactions.length;
   }, 0);
 
-  const isSplitEnabled = getSplitMembers(group?.members as TMemberExtended[]).length > 1;
-
   return (
     <Box>
-      {isSplitEnabled && <ExpensesSplits group={group} transactions={filteredTransactions} />}
+      {group && isGroupExtended(group) && (
+        <ExpensesSplits group={group} transactions={filteredTransactions} />
+      )}
 
       <TransactionsFilters
         search={search}

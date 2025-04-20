@@ -3,9 +3,8 @@
 import { useQs } from "@/hooks/use-qs";
 import { useTransactionsStats } from "@/hooks/use-service";
 import { TTransactionCategoryTotal } from "@/lib/types/transaction";
+import { getColorMode, stringToColorHEX } from "@/lib/utils/colors";
 import { formatCurrency } from "@/lib/utils/format-number";
-import { getColorMode } from "@/lib/utils/get-color-mode";
-import { stringToColorHEX } from "@/lib/utils/string-to-color";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
