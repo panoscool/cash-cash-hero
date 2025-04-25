@@ -44,7 +44,7 @@ export function Groups() {
       </FormDialog>
 
       <FormDialog title="Settlements" form="settlements">
-        <Settlements />
+        <Settlements currency={group?.currency} />
       </FormDialog>
     </Card>
   );

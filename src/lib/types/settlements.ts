@@ -1,11 +1,17 @@
+export type TSettlementMember = {
+  user_id: string;
+  amount: number;
+  settled: boolean;
+};
+
 export type TSettlement = {
   group_id: string;
   period: string;
-  settled: boolean;
+  members: TSettlementMember[];
   created_by: string;
-  updated_by: string | null;
+  updated_by?: string;
   created_at: string;
-  updated_at: string;
+  updated_at?: string;
 };
 
 export type TSettlementCreate = {
@@ -15,9 +21,14 @@ export type TSettlementCreate = {
   created_by: string;
 };
 
-export type TSettlementUpdate = {
-  group_id: string;
-  period: string;
+export type TSettlementMemberExtended = {
+  user_id: string;
+  name: string;
+  picture: string | null;
+  amount: number;
   settled: boolean;
-  updated_by: string;
+};
+
+export type TSettlementExtended = Omit<TSettlement, "members"> & {
+  members: TSettlementMemberExtended[];
 };

@@ -2,6 +2,7 @@
 
 import { useSettlement } from "@/hooks/use-service";
 import { TGroupExtended } from "@/lib/types/group";
+import { TSettlement } from "@/lib/types/settlements";
 import { TTransactionGrouped } from "@/lib/types/transaction";
 import { getEnrichedSplits, Split } from "@/lib/utils/calculations/calculate-expenses-split";
 import { formatCurrency } from "@/lib/utils/format-number";
@@ -45,7 +46,7 @@ type SplitProps = {
 function SplitComp({ splits, label, color }: SplitProps) {
   return (
     <List
-      sx={{ p: 3 }}
+      sx={{ p: { xs: 1, md: 3 } }}
       subheader={
         <ListSubheader
           component="div"
@@ -60,9 +61,22 @@ function SplitComp({ splits, label, color }: SplitProps) {
       }
     >
       {splits.map((split) => (
-        <ListItem key={split.user_id} component={Card} variant="outlined" sx={{ mt: 3, mb: 1 }}>
+        <ListItem
+          key={split.user_id}
+          sx={(theme) => ({
+            mt: 3,
+            mb: 1,
+            borderRadius: theme.shape.borderRadius,
+            border: `1px solid ${theme.palette.divider}`,
+            ...theme.applyStyles("dark", {
+              border: `1px solid ${theme.palette.grey[800]}`,
+            }),
+          })}
+        >
           <ListItemAvatar>
-            <Avatar src={split?.picture || ""}>{getInitials(split?.name)}</Avatar>
+            <Avatar sizes="small" src={split?.picture || ""}>
+              {getInitials(split?.name)}
+            </Avatar>
           </ListItemAvatar>
           <ListItemText
             primary={split.name}
@@ -88,11 +102,11 @@ export function ExpensesSplits({ group, transactions }: Props) {
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
-  const currentPeriod = searchParams.get("period");
+  const currentPeriod = searchParams.get("period") || dayjs().format("YYYY-MM");
 
-  const { data: settlements, mutate } = useSettlement({
+  const { data: settlements, mutate } = useSettlement<TSettlement[]>({
     groupId: group_id,
-    period: formatDate(currentPeriod, "YYYY-MM"),
+    period: currentPeriod,
   });
 
   const isSettled = isPeriodSettled(settlements, currentPeriod);
@@ -100,8 +114,7 @@ export function ExpensesSplits({ group, transactions }: Props) {
   const handleSettle = () => {
     const payload = {
       group_id: group_id,
-      year: formatDate(currentPeriod, "YYYY"),
-      period: formatDate(currentPeriod, "YYYY-MM"),
+      period: currentPeriod,
       settled: !isSettled,
     };
 
@@ -128,8 +141,8 @@ export function ExpensesSplits({ group, transactions }: Props) {
     members: group?.members || [],
   });
 
-  const payeeSplits = splits.filter((split) => split.amount > 0); // The user should receive
-  const payerSplits = splits.filter((split) => split.amount < 0); // The user should pay
+  const owedSplits = splits.filter((split) => split.amount < 0); // The user should pay
+  const oweSplits = splits.filter((split) => split.amount > 0); // The user should receive
 
   return (
     <Accordion>
@@ -156,10 +169,10 @@ export function ExpensesSplits({ group, transactions }: Props) {
         {expenses.length > 0 && (
           <Grid container spacing={4} mt={2} pt={2}>
             <Grid size={{ xs: 12, md: 6 }} component={Card} variant="outlined">
-              <SplitComp splits={payeeSplits} label="You are owed" color="success" />
+              <SplitComp splits={owedSplits} label="You are owed" color="success" />
             </Grid>
             <Grid size={{ xs: 12, md: 6 }} component={Card} variant="outlined">
-              <SplitComp splits={payerSplits} label="You owe" color="error" />
+              <SplitComp splits={oweSplits} label="You owe" color="error" />
             </Grid>
           </Grid>
         )}

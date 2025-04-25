@@ -136,7 +136,11 @@ export function useSettlements(groupId: string | null, period: string): TReturn<
   };
 }
 
-export function useSettlement(query: { groupId: string; period: string }): TReturn<TSettlement[]> {
+export function useSettlement<T>(query: {
+  groupId: string | null;
+  year?: string;
+  period?: string;
+}): TReturn<T> {
   const { data, error, isLoading, isValidating, mutate } = useSWR(
     query.groupId ? withParams(`/api/groups/${query.groupId}/settlements`, query) : null,
     (url: string) => fetcher(url)

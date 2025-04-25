@@ -12,8 +12,8 @@ import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Header } from "./header";
-import { Social } from "./social";
 import { OAuthErrorAlert } from "./oauth-error";
+import { Social } from "./social";
 
 export default function SignIn() {
   const router = useRouter();

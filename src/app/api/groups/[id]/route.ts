@@ -22,9 +22,9 @@ export async function GET(request: NextRequest, props: { params: Promise<Params>
 
     let data: TGroup | TGroupExtended;
     if (query.extended) {
-      data = await getGroupExtended(params.id);
+      data = await getGroupExtended(user.id, params.id);
     } else {
-      const group = await getGroup(params.id);
+      const group = await getGroup(user.id, params.id);
       data = mapGroupForResponse(group);
     }
 

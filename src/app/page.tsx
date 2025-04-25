@@ -85,7 +85,7 @@ export default function LandingPage() {
       <AppBar position="sticky" elevation={0}>
         <Toolbar sx={{ gap: 2 }}>
           <Typography variant="h6" component="div" color="text.primary" sx={{ flexGrow: 1 }}>
-            💰 Cash Cash Hero
+            💰 CCH
           </Typography>
 
           <Box sx={{ display: "flex", gap: 2 }}>

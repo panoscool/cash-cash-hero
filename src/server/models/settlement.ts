@@ -1,9 +1,15 @@
 import { Document, model, Model, models, Schema, Types } from "mongoose";
 
+interface MemberSettlement {
+  user_id: string;
+  amount: number;
+  settled: boolean;
+}
+
 interface ISettlement extends Document<string> {
   group_id: string;
   period: string; // "YYYY-MM"
-  settled: boolean;
+  members: MemberSettlement[];
   created_by: string;
   updated_by?: string;
   created_at: Date;
@@ -15,7 +21,14 @@ const SettlementSchema = new Schema(
     _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
     group_id: { type: String, required: true },
     period: { type: String, required: true, trim: true, match: /^\d{4}-(0[1-9]|1[0-2])$/ }, // YYYY-MM format
-    settled: { type: Boolean, default: false },
+    members: [
+      {
+        _id: false, // Prevent creation of an _id field for each member
+        user_id: { type: String, required: true },
+        amount: { type: Number, required: true },
+        settled: { type: Boolean, default: false },
+      },
+    ],
     created_by: { type: String, required: true },
     updated_by: { type: String, required: false },
   },

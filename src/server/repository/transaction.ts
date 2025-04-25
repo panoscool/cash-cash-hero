@@ -115,6 +115,24 @@ export async function getGroupedTransactions(groupId: string, params: TQuery) {
   ]);
 }
 
+export async function getExpensesByGroupIdAndPeriod(
+  groupId: string,
+  period: string // format: "YYYY-MM"
+) {
+  return await TransactionModel.find(
+    {
+      group_id: groupId,
+      type: "expense",
+      date: { $regex: `^${period}` },
+    },
+    {
+      user_id: 1,
+      amount: 1,
+      expense_split: 1,
+    }
+  );
+}
+
 // Aggregations
 
 export async function getTotalAmountPerDayAndPeriod(groupId: string, date: TDateRange) {

@@ -10,11 +10,14 @@ export async function getCategories(userId: string, type?: string) {
   return await Repository.getAllByUserId(userId, type);
 }
 
-export async function getCategory(id: string) {
+export async function getCategory(userId: string, id: string) {
   const data = await Repository.getById(id);
 
   if (!data) {
     throw notFoundError("Category not found");
+  }
+  if (!hasAccess(userId, [data.user_id])) {
+    throw forbiddenError("You are not allowed to update this category");
   }
 
   return data;
@@ -31,7 +34,7 @@ export async function updateCategory(userId: string, id: string, category: Categ
     throw notFoundError("Category not found");
   }
 
-  if (!hasAccess(userId, foundCategory.user_id)) {
+  if (!hasAccess(userId, [foundCategory.user_id])) {
     throw forbiddenError("You are not allowed to update this category");
   }
 
@@ -44,8 +47,7 @@ export async function deleteCategory(userId: string, id: string) {
   if (!foundCategory) {
     throw notFoundError("Category not found");
   }
-
-  if (!hasAccess(userId, foundCategory.user_id)) {
+  if (!hasAccess(userId, [foundCategory.user_id])) {
     throw forbiddenError("You are not allowed to delete this category");
   }
 
@@ -69,7 +71,7 @@ export async function deleteCategoriesByUserId(userId: string) {
   const categories = await Repository.getAllByUserId(userId);
 
   for (const category of categories) {
-    if (!hasAccess(userId, category.user_id)) {
+    if (!hasAccess(userId, [category.user_id])) {
       throw forbiddenError("You are not allowed to delete these categories");
     }
   }

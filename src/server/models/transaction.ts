@@ -45,7 +45,7 @@ const TransactionSchema: Schema = new Schema(
     user_id: { type: String, required: true },
     group_id: { type: String, required: true, index: true },
     type: { type: String, required: true, enum: ENTRY_TYPES },
-    date: { type: String, required: true },
+    date: { type: String, required: true }, // YYYY-MM-DD
     amount: { type: Number, required: true },
     currency: { type: String, required: true },
     description: { type: String, required: false, trim: true },

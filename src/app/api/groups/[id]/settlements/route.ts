@@ -1,6 +1,6 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { parseQuery } from "@/lib/utils/query-params";
-import { getSettlements } from "@/server/services/settlement";
+import { getSettlement, getSettlements } from "@/server/services/settlement";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -8,17 +8,24 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
   const user = await getCurrentUser();
 
   try {
-    const { period }: { period?: string } = parseQuery(request.nextUrl.searchParams);
+    const { period, year }: { period?: string; year?: string } = parseQuery(
+      request.nextUrl.searchParams
+    );
 
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (!params.id) {
-      return NextResponse.json({ error: "Missing group_id or year" }, { status: 400 });
+    if (!params.id || !(year || period)) {
+      return NextResponse.json({ error: "Missing group_id, year or period" }, { status: 400 });
     }
 
-    const settlements = await getSettlements(params.id, period);
+    let settlements;
+    if (year) {
+      settlements = await getSettlements(user.id, params.id, year);
+    } else if (period) {
+      settlements = await getSettlement(user.id, params.id, period);
+    }
 
     return NextResponse.json(
       { data: settlements },

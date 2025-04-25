@@ -1,5 +1,5 @@
 import SettlementModel from "@/server/models/settlement";
-import { TSettlement, TSettlementCreate, TSettlementUpdate } from "@/lib/types/settlements";
+import { TSettlement, TSettlementCreate, TSettlementMember } from "@/lib/types/settlements";
 import dbConnect from "@/config/db-connect";
 import { FilterQuery } from "mongoose";
 
@@ -11,11 +11,6 @@ export async function create(data: TSettlementCreate) {
     settled: data.settled,
     created_by: data.created_by,
   });
-}
-
-export async function updateById(id: string, data: TSettlementUpdate) {
-  await dbConnect();
-  return await SettlementModel.updateOne({ _id: { $eq: id } }, { $set: data });
 }
 
 export async function getById(id: string) {
@@ -31,7 +26,7 @@ export async function getByGroupIdAndPeriod(groupId: string, period: string) {
     period: { $eq: period },
   };
 
-  return await SettlementModel.findOne(query);
+  return await SettlementModel.findOne(query).lean();
 }
 
 export async function getByGroupIdAndYear(groupId: string, period?: string) {
@@ -42,5 +37,44 @@ export async function getByGroupIdAndYear(groupId: string, period?: string) {
     ...(period && { period: { $regex: new RegExp(`^${period.replace(/-.*/, "")}`) } }),
   };
 
-  return await SettlementModel.find(query).sort({ period: -1 });
+  return await SettlementModel.find(query).sort({ period: -1 }).lean();
+}
+
+export async function updateById(id: string, updatedBy: string, member: TSettlementMember) {
+  await dbConnect();
+
+  const { user_id, amount, settled } = member;
+
+  return await SettlementModel.updateOne(
+    {
+      group_id: { $eq: id },
+      "members.user_id": { $eq: user_id },
+    },
+    {
+      $set: {
+        "members.$.amount": amount,
+        "members.$.settled": settled,
+        updated_by: updatedBy,
+      },
+    }
+  );
+}
+
+export async function updateAllByGroupIdAndPeriod(
+  groupId: string,
+  period: string,
+  members: TSettlementMember[]
+) {
+  await dbConnect();
+  return await SettlementModel.updateOne(
+    { group_id: { $eq: groupId }, period: { $eq: period } },
+    {
+      $set: { members },
+      $setOnInsert: {
+        group_id: groupId,
+        period,
+      },
+    },
+    { upsert: true }
+  );
 }

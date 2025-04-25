@@ -1,5 +1,7 @@
 import { EntryType } from "./common";
 
+export type ExpenseSplit = { user_id: string; percentage: number };
+
 export type TTransaction = {
   id: string;
   user_id: string;
@@ -13,7 +15,7 @@ export type TTransaction = {
   original_amount?: number;
   original_currency?: string;
   exchange_rate?: number;
-  expense_split?: { user_id: string; percentage: number }[];
+  expense_split?: ExpenseSplit[];
   created_by: string;
   updated_by?: string;
   created_at: string;

@@ -18,6 +18,7 @@ import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { mutate } from "swr";
 import { PercentageFeedback } from "./percentage-feedback";
 import { useQs } from "@/hooks/use-qs";
+import { hasAccess } from "@/lib/utils/user";
 
 const GridContainer = styled(Grid)(({ theme }) => ({
   alignItems: "center",
@@ -117,6 +118,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
   const isGroupOwner = (index: number) => getValue(index, "user_id") === group?.user_id;
 
   const watchedMembers = form.watch("members");
+  const canEdit = hasAccess(currentUser.id, [group?.user_id]);
 
   return (
     <Box>
@@ -125,6 +127,11 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
           Change the group type to shared so other members can access it.
         </Alert>
       )}
+
+      <Typography mb={3}>
+        Manage your group members and set how expenses are split between them. The total percentage
+        must equal 100%.
+      </Typography>
 
       <form autoComplete="off" onSubmit={form.handleSubmit(onSubmit)}>
         {fields.map((member, index) => (
@@ -155,6 +162,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
                   <InputField
                     type="number"
                     value={value}
+                    disabled={isPending || isGroupOwner(index) || !canEdit}
                     onChange={(e) => onChange(e.target.value)}
                   />
                 )}
@@ -165,7 +173,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
               <IconButton
                 type="button"
                 onClick={() => remove(index)}
-                disabled={isPending || isGroupOwner(index)}
+                disabled={isPending || isGroupOwner(index) || !canEdit}
               >
                 <CloseRounded />
               </IconButton>
@@ -175,18 +183,20 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
 
         <PercentageFeedback members={watchedMembers} />
 
-        <Box sx={{ display: "flex", justifyContent: "space-between", mt: 2 }}>
-          <Button type="button" variant="outlined" disabled={isPending} onClick={addMember}>
-            Add
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={!validateTotalPercentage(watchedMembers).isValid || isPending}
-          >
-            Save
-          </Button>
-        </Box>
+        {canEdit && (
+          <Box sx={{ display: "flex", justifyContent: "space-between", mt: 2 }}>
+            <Button type="button" variant="outlined" disabled={isPending} onClick={addMember}>
+              Add
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={!validateTotalPercentage(watchedMembers).isValid || isPending}
+            >
+              Save
+            </Button>
+          </Box>
+        )}
       </form>
     </Box>
   );

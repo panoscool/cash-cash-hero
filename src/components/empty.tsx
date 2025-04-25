@@ -25,7 +25,7 @@ const EmptyBox = styled(Box)(({ theme }) => ({
 }));
 
 const ErrorIcon = styled(ErrorOutline)(({ theme }) => ({
-  fontSize: 80,
+  fontSize: 64,
   borderRadius: "50%",
   padding: theme.spacing(1),
   backgroundColor: theme.palette.grey[200],

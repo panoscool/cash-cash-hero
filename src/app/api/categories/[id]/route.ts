@@ -14,7 +14,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
       throw unauthorizedError("Unauthorized");
     }
 
-    const group = await getCategory(params.id);
+    const group = await getCategory(user.id, params.id);
 
     return NextResponse.json(
       { data: mapCategoryForResponse(group) },

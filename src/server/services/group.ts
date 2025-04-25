@@ -10,14 +10,27 @@ import { getUsersByEmail, getUsersByIds } from "./user";
 import { DEFAULT_GROUP } from "@/constants";
 
 export async function getGroups(userId: string) {
-  return await Repository.getAllByUserId(userId);
+  const data = await Repository.getAllByUserId(userId);
+  const userIds = data.map((group) => group.user_id);
+  const membersIds = data.flatMap((group) => group.members?.map((member) => member.user_id)) || [];
+  const combinedIds = [...userIds, ...membersIds].filter((id): id is string => id !== undefined);
+
+  if (!hasAccess(userId, combinedIds)) {
+    throw forbiddenError("You are not allowed to access these groups");
+  }
+
+  return data;
 }
 
-export async function getGroup(groupId: string) {
+export async function getGroup(userId: string, groupId: string) {
   const data = await Repository.getById(groupId);
+  const userIds = data?.members?.map((member) => member.user_id) || [];
 
   if (!data) {
     throw notFoundError("Group not found");
+  }
+  if (!hasAccess(userId, [...userIds, data.user_id])) {
+    throw forbiddenError("You are not allowed to access this group");
   }
 
   return data;
@@ -36,8 +49,12 @@ export async function createGroup(userId: string, values: GroupSchemaType) {
 
 export async function updateGroup(userId: string, id: string, values: GroupSchemaType) {
   const foundGroup = await Repository.getById(id);
-  if (!foundGroup) throw notFoundError("Group not found");
-  if (!hasAccess(userId, foundGroup.user_id)) throw forbiddenError("Not allowed");
+  if (!foundGroup) {
+    throw notFoundError("Group not found");
+  }
+  if (!hasAccess(userId, [foundGroup.user_id])) {
+    throw forbiddenError("Not allowed");
+  }
 
   const existingMembers = foundGroup.members ?? [];
   const isUserInMembers = existingMembers.some((member) => member.user_id === userId);
@@ -70,8 +87,7 @@ export async function deleteGroup(userId: string, groupId: string) {
   if (!group) {
     throw notFoundError("Group not found");
   }
-
-  if (!hasAccess(userId, group.user_id)) {
+  if (!hasAccess(userId, [group.user_id])) {
     throw forbiddenError("You are not allowed to delete this group");
   }
 
@@ -88,8 +104,7 @@ export async function addOrUpdateMembers(
   if (!group) {
     throw notFoundError("Group not found");
   }
-
-  if (!hasAccess(userId, group.user_id)) {
+  if (!hasAccess(userId, [group.user_id])) {
     throw forbiddenError("You are not allowed to update this group");
   }
 
@@ -129,11 +144,15 @@ export async function addOrUpdateMembers(
   return await Repository.addOrUpdateMembers(groupId, structuredMembers);
 }
 
-export async function getGroupExtended(groupId: string) {
+export async function getGroupExtended(userId: string, groupId: string) {
   const data = await Repository.getById(groupId);
+  const userIds = data?.members?.map((member) => member.user_id) || [];
 
   if (!data) {
     throw notFoundError("Group or members not found");
+  }
+  if (!hasAccess(userId, [...userIds, data.user_id])) {
+    throw forbiddenError("You are not allowed to access this group");
   }
 
   if (data?.members) {

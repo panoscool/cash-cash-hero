@@ -1,6 +1,7 @@
 import { TMemberExtended } from "@/lib/types/group";
 import { TExpense, TSplitResult, TTransactionGrouped } from "@/lib/types/transaction";
 import { mapUserNameToSplits } from "../transaction";
+import { TSettlementMember } from "@/lib/types/settlements";
 
 /**
  * Calculate the overall expense split among users.
@@ -9,41 +10,22 @@ import { mapUserNameToSplits } from "../transaction";
  * A negative number indicates that the user owes that amount.
  */
 export function calculateExpensesSplit(expenses: TExpense[]): TSplitResult {
-  const results: TSplitResult = {};
+  const results: Record<string, number> = {};
 
-  expenses.forEach((expense) => {
-    const totalAmount = expense.amount;
-    const payerId = expense.user_id;
-    const splits = expense.expense_split;
+  for (const expense of expenses) {
+    const { amount, user_id: payerId, expense_split } = expense;
 
-    // Check if there are splits
-    if (!Array.isArray(splits)) return; // skip this expense, not all of them
+    if (!Array.isArray(expense_split) || expense_split.length === 0) continue;
 
-    // Calculate each user's share
-    const userShares: { [userId: string]: number } = {};
-    splits.forEach((split) => {
-      const userId = split.user_id;
-      const percentage = split.percentage;
-      userShares[userId] = totalAmount * (percentage / 100);
-    });
+    // Step 1: Credit everyone with their share (they owe this much)
+    for (const { user_id, percentage } of expense_split) {
+      const share = amount * (percentage / 100);
+      results[user_id] = (results[user_id] ?? 0) + share;
+    }
 
-    // Update the overall results for each user
-    Object.keys(userShares).forEach((userId) => {
-      const share = userShares[userId];
-      if (results[userId] === undefined) {
-        results[userId] = 0;
-      }
-      if (userId === payerId) {
-        results[userId] -= totalAmount - share;
-      } else {
-        results[userId] += share;
-      }
-    });
-  });
-
-  // To reverse the sign of the results
-  // results[userId] > 0 => user is owed that amount
-  // results[userId] < 0 => user owes that amount
+    // Step 2: Subtract full amount from the payer (they paid this much)
+    results[payerId] = (results[payerId] ?? 0) - amount;
+  }
 
   return results;
 }
@@ -89,4 +71,19 @@ export function getEnrichedSplits({ transactions, members }: Params): EnrichedRe
       last_expense: lastExpenseMap.get(split.user_id)?.date ?? "",
     })),
   };
+}
+
+export function buildSettlementMembers(
+  expenses: TExpense[],
+  settledUserIds: string[] = []
+): TSettlementMember[] {
+  const splitResult = calculateExpensesSplit(expenses);
+
+  return Object.entries(splitResult)
+    .filter(([, amount]) => amount < 0)
+    .map(([user_id, amount]) => ({
+      user_id,
+      amount,
+      settled: settledUserIds.includes(user_id),
+    }));
 }

@@ -8,12 +8,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Stack, Typography } from "@mui/material";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Header } from "./header";
-import { Social } from "./social";
-import { enqueueSnackbar } from "notistack";
 import { OAuthErrorAlert } from "./oauth-error";
+import { Social } from "./social";
 
 export default function SignUp() {
   const router = useRouter();
