@@ -6,21 +6,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 export async function GET(request: NextRequest) {
+  const user = await getCurrentUser();
+  const query = Object.fromEntries(request.nextUrl.searchParams);
+
   try {
-    const query = Object.fromEntries(request.nextUrl.searchParams);
+    if (!user) {
+      throw unauthorizedError();
+    }
 
     const { fromCurrency, toCurrency } = z
-      .object({
-        fromCurrency: z.string(),
-        toCurrency: z.string(),
-      })
+      .object({ fromCurrency: z.string(), toCurrency: z.string() })
       .parse(query);
-
-    const user = await getCurrentUser();
-
-    if (!user) {
-      throw unauthorizedError("Unauthorized");
-    }
 
     const data = await cachedExchangeRates(fromCurrency, toCurrency);
 

@@ -9,11 +9,11 @@ import { updateUser } from "@/server/services/user";
 export async function uploadImageAction(base64: string) {
   const user = await getCurrentUser();
 
-  if (!user) {
-    throw unauthorizedError();
-  }
-
   try {
+    if (!user) {
+      throw unauthorizedError();
+    }
+
     const uploaded = await Cloudinary.uploader.upload(base64, {
       resource_type: "image",
       format: "webp",
@@ -45,9 +45,9 @@ export async function uploadImageAction(base64: string) {
 }
 
 export async function deleteImageAction() {
-  try {
-    const user = await getCurrentUser();
+  const user = await getCurrentUser();
 
+  try {
     if (!user) {
       throw unauthorizedError();
     }

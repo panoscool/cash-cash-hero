@@ -1,20 +1,23 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { mapCategoryForResponse } from "@/lib/utils/category";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { unauthorizedError } from "@/lib/utils/errors/type-error";
-import { mapCategoryForResponse } from "@/lib/utils/category";
 import { getCategories } from "@/server/services/category";
 import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
 
 export async function GET(request: NextRequest) {
-  try {
-    const user = await getCurrentUser();
-    const query = Object.fromEntries(request.nextUrl.searchParams);
+  const user = await getCurrentUser();
+  const query = Object.fromEntries(request.nextUrl.searchParams);
 
+  try {
     if (!user) {
-      throw unauthorizedError("Unauthorized");
+      throw unauthorizedError();
     }
 
-    const categories = await getCategories(user.id, query.type);
+    const { type } = z.object({ type: z.string().optional() }).parse(query);
+
+    const categories = await getCategories(user.id, type);
 
     return NextResponse.json(
       { data: categories.map(mapCategoryForResponse) },

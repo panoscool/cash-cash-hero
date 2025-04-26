@@ -13,25 +13,27 @@ import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/ho
 import Link from "next/link";
 import { useActions } from "./use-actions";
 
-export function GroupActions({ groupId }: { groupId: string }) {
+export function GroupActions({ groupId, isShared }: { groupId: string; isShared: boolean }) {
   const { qs } = useQs();
   const { onDeleteGroup } = useActions();
   const popupState = usePopupState({ variant: "popover", popupId: "group-menu-options" });
 
   return (
-    <Box sx={{ display: "flex", flexWrap: "nowrap" }}>
-      <Tooltip title="Members">
-        <IconButton component={Link} href={qs({ form: `members-${groupId}` })}>
-          <PeopleRounded />
-        </IconButton>
-      </Tooltip>
-      <Tooltip title="Settlements">
-        <span>
-          <IconButton component={Link} href={qs({ form: `settlements-${groupId}` })}>
-            <RequestPageRounded />
-          </IconButton>
-        </span>
-      </Tooltip>
+    <Box sx={{ display: "flex", flexWrap: "nowrap", justifyContent: "flex-end" }}>
+      {isShared && (
+        <div>
+          <Tooltip title="Members">
+            <IconButton component={Link} href={qs({ form: `members-${groupId}` })}>
+              <PeopleRounded />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Settlements">
+            <IconButton component={Link} href={qs({ form: `settlements-${groupId}` })}>
+              <RequestPageRounded />
+            </IconButton>
+          </Tooltip>
+        </div>
+      )}
 
       <IconButton
         edge="end"

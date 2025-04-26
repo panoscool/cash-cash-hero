@@ -8,15 +8,15 @@ import * as TransactionServices from "@/server/services/transaction";
 import { revalidatePath } from "next/cache";
 
 export async function createTransactionAction(values: TransactionSchemaType) {
+  const { success, data } = TransactionSchema.safeParse(values);
+
+  if (!success) {
+    return { error: "Invalid fields" };
+  }
+
+  const user = await getCurrentUser();
+
   try {
-    const { success, data } = TransactionSchema.safeParse(values);
-
-    if (!success) {
-      return { error: "Invalid fields" };
-    }
-
-    const user = await getCurrentUser();
-
     if (!user) {
       throw unauthorizedError();
     }
@@ -33,15 +33,15 @@ export async function createTransactionAction(values: TransactionSchemaType) {
 }
 
 export async function updateTransactionAction(id: string, values: TransactionSchemaType) {
+  const { success, data } = TransactionSchema.safeParse(values);
+
+  if (!success) {
+    return { error: "Invalid fields" };
+  }
+
+  const user = await getCurrentUser();
+
   try {
-    const { success, data } = TransactionSchema.safeParse(values);
-
-    if (!success) {
-      return { error: "Invalid fields" };
-    }
-
-    const user = await getCurrentUser();
-
     if (!user) {
       throw unauthorizedError();
     }
@@ -58,9 +58,13 @@ export async function updateTransactionAction(id: string, values: TransactionSch
 }
 
 export async function deleteTransactionAction(id: string) {
-  try {
-    const user = await getCurrentUser();
+  if (!id) {
+    return { error: "Transaction ID is required" };
+  }
 
+  const user = await getCurrentUser();
+
+  try {
     if (!user) {
       throw unauthorizedError();
     }

@@ -45,12 +45,13 @@ export async function updateTransaction(
   id: string,
   data: TWithUserId<TransactionSchemaType>
 ) {
-  const foundTransaction = await Repository.getById(id);
+  const transaction = await Repository.getById(id);
 
-  if (!foundTransaction) {
+  if (!transaction) {
     throw notFoundError("Transaction not found");
   }
-  if (!hasAccess(userId, [foundTransaction.user_id])) {
+  const users = data.expense_split?.map((item) => item.user_id) || [];
+  if (!hasAccess(userId, [...users, transaction.user_id])) {
     throw forbiddenError("You are not allowed to update this transaction");
   }
 
@@ -70,6 +71,7 @@ export async function updateTransaction(
 
   await Repository.updateById(id, payload);
 
+  // Update settlement if group is shared and transaction is an expense
   const expenses = await getExpensesByGroupIdAndPeriod(group.id, data.date);
   await SettlementService.syncSettlementMembers(
     group.id,
@@ -79,42 +81,49 @@ export async function updateTransaction(
 }
 
 export async function deleteTransaction(userId: string, id: string) {
-  const foundTransaction = await Repository.getById(id);
+  const transaction = await Repository.getById(id);
 
-  if (!foundTransaction) {
+  if (!transaction) {
     throw notFoundError("Transaction not found");
   }
-  if (!hasAccess(userId, [foundTransaction.user_id])) {
+  const users = transaction.expense_split?.map((item) => item.user_id) || [];
+  if (!hasAccess(userId, [...users, transaction.user_id])) {
     throw forbiddenError("You are not allowed to delete this transaction");
   }
 
-  const expenses = await getExpensesByGroupIdAndPeriod(
-    foundTransaction.group_id,
-    foundTransaction.date
-  );
+  await Repository.deleteById(id);
+
+  // Update settlement if group is shared and transaction is an expense
+  const expenses = await getExpensesByGroupIdAndPeriod(transaction.group_id, transaction.date);
   await SettlementService.syncSettlementMembers(
-    foundTransaction.group_id,
-    dayjs(foundTransaction.date).format("YYYY-MM"),
+    transaction.group_id,
+    dayjs(transaction.date).format("YYYY-MM"),
     expenses as unknown as TExpense[]
   );
-  await Repository.deleteById(id);
 }
 
-export async function getTransaction(id: string) {
-  const data = await Repository.getById(id);
+export async function getTransaction(userId: string, id: string) {
+  const transaction = await Repository.getById(id);
 
-  if (!data) return null;
+  if (!transaction) {
+    throw notFoundError("Transaction not found");
+  }
+  const users = transaction.expense_split?.map((item) => item.user_id) || [];
 
-  return mapTransactionForResponse(data);
+  if (!hasAccess(userId, [...users, transaction.user_id])) {
+    throw forbiddenError("You are not allowed to access this transaction");
+  }
+
+  return mapTransactionForResponse(transaction);
 }
 
 export async function getTransactions(userId: string, groupId: string) {
-  const data = await Repository.getAllByGroupId(groupId);
+  const transactions = await Repository.getAllByGroupId(groupId);
 
-  return data.map(mapTransactionForResponse);
+  return transactions.map(mapTransactionForResponse);
 }
 
-export async function getTransactionsGrouped(groupId: string, userId: string, params?: TQuery) {
+export async function getTransactionsGrouped(userId: string, groupId: string, params?: TQuery) {
   const { member, category, type, period } = params ?? {};
 
   const { from, to } = getMonthStartEnd(period);

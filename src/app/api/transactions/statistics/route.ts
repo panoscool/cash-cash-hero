@@ -1,31 +1,27 @@
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { EntryType, TQuery } from "@/lib/types/common";
-import { parseQuery } from "@/lib/utils/query-params";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import * as Services from "@/server/services/transaction";
 import { NextResponse, type NextRequest } from "next/server";
-
-type Params = {
-  group_id: string;
-  period?: string;
-  type?: EntryType;
-  view: string;
-};
+import { z } from "zod";
 
 export async function GET(request: NextRequest) {
   const user = await getCurrentUser();
+  const query = Object.fromEntries(request.nextUrl.searchParams);
 
   try {
-    const query: TQuery = parseQuery(request.nextUrl.searchParams);
-
-    const { group_id, period, type = "expense", view } = query as Params;
-
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      throw unauthorizedError();
     }
 
-    if (!group_id) {
-      return NextResponse.json({ error: "Missing group_id" }, { status: 400 });
-    }
+    const { group_id, period, type, view } = z
+      .object({
+        group_id: z.string(),
+        period: z.string().optional(),
+        type: z.enum(["income", "expense"]).optional().default("expense"),
+        view: z.enum(["per_user", "per_day", "per_category", "per_type"]),
+      })
+      .parse(query);
 
     let data: unknown;
 
@@ -54,11 +50,8 @@ export async function GET(request: NextRequest) {
       { data },
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
-  } catch (error) {
-    console.error("Error fetching transactions:", error);
-    return NextResponse.json(
-      { error: "Internal Server Error" },
-      { status: 500, headers: { "Content-Type": "application/json" } }
-    );
+  } catch (err) {
+    const { error } = handleError(err);
+    return NextResponse.json({ error: error.message }, { status: error.status });
   }
 }

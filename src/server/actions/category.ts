@@ -16,11 +16,11 @@ export async function createCategoryAction(values: CategorySchemaType) {
 
   const user = await getCurrentUser();
 
-  if (!user) {
-    throw unauthorizedError();
-  }
-
   try {
+    if (!user) {
+      throw unauthorizedError();
+    }
+
     await CategoryServices.createCategory(user.id, data);
 
     revalidatePath("/settings");
@@ -41,11 +41,11 @@ export async function updateCategoryAction(id: string, values: CategorySchemaTyp
 
   const user = await getCurrentUser();
 
-  if (!user) {
-    throw unauthorizedError();
-  }
-
   try {
+    if (!user) {
+      throw unauthorizedError();
+    }
+
     await CategoryServices.updateCategory(user.id, id, data);
 
     revalidatePath("/settings");
@@ -58,13 +58,17 @@ export async function updateCategoryAction(id: string, values: CategorySchemaTyp
 }
 
 export async function deleteCategoryAction(id: string) {
-  const user = await getCurrentUser();
-
-  if (!user) {
-    throw unauthorizedError();
+  if (!id) {
+    return { error: "Category ID is required" };
   }
 
+  const user = await getCurrentUser();
+
   try {
+    if (!user) {
+      throw unauthorizedError();
+    }
+
     await CategoryServices.deleteCategory(user.id, id);
 
     revalidatePath("/settings");

@@ -17,7 +17,7 @@ export async function getCategory(userId: string, id: string) {
     throw notFoundError("Category not found");
   }
   if (!hasAccess(userId, [data.user_id])) {
-    throw forbiddenError("You are not allowed to update this category");
+    throw forbiddenError("You are not allowed to access this category");
   }
 
   return data;

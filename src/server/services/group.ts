@@ -53,7 +53,7 @@ export async function updateGroup(userId: string, id: string, values: GroupSchem
     throw notFoundError("Group not found");
   }
   if (!hasAccess(userId, [foundGroup.user_id])) {
-    throw forbiddenError("Not allowed");
+    throw forbiddenError("You are not allowed to update this group");
   }
 
   const existingMembers = foundGroup.members ?? [];

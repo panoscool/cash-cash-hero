@@ -17,14 +17,14 @@ export function calculateExpensesSplit(expenses: TExpense[]): TSplitResult {
 
     if (!Array.isArray(expense_split) || expense_split.length === 0) continue;
 
-    // Step 1: Credit everyone with their share (they owe this much)
+    // Step 1: Subtract each user's share (they owe this much)
     for (const { user_id, percentage } of expense_split) {
       const share = amount * (percentage / 100);
-      results[user_id] = (results[user_id] ?? 0) + share;
+      results[user_id] = (results[user_id] ?? 0) - share;
     }
 
-    // Step 2: Subtract full amount from the payer (they paid this much)
-    results[payerId] = (results[payerId] ?? 0) - amount;
+    // Step 2: Add the full amount to the payer (they paid this much)
+    results[payerId] = (results[payerId] ?? 0) + amount;
   }
 
   return results;
@@ -75,15 +75,21 @@ export function getEnrichedSplits({ transactions, members }: Params): EnrichedRe
 
 export function buildSettlementMembers(
   expenses: TExpense[],
-  settledUserIds: string[] = []
+  settledUserIds: string[] = [],
+  options?: { unsettle?: boolean }
 ): TSettlementMember[] {
+  const unsettle = options?.unsettle ?? false;
   const splitResult = calculateExpensesSplit(expenses);
 
   return Object.entries(splitResult)
-    .filter(([, amount]) => amount < 0)
-    .map(([user_id, amount]) => ({
-      user_id,
-      amount,
-      settled: settledUserIds.includes(user_id),
-    }));
+    .filter(([, amount]) => amount < 0) // Only include users who should pay
+    .map(([user_id, amount]) => {
+      const settled = settledUserIds.includes(user_id);
+
+      return {
+        user_id,
+        amount,
+        settled: unsettle ? !settled : settled,
+      };
+    });
 }

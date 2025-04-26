@@ -1,6 +1,7 @@
 "use server";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { TSettle } from "@/lib/types/settlements";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import * as SettlementService from "@/server/services/settlement";
@@ -10,9 +11,9 @@ export async function updateSettlementAction(
   period: string,
   settledUserId: string
 ) {
-  try {
-    const user = await getCurrentUser();
+  const user = await getCurrentUser();
 
+  try {
     if (!user) {
       throw unauthorizedError();
     }
@@ -26,19 +27,23 @@ export async function updateSettlementAction(
   }
 }
 
-export async function updateSettlementsAction(
-  groupId: string,
-  period: string,
-  settledUserIds: string[]
-) {
-  try {
-    const user = await getCurrentUser();
+export async function updateSettlementsAction(data: Omit<TSettle, "userId">) {
+  const { groupId, period, settledUserIds, unsettle } = data;
 
+  const user = await getCurrentUser();
+
+  try {
     if (!user) {
       throw unauthorizedError();
     }
 
-    await SettlementService.updateSettlementMembers(user.id, groupId, period, settledUserIds);
+    await SettlementService.updateSettlementMembers({
+      userId: user.id,
+      groupId,
+      period,
+      settledUserIds,
+      unsettle,
+    });
 
     return { success: "Settlement updated successfully" };
   } catch (err) {

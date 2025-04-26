@@ -32,3 +32,11 @@ export type TSettlementMemberExtended = {
 export type TSettlementExtended = Omit<TSettlement, "members"> & {
   members: TSettlementMemberExtended[];
 };
+
+export type TSettle = {
+  userId: string;
+  groupId: string;
+  period: string;
+  settledUserIds: string[];
+  unsettle?: boolean;
+};

@@ -10,6 +10,7 @@ import * as TransactionServices from "@/server/services/transaction";
 import dayjs from "dayjs";
 import * as Repository from "../repository/settlement";
 import { getUsersByIds } from "./user";
+import { TSettle } from "@/lib/types/settlements";
 
 type CreateSettlement = { groupId: string; date: string; createdBy: string };
 
@@ -104,12 +105,9 @@ export async function syncSettlementMembers(groupId: string, period: string, exp
   return Repository.updateAllByGroupIdAndPeriod(groupId, period, members);
 }
 
-export async function updateSettlementMembers(
-  userId: string,
-  groupId: string,
-  period: string,
-  settledUserIds: string[]
-) {
+export async function updateSettlementMembers(data: TSettle) {
+  const { userId, groupId, period, settledUserIds, unsettle } = data;
+
   const existing = await Repository.getByGroupIdAndPeriod(groupId, period);
   const group = await GroupServices.getGroup(userId, groupId);
   const userIds = group.members?.map((member) => member.user_id) || [];
@@ -122,7 +120,9 @@ export async function updateSettlementMembers(
   }
 
   const expenses = await TransactionServices.getExpensesByGroupIdAndPeriod(groupId, period);
-  const members = buildSettlementMembers(expenses as unknown as TExpense[], settledUserIds);
+  const members = buildSettlementMembers(expenses as unknown as TExpense[], settledUserIds, {
+    unsettle,
+  });
 
   return await Repository.updateAllByGroupIdAndPeriod(groupId, period, members);
 }

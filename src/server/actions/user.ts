@@ -8,15 +8,15 @@ import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import * as UserServices from "@/server/services/user";
 
 export async function updateUserNameAction(values: UserSchemaType) {
+  const { success, data } = UserSchema.safeParse(values);
+
+  if (!success) {
+    return { error: "Invalid fields" };
+  }
+
+  const user = await getCurrentUser();
+
   try {
-    const { success, data } = UserSchema.safeParse(values);
-
-    if (!success) {
-      return { error: "Invalid fields" };
-    }
-
-    const user = await getCurrentUser();
-
     if (!user) {
       throw unauthorizedError();
     }
@@ -37,17 +37,17 @@ export async function updateUserNameAction(values: UserSchemaType) {
 }
 
 export async function updateUserPasswordAction(values: PasswordSchemaType) {
+  const { success, data } = PasswordSchema.safeParse(values);
+
+  if (!success) {
+    return { error: "Invalid fields" };
+  }
+
+  const user = await getCurrentUser();
+
   try {
-    const { success, data } = PasswordSchema.safeParse(values);
-
-    if (!success) {
-      return { error: "Invalid fields" };
-    }
-
-    const user = await getCurrentUser();
-
     if (!user) {
-      return { error: "User not found" };
+      throw unauthorizedError();
     }
 
     const dbUser = await UserServices.getUserById(user.id);

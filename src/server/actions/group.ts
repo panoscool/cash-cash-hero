@@ -16,11 +16,11 @@ export async function createGroupAction(values: GroupSchemaType) {
 
   const user = await getCurrentUser();
 
-  if (!user) {
-    throw unauthorizedError();
-  }
-
   try {
+    if (!user) {
+      throw unauthorizedError();
+    }
+
     await GroupServices.createGroup(user.id, data);
 
     revalidatePath("/settings");
@@ -41,11 +41,11 @@ export async function updateGroupAction(id: string, values: GroupSchemaType) {
 
   const user = await getCurrentUser();
 
-  if (!user) {
-    throw unauthorizedError();
-  }
-
   try {
+    if (!user) {
+      throw unauthorizedError();
+    }
+
     await GroupServices.updateGroup(user.id, id, data);
 
     revalidatePath("/settings");
@@ -58,13 +58,17 @@ export async function updateGroupAction(id: string, values: GroupSchemaType) {
 }
 
 export async function deleteGroupAction(id: string) {
-  const user = await getCurrentUser();
-
-  if (!user) {
-    throw unauthorizedError();
+  if (!id) {
+    return { error: "Category ID is required" };
   }
 
+  const user = await getCurrentUser();
+
   try {
+    if (!user) {
+      throw unauthorizedError();
+    }
+
     await GroupServices.deleteGroup(user.id, id);
 
     revalidatePath("/settings");
@@ -80,13 +84,17 @@ export async function addOrUpdateGroupMembersAction(
   groupId: string,
   members: GroupMemberSchemaType[]
 ) {
-  const user = await getCurrentUser();
-
-  if (!user) {
-    throw unauthorizedError();
+  if (!groupId) {
+    return { error: "Group ID is required" };
   }
 
+  const user = await getCurrentUser();
+
   try {
+    if (!user) {
+      throw unauthorizedError();
+    }
+
     await GroupServices.addOrUpdateMembers(user.id, groupId, members);
 
     revalidatePath("/settings");

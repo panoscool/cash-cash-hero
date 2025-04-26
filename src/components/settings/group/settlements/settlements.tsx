@@ -1,10 +1,9 @@
 "use client";
 
 import { Empty } from "@/components/empty";
-import { useQs } from "@/hooks/use-qs";
 import { useSettlement } from "@/hooks/use-service";
+import { TGroupExtended } from "@/lib/types/group";
 import { TSettlementExtended } from "@/lib/types/settlements";
-import { parseFormQuery } from "@/lib/utils/query-params";
 import { Box, Card, Chip, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { DatePicker } from "@mui/x-date-pickers";
@@ -23,14 +22,11 @@ const Filters = styled(Card)(({ theme }) => ({
   marginBottom: theme.spacing(2),
 }));
 
-export function Settlements({ currency }: { currency: string }) {
-  const { query } = useQs();
+export function Settlements({ group }: { group: TGroupExtended }) {
   const [year, setYear] = useState<dayjs.Dayjs | null>(currentYear);
 
-  const groupId = parseFormQuery(query).id;
-
   const { data: settlements, isLoading } = useSettlement<TSettlementExtended[]>({
-    groupId,
+    groupId: group?.id,
     year: dayjs(year).format("YYYY-MM"),
   });
 
@@ -75,7 +71,7 @@ export function Settlements({ currency }: { currency: string }) {
           title="No settlements found"
           subtitle="There are no settlements for the selected period. Try changing the filter or check back later."
         >
-          <SettlementsList data={settlements} currency={currency} />
+          <SettlementsList data={settlements} currency={group?.currency} />
         </Empty>
       </Box>
     </Box>

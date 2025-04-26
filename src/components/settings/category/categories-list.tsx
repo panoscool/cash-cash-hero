@@ -1,8 +1,9 @@
 "use client";
 
 import { Emoji } from "@/components/emoji";
+import TruncateTypography from "@/components/truncate-typography";
 import { TCategory } from "@/lib/types/category";
-import { Card, Grid, Typography } from "@mui/material";
+import { Card, Grid } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { CategoryActions } from "./category-actions";
 
@@ -14,6 +15,7 @@ const Item = styled(Card)(({ theme }) => ({
   flexDirection: "column",
   alignItems: "center",
   justifyContent: "center",
+  width: 160,
 }));
 
 export function CategoriesList({ categories }: { categories: TCategory[] }) {
@@ -25,9 +27,12 @@ export function CategoriesList({ categories }: { categories: TCategory[] }) {
             <CategoryActions categoryId={category.id} />
 
             <Emoji symbol={category.icon} label={category.name} />
-            <Typography variant="caption" textTransform="capitalize">
-              {category.name}
-            </Typography>
+            <TruncateTypography
+              variant="caption"
+              textTransform="capitalize"
+              text={category.name}
+              width={160}
+            />
           </Item>
         </Grid>
       ))}

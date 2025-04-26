@@ -1,9 +1,23 @@
 import { AppError } from "./app-error";
 import { unknownError } from "./type-error";
+import { z } from "zod";
 
 export function handleError(err: unknown) {
+  if (err instanceof z.ZodError) {
+    console.error(["VALIDATION_ERROR"], err.errors);
+
+    return {
+      error: {
+        code: "VALIDATION_ERROR",
+        message: err.errors.map((e) => e.message).join(", "),
+        status: 400,
+      },
+      success: false,
+    };
+  }
+
   if (err instanceof AppError) {
-    console.error(`[AppError] ${err.code}: ${err.message}\n${err.stack}`);
+    console.error(`[ERROR] ${err.code}: ${err.message}\n${err.stack}`);
 
     return {
       error: {
@@ -15,7 +29,7 @@ export function handleError(err: unknown) {
     };
   }
 
-  console.error("[UnknownError]", err);
+  console.error("[UNKNOWN_ERROR]", err);
   const fallback = unknownError();
   return {
     error: {

@@ -6,9 +6,10 @@ import { TSettlement } from "@/lib/types/settlements";
 import { TTransactionGrouped } from "@/lib/types/transaction";
 import { getEnrichedSplits, Split } from "@/lib/utils/calculations/calculate-expenses-split";
 import { formatCurrency } from "@/lib/utils/format-number";
+import { getSplitMembers } from "@/lib/utils/group";
 import { isPeriodSettled } from "@/lib/utils/settlement";
 import { getInitials } from "@/lib/utils/text-transform";
-import { updateSettlementAction } from "@/server/actions/settlement";
+import { updateSettlementsAction } from "@/server/actions/settlement";
 import { ExpandMoreRounded } from "@mui/icons-material";
 import {
   Accordion,
@@ -112,14 +113,17 @@ export function ExpensesSplits({ group, transactions }: Props) {
   const isSettled = isPeriodSettled(settlements, currentPeriod);
 
   const handleSettle = () => {
+    if (!group) return;
+
     const payload = {
-      group_id: group_id,
+      groupId: group?.id,
       period: currentPeriod,
-      settled: !isSettled,
+      settledUserIds: getSplitMembers(group?.members).map((member) => member.user_id),
+      unsettle: isSettled,
     };
 
     startTransition(() => {
-      updateSettlementAction(payload)
+      updateSettlementsAction(payload)
         .then((res) => {
           if (res.success) {
             mutate();
@@ -141,8 +145,8 @@ export function ExpensesSplits({ group, transactions }: Props) {
     members: group?.members || [],
   });
 
-  const owedSplits = splits.filter((split) => split.amount < 0); // The user should pay
-  const oweSplits = splits.filter((split) => split.amount > 0); // The user should receive
+  const receivers = splits.filter((split) => split.amount > 0); // The users should receive money
+  const payers = splits.filter((split) => split.amount < 0); // The users should pay money
 
   return (
     <Accordion>
@@ -169,10 +173,10 @@ export function ExpensesSplits({ group, transactions }: Props) {
         {expenses.length > 0 && (
           <Grid container spacing={4} mt={2} pt={2}>
             <Grid size={{ xs: 12, md: 6 }} component={Card} variant="outlined">
-              <SplitComp splits={owedSplits} label="You are owed" color="success" />
+              <SplitComp splits={receivers} label="You are owed" color="success" />
             </Grid>
             <Grid size={{ xs: 12, md: 6 }} component={Card} variant="outlined">
-              <SplitComp splits={oweSplits} label="You owe" color="error" />
+              <SplitComp splits={payers} label="You owe" color="error" />
             </Grid>
           </Grid>
         )}

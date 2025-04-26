@@ -10,7 +10,7 @@ export async function GET() {
 
   try {
     if (!user) {
-      throw unauthorizedError("Unauthorized");
+      throw unauthorizedError();
     }
 
     const groups = await getGroups(user.id);
