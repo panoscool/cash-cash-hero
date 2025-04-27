@@ -1,10 +1,11 @@
 "use client";
 
-import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
-import { Box, Button, Grid, Typography, useTheme } from "@mui/material";
+import { formatCurrency } from "@/lib/utils/format-number";
+import { ArrowForwardRounded } from "@mui/icons-material";
+import { Box, Button, Grid, Paper, Stack, Typography } from "@mui/material";
 import { alpha, keyframes, styled } from "@mui/material/styles";
+import Link from "next/link";
 
-// === Animations ===
 const spinSlow = keyframes`
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
@@ -15,17 +16,10 @@ const float = keyframes`
   50% { transform: translateY(-6px); }
 `;
 
-// const bounce = keyframes`
-//   0%, 100% { transform: translateY(0); }
-//   50% { transform: translateY(-6px); }
-// `;
-
-// === Styled Components ===
 const Section = styled(Box)(({ theme }) => ({
   position: "relative",
   overflow: "hidden",
   padding: theme.spacing(10, 0),
-  background: `linear-gradient(to bottom, ${theme.palette.background.default}, ${alpha(theme.palette.primary.light, 0.05)})`,
 }));
 
 const BackgroundCircle = styled(Box)(({}) => ({
@@ -35,11 +29,8 @@ const BackgroundCircle = styled(Box)(({}) => ({
   zIndex: 0,
 }));
 
-const FloatCard = styled(Box)(({ theme }) => ({
-  backgroundColor: theme.palette.background.paper,
+const FloatCard = styled(Paper)(({ theme }) => ({
   borderRadius: theme.spacing(2),
-  border: `1px solid ${theme.palette.divider}`,
-  boxShadow: theme.shadows[4],
   animation: `${float} 6s ease-in-out infinite`,
   overflow: "hidden",
 }));
@@ -55,13 +46,18 @@ const StatBar = styled(Box)(({ theme }) => ({
 
 const ChartPlaceholder = styled(Box)(({ theme }) => ({
   height: 160,
-  backgroundColor: theme.palette.grey[50],
   borderRadius: theme.spacing(1),
+  backgroundColor: theme.palette.grey[100],
   display: "flex",
   alignItems: "flex-end",
   justifyContent: "center",
-  padding: theme.spacing(1),
+  paddingInline: theme.spacing(1),
+  paddingBlock: theme.spacing(3),
   gap: theme.spacing(1),
+
+  ...theme.applyStyles("dark", {
+    backgroundColor: theme.palette.grey[900],
+  }),
 }));
 
 const Bar = styled(Box)<{ height: string; color: string }>(({ height, color }) => ({
@@ -71,11 +67,16 @@ const Bar = styled(Box)<{ height: string; color: string }>(({ height, color }) =
   borderRadius: "4px 4px 0 0",
 }));
 
-export const HeroTest3 = () => {
-  const theme = useTheme();
+export const HeroSection1 = () => {
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
   return (
-    <Section>
+    <Section id="hero" sx={{ bgcolor: "background.paper" }}>
       {/* Background Circles */}
       <BackgroundCircle
         sx={{
@@ -83,7 +84,7 @@ export const HeroTest3 = () => {
           right: "-160px",
           width: 384,
           height: 384,
-          backgroundColor: alpha(theme.palette.primary.main, 0.1),
+          bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1),
         }}
       />
       <BackgroundCircle
@@ -92,7 +93,7 @@ export const HeroTest3 = () => {
           left: "-80px",
           width: 256,
           height: 256,
-          backgroundColor: alpha(theme.palette.secondary.main, 0.1),
+          bgcolor: (theme) => alpha(theme.palette.secondary.main, 0.1),
         }}
       />
 
@@ -100,20 +101,13 @@ export const HeroTest3 = () => {
         <Grid container columns={12} spacing={6} alignItems="center">
           {/* Left */}
           <Grid size={{ xs: 12, lg: 6 }}>
-            <Box
-              mb={2}
-              display="inline-block"
-              px={2}
-              py={1}
-              bgcolor={alpha(theme.palette.primary.main, 0.1)}
-              borderRadius="16px"
-            >
-              <Typography variant="caption" color="primary" fontWeight={500}>
+            <Box mb={2} display="inline-block" px={2} py={1}>
+              <Typography variant="caption" color="primary" fontWeight="bold">
                 Manage your finances with ease
               </Typography>
             </Box>
 
-            <Typography variant="h2" fontWeight="bold" mb={2}>
+            <Typography variant="h2" fontSize={36} fontWeight="bold" mb={2}>
               Take Control of Your{" "}
               <Box
                 component="span"
@@ -123,65 +117,34 @@ export const HeroTest3 = () => {
                   color: "transparent",
                 }}
               >
-                Financial Life
+                Finances
               </Box>
             </Typography>
 
             <Typography variant="body1" color="text.secondary" mb={4}>
-              Track expenses, split bills, set budgets, and analyze your spending patterns all in
-              one place. The smart way to manage money with friends, family, or roommates.
+              Track expenses, split bills, and analyze your spending patterns all in one place. The
+              smart way to manage money with friends, family, or roommates.
             </Typography>
-
-            <Box display="flex" flexDirection={{ xs: "column", sm: "row" }} gap={2} mb={4}>
+            <Stack direction="row" spacing={2} justifyContent={{ xs: "center", md: "flex-start" }}>
               <Button
+                size="large"
                 variant="contained"
-                size="large"
-                endIcon={<KeyboardArrowRightIcon />}
-                sx={{ px: 4, py: 2, fontSize: "1rem" }}
+                endIcon={<ArrowForwardRounded />}
+                component={Link}
+                href="/sign-up"
               >
-                Get Started Free
+                Start for free
               </Button>
-              <Button
-                variant="outlined"
-                size="large"
-                sx={{ px: 4, py: 2, fontSize: "1rem", borderColor: theme.palette.grey[300] }}
-              >
-                Watch Demo
+              <Button size="large" variant="outlined" onClick={() => scrollTo("how-it-works")}>
+                See how it works
               </Button>
-            </Box>
-
-            <Box
-              mt={2}
-              display="flex"
-              alignItems="center"
-              fontSize="0.875rem"
-              color={theme.palette.text.secondary}
-            >
-              <Box display="flex" mr={2}>
-                {["#60a5fa", "#4ade80", "#facc15", "#f87171"].map((color, index) => (
-                  <Box
-                    key={index}
-                    sx={{
-                      width: 32,
-                      height: 32,
-                      borderRadius: "50%",
-                      backgroundColor: color,
-                      border: "2px solid white",
-                      ml: index === 0 ? 0 : -1.5,
-                    }}
-                  />
-                ))}
-              </Box>
-              <span>
-                Join <strong>10,000+</strong> users already using CoinFlow
-              </span>
-            </Box>
+            </Stack>
           </Grid>
 
           {/* Right */}
           <Grid size={{ xs: 12, lg: 6 }}>
             <FloatCard>
-              <StatBar>
+              <StatBar sx={{ bgcolor: "background.paper" }}>
                 <Box display="flex" gap={1}>
                   <Box width={12} height={12} borderRadius="50%" bgcolor="#f87171" />
                   <Box width={12} height={12} borderRadius="50%" bgcolor="#facc15" />
@@ -205,13 +168,23 @@ export const HeroTest3 = () => {
 
                 <Grid container columns={12} spacing={1} mt={2}>
                   {[
-                    { label: "Total Income", value: "$3,240.00", color: "#4ade80" },
-                    { label: "Total Expenses", value: "$2,140.00", color: "#f87171" },
-                    { label: "Budget Status", value: "68% used", color: "#fbbf24" },
-                    { label: "Savings", value: "$1,100.00", color: "#22d3ee" },
+                    { label: "Total Income", value: formatCurrency(3240), color: "#4ade80" },
+                    { label: "Total Expenses", value: formatCurrency(2140), color: "#f87171" },
+                    { label: "Budget", value: formatCurrency(1100), color: "#fbbf24" },
+                    { label: "Split", value: formatCurrency(500), color: "#22d3ee" },
                   ].map((item, idx) => (
-                    <Grid key={idx} size={6}>
-                      <Box bgcolor={theme.palette.grey[50]} p={2} borderRadius={2}>
+                    <Grid
+                      key={idx}
+                      size={6}
+                      sx={(theme) => ({
+                        bgcolor: theme.palette.grey[100],
+                        borderRadius: theme.spacing(1),
+                        ...theme.applyStyles("dark", {
+                          bgcolor: theme.palette.grey[900],
+                        }),
+                      })}
+                    >
+                      <Box p={2} borderRadius={2}>
                         <Typography variant="caption" color="text.secondary">
                           {item.label}
                         </Typography>

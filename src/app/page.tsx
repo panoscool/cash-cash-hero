@@ -3,7 +3,7 @@
 import { links } from "@/components/home/common";
 import FAQSection from "@/components/home/faq";
 import { FeaturesSection } from "@/components/home/features";
-import { HeroSection } from "@/components/home/hero";
+import { HeroSection1 } from "@/components/home/hero-1";
 import { HowItWorksSection } from "@/components/home/how-it-works";
 import ThemeModeSwitcher from "@/components/theme-mode/theme-mode-switcher";
 import { Alert, Box, Button, Container, Typography } from "@mui/material";
@@ -108,7 +108,7 @@ export default function LandingPage() {
         </Alert>
       </Container>
 
-      <HeroSection />
+      <HeroSection1 />
 
       <FeaturesSection />
 
