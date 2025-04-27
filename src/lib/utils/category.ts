@@ -19,7 +19,7 @@ export const mapCategoryForResponse = (category: ICategory): TCategory => ({
   updated_at: category.updated_at?.toISOString(),
 });
 
-export const sortedCategories = (categories: TCategory[]) => {
+export const sortedCategories = (categories: TCategory[] = []) => {
   const categoryOrder = DEFAULT_CATEGORIES.map((cat) => cat.name);
 
   return categories?.sort((a, b) => {

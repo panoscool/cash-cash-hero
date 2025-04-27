@@ -7,9 +7,10 @@ import Loading from "../loading";
 
 export function TransactionFormDialog() {
   const { query } = useQs();
-  const transactionId = parseFormQuery(query).id;
+  const { id, fm } = parseFormQuery(query);
+  const isTransactionForm = fm === "transaction";
 
-  const { data: transaction, isLoading } = useTransaction(transactionId);
+  const { data: transaction, isLoading } = useTransaction(isTransactionForm ? id : null);
 
   return (
     <FormDialog form="transaction" title="Add transaction">

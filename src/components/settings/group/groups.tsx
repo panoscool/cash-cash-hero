@@ -28,7 +28,12 @@ export function Groups() {
           <Typography mb={2}>Manage your groups and their members.</Typography>
         </div>
 
-        <Button startIcon={<AddRounded />} component={Link} href={qs({ form: "group" })}>
+        <Button
+          variant="outlined"
+          component={Link}
+          href={qs({ form: "group" })}
+          startIcon={<AddRounded />}
+        >
           New
         </Button>
       </Stack>

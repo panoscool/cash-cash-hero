@@ -6,7 +6,7 @@ import { FeaturesSection } from "@/components/home/features";
 import { HeroSection1 } from "@/components/home/hero-1";
 import { HowItWorksSection } from "@/components/home/how-it-works";
 import ThemeModeSwitcher from "@/components/theme-mode/theme-mode-switcher";
-import { Alert, Box, Button, Container, Typography } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 import MuiAppBar from "@mui/material/AppBar";
 import MuiToolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
@@ -97,16 +97,6 @@ export default function LandingPage() {
           </Box>
         </Toolbar>
       </AppBar>
-
-      <Container>
-        <Alert severity="info" sx={{ mt: 2 }}>
-          This project is a work in progress and is intended to replace the{" "}
-          <Link href="https://panoscool.com" target="_blank" rel="noopener noreferrer">
-            current version
-          </Link>{" "}
-          with expanded functionality. Stay tuned!
-        </Alert>
-      </Container>
 
       <HeroSection1 />
 

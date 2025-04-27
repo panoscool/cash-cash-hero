@@ -33,8 +33,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={roboto.variable}>
+    <html lang="en" className={roboto.variable} suppressHydrationWarning>
+      <body>
         <AppRouterCacheProvider>
           <InitColorSchemeScript attribute="class" />
           <ThemeProvider theme={theme} defaultMode="system">

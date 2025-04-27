@@ -1,4 +1,4 @@
-// --- Types ---
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 type TMimeTypes =
   | "application/json"
@@ -11,10 +11,13 @@ type TMimeTypes =
   | "multipart/form-data"
   | "application/x-www-form-urlencoded";
 
-type THttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH" | "OPTIONS" | "HEAD";
+type THttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS" | "HEAD";
+type TMethodsWithBodyRequired = Extract<THttpMethod, "POST" | "PUT" | "PATCH">;
+type TMethodsWithBodyOptional = Extract<THttpMethod, "DELETE">;
+type TMethodsWithoutBody = Extract<THttpMethod, "GET" | "OPTIONS" | "HEAD">;
 
-type TMethodsWithBody = "POST" | "PUT" | "PATCH" | "DELETE";
-type TMethodsWithoutBody = Exclude<THttpMethod, TMethodsWithBody>;
+type TQueryValue = string | number | boolean | null | undefined | Array<string | number | boolean>;
+type TQueryParams = Record<string, TQueryValue>;
 
 type TBaseHeaders = {
   Accept?: TMimeTypes;
@@ -23,32 +26,23 @@ type TBaseHeaders = {
   [key: string]: string | undefined;
 };
 
-type TTypedHeaders = HeadersInit & TBaseHeaders;
-
-type TTypedRequestWithBody = {
-  method: TMethodsWithBody;
-  body: BodyInit | null;
-};
-
-type TTypedRequestWithoutBody = {
-  method?: TMethodsWithoutBody;
-  body?: never;
-};
-
-type TRequestOptions = {
-  headers?: TTypedHeaders;
-  cache?: RequestInit["cache"];
-  credentials?: RequestInit["credentials"];
-  mode?: RequestInit["mode"];
+interface IRequestOptionsBase {
+  path: string;
+  params?: TQueryParams;
+  headers?: TBaseHeaders;
   signal?: AbortSignal;
-} & (TTypedRequestWithBody | TTypedRequestWithoutBody);
+}
 
-type TQueryValue = string | number | boolean | null | undefined | Array<string | number | boolean>;
-type TQueryParams = Record<string, TQueryValue>;
+// --- Main RequestOptions typing
 
-// --- Error class ---
+type TRequestOptions =
+  | ({ method: TMethodsWithBodyRequired; body: any } & IRequestOptionsBase)
+  | ({ method: TMethodsWithBodyOptional; body?: any } & IRequestOptionsBase)
+  | ({ method: TMethodsWithoutBody } & IRequestOptionsBase);
 
-export class FetchError extends Error {
+// --- Custom Fetch Error Class
+
+class FetchError extends Error {
   constructor(
     public message: string,
     public status: number,
@@ -59,66 +53,94 @@ export class FetchError extends Error {
   }
 }
 
-// --- Headers builder utility ---
+// --- Helpers
 
-export const createHeaders = (args: TBaseHeaders): Headers => {
+const buildUrl = (baseUrl: string, path: string, params?: TQueryParams): string => {
+  const url = new URL(path, baseUrl);
+
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value === undefined || value === null) return;
+
+      if (Array.isArray(value)) {
+        value.forEach((item) => {
+          if (item !== undefined && item !== null) {
+            url.searchParams.append(key, String(item));
+          }
+        });
+      } else {
+        url.searchParams.append(key, String(value));
+      }
+    });
+  }
+
+  return url.toString();
+};
+
+const normalizeHeaders = (
+  baseHeaders: TBaseHeaders = {},
+  requestHeaders: TBaseHeaders = {}
+): Headers => {
   const headers = new Headers();
-  Object.entries(args).forEach(([key, value]) => {
+
+  Object.entries(baseHeaders).forEach(([key, value]) => {
     if (value !== undefined) {
-      headers.append(key, value);
+      headers.set(key, value);
     }
   });
+
+  Object.entries(requestHeaders).forEach(([key, value]) => {
+    if (value !== undefined) {
+      headers.set(key, value);
+    }
+  });
+
   return headers;
 };
 
-// --- Query params builder ---
+// --- Fetch Client Factory
 
-export const withParams = (url: string | URL, params: TQueryParams): string => {
-  const searchParams = new URLSearchParams();
+export const createFetchClient = (baseUrl: string, defaultHeaders: TBaseHeaders = {}) => {
+  return async function fetchClient<TResponse = any>(options: TRequestOptions): Promise<TResponse> {
+    const { method, path, params, headers = {}, signal } = options;
 
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === null) continue;
+    const url =
+      method === "GET" || method === "OPTIONS" || method === "HEAD"
+        ? buildUrl(baseUrl, path, params)
+        : new URL(path, baseUrl).toString();
 
-    if (Array.isArray(value)) {
-      value.forEach((item) => {
-        if (item !== undefined && item !== null) {
-          searchParams.append(key, String(item));
-        }
-      });
-    } else {
-      searchParams.append(key, String(value));
+    const requestInit: RequestInit = {
+      method,
+      headers: normalizeHeaders(defaultHeaders, headers),
+      signal,
+    };
+
+    if ("body" in options && options.body !== undefined) {
+      requestInit.body = JSON.stringify(options.body);
     }
-  }
 
-  const baseUrl = typeof url === "string" ? url : url.toString();
-  const separator = baseUrl.includes("?") ? "&" : "?";
+    const response = await fetch(url, requestInit);
 
-  return `${baseUrl}${searchParams.toString() ? separator + searchParams.toString() : ""}`;
+    const contentType = response.headers.get("Content-Type");
+    let json = null;
+
+    if (contentType?.includes("application/json")) {
+      try {
+        json = await response.json();
+      } catch {
+        json = null;
+      }
+    }
+
+    if (!response.ok) {
+      throw new FetchError(json?.error || response.statusText, response.status, json);
+    }
+
+    return json as TResponse;
+  };
 };
 
-// --- Typed fetcher ---
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function fetcher<TResponse = any>(
-  url: string | URL,
-  options: TRequestOptions = {}
-): Promise<TResponse> {
-  const response = await fetch(url, options);
-
-  const contentType = response.headers.get("Content-Type");
-  let json = null;
-
-  if (contentType?.includes("application/json")) {
-    try {
-      json = await response.json();
-    } catch {
-      json = null;
-    }
-  }
-
-  if (!response.ok) {
-    throw new FetchError(json?.error || response.statusText, response.status, json);
-  }
-
-  return json as TResponse;
-}
+export const fetcher = createFetchClient(process.env.NEXT_PUBLIC_BASE_URL!, {
+  "Content-Type": "application/json",
+  Accept: "application/json",
+});

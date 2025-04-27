@@ -18,14 +18,17 @@ type Props = {
 function TotalPerType({ groupId, currency }: Props) {
   const { query } = useQs();
   const { mode, systemMode } = useColorScheme();
-  const { data: transactions = { incomes: 0, expenses: 0, balance: 0 } } =
-    useTransactionsStats<TTransactionTotalPerType>({
-      ...query,
-      group_id: groupId,
-      view: "per_type",
-    });
+  const { data: transactions = [] } = useTransactionsStats<TTransactionTotalPerType[]>({
+    ...query,
+    group_id: groupId,
+    view: "per_type",
+  });
 
-  const labels = Object.keys(transactions).map(capitalizeFirstLetter);
+  const labels = transactions.flatMap((item) => Object.keys(item).map(capitalizeFirstLetter));
+  const series = transactions.flatMap(({ expenses, incomes }) => [expenses, incomes]);
+  const balance = transactions.find((item) => item.balance)?.balance || 0;
+  const expenses = transactions.find((item) => item.expenses)?.expenses || 0;
+  const hasIncome = transactions.some((item) => item.incomes > 0);
 
   const chartOptions: ApexOptions = {
     labels: labels,
@@ -68,10 +71,10 @@ function TotalPerType({ groupId, currency }: Props) {
             total: {
               show: true,
               showAlways: true,
-              label: "Balance",
+              label: hasIncome ? "Balance" : "Total",
               formatter: function () {
                 // const val = w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0);
-                return formatCurrency(transactions.balance, currency);
+                return formatCurrency(hasIncome ? balance : expenses, currency);
               },
             },
           },
@@ -91,14 +94,7 @@ function TotalPerType({ groupId, currency }: Props) {
     },
   };
 
-  return (
-    <Chart
-      type="donut"
-      height={"255px"}
-      series={[transactions.expenses, transactions.incomes]}
-      options={chartOptions}
-    />
-  );
+  return <Chart type="donut" height={"255px"} series={series} options={chartOptions} />;
 }
 
 export default TotalPerType;

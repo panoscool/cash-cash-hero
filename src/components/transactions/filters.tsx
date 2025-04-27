@@ -23,6 +23,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Emoji } from "../emoji";
 import { InputField } from "../form-fields/input-field";
+import { sortedCategories } from "@/lib/utils/category";
 
 const DrawerContent = styled(Box)(({ theme }) => ({
   display: "flex",
@@ -190,7 +191,7 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
             <Typography pt={2}>Categories</Typography>
             <FormGroup>
               {ENTRY_TYPES.map((type) => {
-                return groupedCategories[type]?.map((category) => (
+                return sortedCategories(groupedCategories[type])?.map((category) => (
                   <FormControlLabel
                     key={`category-${category.id}`}
                     control={<Checkbox />}

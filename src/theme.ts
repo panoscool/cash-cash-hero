@@ -78,6 +78,13 @@ const theme = createTheme({
         variant: "outlined",
         fullWidth: true,
       },
+      styleOverrides: {
+        root: {
+          "& .MuiSelect-select": {
+            padding: "7px 14px",
+          },
+        },
+      },
     },
     MuiFormControl: {
       defaultProps: {
