@@ -2,6 +2,8 @@
 
 import { useQs } from "@/hooks/use-qs";
 import { GroupSchemaType } from "@/lib/schema/group";
+import { ServerActionResponse } from "@/lib/types/common";
+import { handleError } from "@/lib/utils/errors/handle-error";
 import { createGroupAction, deleteGroupAction, updateGroupAction } from "@/server/actions/group";
 import { useRouter } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
@@ -13,15 +15,15 @@ export function useActions() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  const handleResponse = (data: { success?: string; error?: string }) => {
-    if (data.success) {
+  const handleResponse = (data: ServerActionResponse) => {
+    if (data.status === "SUCCESS") {
       mutate(`/api/groups`);
       router.push(qs({ form: undefined }), { scroll: false });
 
-      enqueueSnackbar(data.success, { variant: "success" });
+      enqueueSnackbar(data.message, { variant: "success" });
     }
-    if (data.error) {
-      enqueueSnackbar(data.error, { variant: "error" });
+    if (data.status === "ERROR") {
+      enqueueSnackbar(data.message, { variant: "error" });
     }
   };
 
@@ -40,8 +42,8 @@ export function useActions() {
           handleResponse(res);
         })
         .catch((err) => {
-          console.error(err);
-          enqueueSnackbar(err.message, { variant: "error" });
+          const { message } = handleError(err);
+          enqueueSnackbar(message, { variant: "error" });
         });
     });
   };
@@ -55,8 +57,8 @@ export function useActions() {
           handleResponse(res);
         })
         .catch((err) => {
-          console.error(err);
-          enqueueSnackbar(err.message, { variant: "error" });
+          const { message } = handleError(err);
+          enqueueSnackbar(message, { variant: "error" });
         });
     });
   };
@@ -68,8 +70,8 @@ export function useActions() {
           handleResponse(res);
         })
         .catch((err) => {
-          console.error(err);
-          enqueueSnackbar(err.message, { variant: "error" });
+          const { message } = handleError(err);
+          enqueueSnackbar(message, { variant: "error" });
         });
     });
   };

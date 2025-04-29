@@ -12,6 +12,7 @@ import { Controller, useForm } from "react-hook-form";
 import { InputField } from "../form-fields/input-field";
 import { EmailSentMessage } from "./email-sent-message";
 import { Header } from "./header";
+import { handleError } from "@/lib/utils/errors/handle-error";
 
 export function ForgotPassword() {
   const router = useRouter();
@@ -28,13 +29,16 @@ export function ForgotPassword() {
     startTransition(() => {
       forgotPasswordAction(values)
         .then((data) => {
-          if (data.success) {
+          if (data.status === "SUCCESS") {
             router.push(qs({ email_sent: true }));
+          }
+          if (data.status === "ERROR") {
+            enqueueSnackbar(data.message, { variant: "error" });
           }
         })
         .catch((err) => {
-          console.error("AUTH_ERROR", err);
-          enqueueSnackbar(err.message, { variant: "error" });
+          const { message } = handleError(err);
+          enqueueSnackbar(message, { variant: "error" });
         });
     });
   };

@@ -2,6 +2,7 @@
 
 import { useQs } from "@/hooks/use-qs";
 import { TransactionSchemaType } from "@/lib/schema/transaction";
+import { ServerActionResponse } from "@/lib/types/common";
 import {
   createTransactionAction,
   deleteTransactionAction,
@@ -17,14 +18,14 @@ export function useActions(transactionId?: string) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  const handleResponse = (data: { success?: string; error?: string }) => {
-    if (data.success) {
+  const handleResponse = (data: ServerActionResponse) => {
+    if (data.status === "SUCCESS") {
       mutate(`/api/transactions`);
       router.push(qs({ form: undefined }), { scroll: false });
-      enqueueSnackbar(data.success, { variant: "success" });
+      enqueueSnackbar(data.message, { variant: "success" });
     }
-    if (data.error) {
-      enqueueSnackbar(data.error, { variant: "error" });
+    if (data.status === "ERROR") {
+      enqueueSnackbar(data.message, { variant: "error" });
     }
   };
 

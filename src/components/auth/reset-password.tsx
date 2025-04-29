@@ -10,6 +10,7 @@ import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { InputField } from "../form-fields/input-field";
 import { Header } from "./header";
+import { handleError } from "@/lib/utils/errors/handle-error";
 
 export function ResetPassword() {
   const router = useRouter();
@@ -32,10 +33,13 @@ export function ResetPassword() {
           if (data && data.redirect) {
             router.push(data.redirect);
           }
+          if (data.status === "ERROR") {
+            enqueueSnackbar(data.message, { variant: "error" });
+          }
         })
         .catch((err) => {
-          console.error("AUTH_ERROR", err);
-          enqueueSnackbar(err.message, { variant: "error" });
+          const { message } = handleError(err);
+          enqueueSnackbar(message, { variant: "error" });
         });
     });
   };

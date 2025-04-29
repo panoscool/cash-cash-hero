@@ -1,5 +1,15 @@
 import { ENTRY_TYPES } from "../../constants";
 
+export type LooseAutocomplete<T extends string> = T | (string & NonNullable<unknown>);
+
+export type ServerActionResponse = {
+  status: LooseAutocomplete<"SUCCESS" | "ERROR">;
+  message: string;
+  redirect?: string;
+  reason?: LooseAutocomplete<"rate_limited" | "otp_sent" | "invalid_otp">;
+  expiresIn?: number;
+};
+
 export type EntryType = (typeof ENTRY_TYPES)[number];
 
 export type FloatRateResponse = {

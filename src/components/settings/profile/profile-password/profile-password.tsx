@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { PasswordForm } from "./form";
 import { enqueueSnackbar } from "notistack";
+import { handleError } from "@/lib/utils/errors/handle-error";
 
 export function ProfilePasswordForm() {
   const router = useRouter();
@@ -16,17 +17,17 @@ export function ProfilePasswordForm() {
     startTransition(() => {
       updateUserPasswordAction(data)
         .then((res) => {
-          if (res.success) {
+          if (res.status === "SUCCESS") {
             router.refresh();
-            enqueueSnackbar(res.success, { variant: "success" });
+            enqueueSnackbar(res.message, { variant: "success" });
           }
-          if (res.error) {
-            enqueueSnackbar(res.error, { variant: "error" });
+          if (res.status === "ERROR") {
+            enqueueSnackbar(res.message, { variant: "error" });
           }
         })
         .catch((err) => {
-          console.error(err);
-          enqueueSnackbar(err.message, { variant: "error" });
+          const { message } = handleError(err);
+          enqueueSnackbar(message, { variant: "error" });
         });
     });
   };

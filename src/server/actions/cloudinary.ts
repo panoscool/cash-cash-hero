@@ -1,18 +1,14 @@
 "use server";
 
 import Cloudinary from "@/config/cloudinary";
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { requireUser } from "@/lib/data/require-user";
+import { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
-import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import { updateUser } from "@/server/services/user";
 
-export async function uploadImageAction(base64: string) {
-  const user = await getCurrentUser();
-
+export async function uploadImageAction(base64: string): Promise<ServerActionResponse> {
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
+    const user = await requireUser();
 
     const uploaded = await Cloudinary.uploader.upload(base64, {
       resource_type: "image",
@@ -32,33 +28,28 @@ export async function uploadImageAction(base64: string) {
     });
 
     if (!uploaded) {
-      return { error: "Failed to upload image" };
+      return { status: "ERROR", message: "Failed to upload image" };
     }
 
     await updateUser(user.id, { picture: uploaded.eager[0]?.secure_url || uploaded.secure_url });
 
-    return { success: "Image uploaded successfully" };
+    return { status: "SUCCESS", message: "Image uploaded successfully" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 }
 
-export async function deleteImageAction() {
-  const user = await getCurrentUser();
-
+export async function deleteImageAction(): Promise<ServerActionResponse> {
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
-
+    const user = await requireUser();
     await Cloudinary.uploader.destroy(`user_images/${user.id}`);
 
     await updateUser(user.id, { picture: null });
 
-    return { success: "Image deleted successfully" };
+    return { status: "SUCCESS", message: "Image deleted successfully" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 }

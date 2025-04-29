@@ -1,42 +1,34 @@
 "use server";
 
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { requireUser } from "@/lib/data/require-user";
+import { ServerActionResponse } from "@/lib/types/common";
 import { TSettle } from "@/lib/types/settlements";
 import { handleError } from "@/lib/utils/errors/handle-error";
-import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import * as SettlementService from "@/server/services/settlement";
 
 export async function updateSettlementAction(
   groupId: string,
   period: string,
   settledUserId: string
-) {
-  const user = await getCurrentUser();
-
+): Promise<ServerActionResponse> {
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
-
+    const user = await requireUser();
     await SettlementService.updateSettlementMember(user.id, groupId, period, settledUserId);
 
-    return { success: "Settlement updated successfully" };
+    return { status: "SUCCESS", message: "Settlement updated successfully" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 }
 
-export async function updateSettlementsAction(data: Omit<TSettle, "userId">) {
+export async function updateSettlementsAction(
+  data: Omit<TSettle, "userId">
+): Promise<ServerActionResponse> {
   const { groupId, period, settledUserIds, unsettle } = data;
 
-  const user = await getCurrentUser();
-
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
-
+    const user = await requireUser();
     await SettlementService.updateSettlementMembers({
       userId: user.id,
       groupId,
@@ -45,9 +37,9 @@ export async function updateSettlementsAction(data: Omit<TSettle, "userId">) {
       unsettle,
     });
 
-    return { success: "Settlement updated successfully" };
+    return { status: "SUCCESS", message: "Settlement updated successfully" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 }

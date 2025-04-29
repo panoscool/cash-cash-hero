@@ -1,107 +1,90 @@
 "use server";
 
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { requireUser } from "@/lib/data/require-user";
 import { GroupMemberSchemaType, GroupSchema, GroupSchemaType } from "@/lib/schema/group";
+import { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
-import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import * as GroupServices from "@/server/services/group";
 import { revalidatePath } from "next/cache";
 
-export async function createGroupAction(values: GroupSchemaType) {
+export async function createGroupAction(values: GroupSchemaType): Promise<ServerActionResponse> {
   const { success, data } = GroupSchema.safeParse(values);
 
   if (!success) {
-    return { error: "Invalid fields" };
+    return { status: "ERROR", message: "Invalid fields" };
   }
 
-  const user = await getCurrentUser();
-
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
-
+    const user = await requireUser();
     await GroupServices.createGroup(user.id, data);
 
     revalidatePath("/settings");
 
-    return { success: "Group created successfully" };
+    return { status: "SUCCESS", message: "Group created successfully" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 }
 
-export async function updateGroupAction(id: string, values: GroupSchemaType) {
+export async function updateGroupAction(
+  id: string,
+  values: GroupSchemaType
+): Promise<ServerActionResponse> {
   const { success, data } = GroupSchema.safeParse(values);
 
   if (!success) {
-    return { error: "Invalid fields" };
+    return { status: "ERROR", message: "Invalid fields" };
   }
 
-  const user = await getCurrentUser();
-
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
-
+    const user = await requireUser();
     await GroupServices.updateGroup(user.id, id, data);
 
     revalidatePath("/settings");
 
-    return { success: "Group updated successfully" };
+    return { status: "SUCCESS", message: "Group updated successfully" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 }
 
-export async function deleteGroupAction(id: string) {
+export async function deleteGroupAction(id: string): Promise<ServerActionResponse> {
   if (!id) {
-    return { error: "Category ID is required" };
+    return { status: "ERROR", message: "Category ID is required" };
   }
 
-  const user = await getCurrentUser();
-
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
-
+    const user = await requireUser();
     await GroupServices.deleteGroup(user.id, id);
 
     revalidatePath("/settings");
 
-    return { success: "Group deleted successfully" };
+    return { status: "SUCCESS", message: "Group deleted successfully" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 }
 
 export async function addOrUpdateGroupMembersAction(
   groupId: string,
   members: GroupMemberSchemaType[]
-) {
+): Promise<ServerActionResponse> {
   if (!groupId) {
-    return { error: "Group ID is required" };
+    return { status: "ERROR", message: "Group ID is required" };
   }
 
-  const user = await getCurrentUser();
-
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
-
+    const user = await requireUser();
     await GroupServices.addOrUpdateMembers(user.id, groupId, members);
 
     revalidatePath("/settings");
 
-    return { success: "Members added/updated successfully" };
+    return { status: "SUCCESS", message: "Members added/updated successfully" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 }

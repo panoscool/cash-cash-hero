@@ -7,36 +7,27 @@ export function handleError(err: unknown) {
     console.error(["VALIDATION_ERROR"], err.errors);
 
     return {
-      error: {
-        code: "VALIDATION_ERROR",
-        message: err.errors.map((e) => e.message).join(", "),
-        status: 400,
-      },
-      success: false,
+      type: "VALIDATION_ERROR",
+      message: err.errors.map((e) => e.message).join(", "),
+      status: 400,
     };
   }
 
   if (err instanceof AppError) {
-    console.error(`[ERROR] ${err.code}: ${err.message}\n${err.stack}`);
+    console.error(`[ERROR] ${err.type}: ${err.message}\n${err.stack}`);
 
     return {
-      error: {
-        code: err.code,
-        message: err.message,
-        status: err.statusCode,
-      },
-      success: false,
+      type: err.type,
+      message: err.message,
+      status: err.status,
     };
   }
 
   console.error("[UNKNOWN_ERROR]", err);
   const fallback = unknownError();
   return {
-    error: {
-      code: fallback.code,
-      message: fallback.message,
-      status: fallback.statusCode,
-    },
-    success: false,
+    type: fallback.type,
+    message: fallback.message,
+    status: fallback.status,
   };
 }

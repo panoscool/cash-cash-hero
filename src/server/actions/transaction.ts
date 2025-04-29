@@ -1,81 +1,71 @@
 "use server";
 
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { requireUser } from "@/lib/data/require-user";
 import { TransactionSchema, TransactionSchemaType } from "@/lib/schema/transaction";
+import { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
-import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import * as TransactionServices from "@/server/services/transaction";
 import { revalidatePath } from "next/cache";
 
-export async function createTransactionAction(values: TransactionSchemaType) {
+export async function createTransactionAction(
+  values: TransactionSchemaType
+): Promise<ServerActionResponse> {
   const { success, data } = TransactionSchema.safeParse(values);
 
   if (!success) {
-    return { error: "Invalid fields" };
+    return { status: "ERROR", message: "Invalid fields" };
   }
 
-  const user = await getCurrentUser();
-
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
-
+    const user = await requireUser();
     await TransactionServices.createTransaction(user.id, data);
 
     revalidatePath("/groups");
 
-    return { success: "Transaction created successfully" };
+    return { status: "SUCCESS", message: "Transaction created successfully" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 }
 
-export async function updateTransactionAction(id: string, values: TransactionSchemaType) {
+export async function updateTransactionAction(
+  id: string,
+  values: TransactionSchemaType
+): Promise<ServerActionResponse> {
   const { success, data } = TransactionSchema.safeParse(values);
 
   if (!success) {
-    return { error: "Invalid fields" };
+    return { status: "ERROR", message: "Invalid fields" };
   }
 
-  const user = await getCurrentUser();
-
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
-
+    const user = await requireUser();
     await TransactionServices.updateTransaction(user.id, id, data);
 
     revalidatePath("/groups");
 
-    return { success: "Transaction updated successfully" };
+    return { status: "SUCCESS", message: "Transaction updated successfully" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 }
 
-export async function deleteTransactionAction(id: string) {
+export async function deleteTransactionAction(id: string): Promise<ServerActionResponse> {
   if (!id) {
-    return { error: "Transaction ID is required" };
+    return { status: "ERROR", message: "Transaction ID is required" };
   }
 
-  const user = await getCurrentUser();
-
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
-
+    const user = await requireUser();
     await TransactionServices.deleteTransaction(user.id, id);
 
     revalidatePath("/groups");
 
-    return { success: "Transaction deleted successfully" };
+    return { status: "SUCCESS", message: "Transaction deleted successfully" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 }

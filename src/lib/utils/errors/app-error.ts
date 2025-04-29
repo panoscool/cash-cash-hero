@@ -1,11 +1,11 @@
 export class AppError extends Error {
-  code: string;
-  statusCode: number;
+  type: string;
+  status: number;
 
-  constructor(code: string, message: string, statusCode: number = 400) {
+  constructor(type: string, message: string, status: number = 400) {
     super(message);
-    this.code = code;
-    this.statusCode = statusCode;
+    this.type = type;
+    this.status = status;
     this.name = this.constructor.name;
     Error.captureStackTrace(this, this.constructor);
   }

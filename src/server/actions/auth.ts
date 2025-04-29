@@ -17,85 +17,92 @@ import { handleError } from "@/lib/utils/errors/handle-error";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { forgotPassword, resetPassword, signin, signup } from "../services/auth";
+import { ServerActionResponse } from "@/lib/types/common";
 
-export const signupAction = async (unsafeData: RegisterSchemaType) => {
+export const signupAction = async (
+  unsafeData: RegisterSchemaType
+): Promise<ServerActionResponse> => {
   try {
     const { success, data } = RegisterSchema.safeParse(unsafeData);
 
-    if (!success) return { error: "Invalid fields" };
+    if (!success) return { status: "ERROR", message: "Invalid fields" };
 
     const otpResult = await signup(data, await cookies());
 
     if (otpResult?.reason) {
       const { error, reason, expiresIn } = otpResult;
       if (["rate_limited", "otp_sent", "invalid_otp"].includes(reason)) {
-        return { error, reason, expiresIn };
+        return { status: "ERROR", message: error, reason, expiresIn };
       }
     }
 
-    return { redirect: "/dashboard" };
+    return { status: "SUCCESS", message: "Registration successful", redirect: "/dashboard" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 };
 
-export const signinAction = async (unsafeData: LoginSchemaType) => {
+export const signinAction = async (unsafeData: LoginSchemaType): Promise<ServerActionResponse> => {
   try {
     const { success, data } = LoginSchema.safeParse(unsafeData);
 
-    if (!success) return { error: "Invalid fields" };
+    if (!success) {
+      return { status: "ERROR", message: "Invalid fields" };
+    }
 
     const result = await signin(data, await cookies());
 
     if (result?.reason) {
       const { error, reason, expiresIn } = result;
       if (["rate_limited", "otp_sent", "invalid_otp"].includes(reason)) {
-        return { error, reason, expiresIn };
+        return { status: "ERROR", message: error, reason, expiresIn };
       }
     }
 
-    return { redirect: "/dashboard" };
+    return { status: "SUCCESS", message: "Login successful", redirect: "/dashboard" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 };
 
-export const forgotPasswordAction = async (unsafeData: ForgotPasswordSchemaType) => {
+export const forgotPasswordAction = async (
+  unsafeData: ForgotPasswordSchemaType
+): Promise<ServerActionResponse> => {
   try {
     const { success, data } = ForgotPasswordSchema.safeParse(unsafeData);
 
     if (!success) {
-      return { error: "Invalid email" };
+      return { status: "ERROR", message: "Invalid email" };
     }
 
     await forgotPassword(data.email);
 
-    return { success: "Reset email sent" };
+    return { status: "SUCCESS", message: "Reset email sent" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 };
 
 export const resetPasswordAction = async (
   unsafeData: ResetPasswordSchemaType,
   token: string | null
-) => {
+): Promise<ServerActionResponse> => {
   try {
     const { success, data } = ResetPasswordSchema.safeParse(unsafeData);
 
     if (!success) {
-      return { error: "Invalid email" };
+      return { status: "ERROR", message: "Invalid email" };
     }
 
     await resetPassword(data.password, token);
 
-    return { redirect: "/sign-in" };
+    return { status: "SUCCESS", message: "Password reset successful", redirect: "/sign-in" };
   } catch (err) {
-    const { error } = handleError(err);
-    return { error: error.message, status: error.status };
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
   }
 };
 

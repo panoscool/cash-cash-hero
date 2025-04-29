@@ -170,8 +170,8 @@ export const HeroSection1 = () => {
                   {[
                     { label: "Total Income", value: formatCurrency(3240), color: "#4ade80" },
                     { label: "Total Expenses", value: formatCurrency(2140), color: "#f87171" },
-                    { label: "Budget", value: formatCurrency(1100), color: "#fbbf24" },
-                    { label: "Split", value: formatCurrency(500), color: "#22d3ee" },
+                    { label: "Balance", value: formatCurrency(1100), color: "#fbbf24" },
+                    { label: "Splits", value: formatCurrency(500), color: "#22d3ee" },
                   ].map((item, idx) => (
                     <Grid
                       key={idx}

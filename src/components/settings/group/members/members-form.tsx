@@ -19,6 +19,7 @@ import { mutate } from "swr";
 import { PercentageFeedback } from "./percentage-feedback";
 import { useQs } from "@/hooks/use-qs";
 import { hasAccess } from "@/lib/utils/user";
+import { handleError } from "@/lib/utils/errors/handle-error";
 
 const GridContainer = styled(Grid)(({ theme }) => ({
   alignItems: "center",
@@ -93,18 +94,18 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
     startTransition(() => {
       addOrUpdateGroupMembersAction(group.id, data.members)
         .then((res) => {
-          if (res.success) {
+          if (res.status === "SUCCESS") {
             mutate(`/api/groups`);
             router.push(qs({ form: undefined }), { scroll: false });
-            enqueueSnackbar(res.success, { variant: "error" });
+            enqueueSnackbar(res.message, { variant: "error" });
           }
-          if (res.error) {
-            enqueueSnackbar(res.error, { variant: "error" });
+          if (res.status === "ERROR") {
+            enqueueSnackbar(res.message, { variant: "error" });
           }
         })
         .catch((err) => {
-          console.error(err);
-          enqueueSnackbar(err.message, { variant: "error" });
+          const { message } = handleError(err);
+          enqueueSnackbar(message, { variant: "error" });
         });
     });
   };

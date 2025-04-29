@@ -1,18 +1,12 @@
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { requireUser } from "@/lib/data/require-user";
 import { handleError } from "@/lib/utils/errors/handle-error";
-import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import { mapGroupForResponse } from "@/lib/utils/group";
 import { getGroups } from "@/server/services/group";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const user = await getCurrentUser();
-
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
-
+    const user = await requireUser();
     const groups = await getGroups(user.id);
 
     return NextResponse.json(
@@ -20,7 +14,7 @@ export async function GET() {
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
   } catch (err) {
-    const { error } = handleError(err);
-    return NextResponse.json({ error: error.message }, { status: error.status });
+    const { type, message, status } = handleError(err);
+    return NextResponse.json({ type, error: message }, { status });
   }
 }

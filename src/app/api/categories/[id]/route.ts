@@ -1,19 +1,14 @@
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { requireUser } from "@/lib/data/require-user";
 import { mapCategoryForResponse } from "@/lib/utils/category";
 import { handleError } from "@/lib/utils/errors/handle-error";
-import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import { getCategory } from "@/server/services/category";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const user = await getCurrentUser();
 
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
-
+    const user = await requireUser();
     const group = await getCategory(user.id, params.id);
 
     return NextResponse.json(
@@ -21,7 +16,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
   } catch (err) {
-    const { error } = handleError(err);
-    return NextResponse.json({ error: error.message }, { status: error.status });
+    const { type, message, status } = handleError(err);
+    return NextResponse.json({ type, error: message }, { status });
   }
 }

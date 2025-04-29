@@ -14,6 +14,7 @@ import { Controller, useForm } from "react-hook-form";
 import { Header } from "./header";
 import { OAuthErrorAlert } from "./oauth-error";
 import { Social } from "./social";
+import { handleError } from "@/lib/utils/errors/handle-error";
 
 export default function SignUp() {
   const router = useRouter();
@@ -40,10 +41,13 @@ export default function SignUp() {
           if (data && data.redirect) {
             router.push(data.redirect);
           }
+          if (data.status === "ERROR") {
+            enqueueSnackbar(data.message, { variant: "error" });
+          }
         })
         .catch((err) => {
-          console.error("AUTH_ERROR", err);
-          enqueueSnackbar(err.message, { variant: "error" });
+          const { message } = handleError(err);
+          enqueueSnackbar(message, { variant: "error" });
         });
     });
   };
