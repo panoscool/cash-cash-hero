@@ -25,14 +25,17 @@ export const signupAction = async (
   try {
     const { success, data } = RegisterSchema.safeParse(unsafeData);
 
-    if (!success) return { status: "ERROR", message: "Invalid fields" };
+    if (!success) {
+      return { status: "ERROR", message: "Invalid fields" };
+    }
 
     const otpResult = await signup(data, await cookies());
 
     if (otpResult?.reason) {
       const { error, reason, expiresIn } = otpResult;
-      if (["rate_limited", "otp_sent", "invalid_otp"].includes(reason)) {
-        return { status: "ERROR", message: error, reason, expiresIn };
+      if (["rate_limited", "invalid_otp", "otp_sent"].includes(reason)) {
+        const status = reason === "otp_sent" ? "SUCCESS" : "ERROR";
+        return { status, message: error, reason, expiresIn };
       }
     }
 
@@ -55,8 +58,9 @@ export const signinAction = async (unsafeData: LoginSchemaType): Promise<ServerA
 
     if (result?.reason) {
       const { error, reason, expiresIn } = result;
-      if (["rate_limited", "otp_sent", "invalid_otp"].includes(reason)) {
-        return { status: "ERROR", message: error, reason, expiresIn };
+      if (["rate_limited", "invalid_otp", "otp_sent"].includes(reason)) {
+        const status = reason === "otp_sent" ? "SUCCESS" : "ERROR";
+        return { status, message: error, reason, expiresIn };
       }
     }
 

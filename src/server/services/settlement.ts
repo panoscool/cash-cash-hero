@@ -6,29 +6,12 @@ import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
 import { mapUserNameToSettlements } from "@/lib/utils/settlement";
 import { hasAccess } from "@/lib/utils/user";
 import * as GroupServices from "@/server/services/group";
-import * as TransactionServices from "@/server/services/transaction";
 import dayjs from "dayjs";
 import * as Repository from "../repository/settlement";
+import * as GroupRepository from "../repository/group";
+import * as TxtRepository from "../repository/transaction";
 import { getUsersByIds } from "./user";
 import { TSettle } from "@/lib/types/settlements";
-
-type CreateSettlement = { groupId: string; date: string; createdBy: string };
-
-export async function createSettlement(data: CreateSettlement) {
-  const existing = await Repository.getByGroupIdAndPeriod(
-    data.groupId,
-    dayjs(data.date).format("YYYY-MM")
-  );
-
-  if (existing) return;
-
-  return await Repository.create({
-    group_id: data.groupId,
-    period: dayjs(data.date).format("YYYY-MM"),
-    settled: false,
-    created_by: data.createdBy,
-  });
-}
 
 export async function getSettlements(userId: string, groupId: string, period: string) {
   const group = await GroupServices.getGroup(userId, groupId);
@@ -81,7 +64,8 @@ export async function updateSettlementMember(
   userId: string,
   groupId: string,
   period: string,
-  settledUserId: string
+  settledUserId: string,
+  unsettle?: boolean
 ) {
   const existing = await Repository.getByGroupIdAndPeriod(groupId, period);
   const group = await GroupServices.getGroup(userId, groupId);
@@ -94,15 +78,12 @@ export async function updateSettlementMember(
     throw forbiddenError("You are not allowed to update this settlement");
   }
 
-  const expenses = await TransactionServices.getExpensesByGroupIdAndPeriod(groupId, period);
-  const members = buildSettlementMembers(expenses as unknown as TExpense[], [settledUserId]);
+  const expenses = await TxtRepository.getExpensesByGroupIdAndPeriod(groupId, period);
+  const members = buildSettlementMembers(expenses as unknown as TExpense[], [settledUserId], {
+    unsettle,
+  });
 
-  return await Repository.updateById(existing._id, userId, members[0]);
-}
-
-export async function syncSettlementMembers(groupId: string, period: string, expenses: TExpense[]) {
-  const members = buildSettlementMembers(expenses);
-  return Repository.updateAllByGroupIdAndPeriod(groupId, period, members);
+  return await Repository.updateById(existing._id, period, members[0], userId);
 }
 
 export async function updateSettlementMembers(data: TSettle) {
@@ -119,10 +100,21 @@ export async function updateSettlementMembers(data: TSettle) {
     throw forbiddenError("You are not allowed to update this settlement");
   }
 
-  const expenses = await TransactionServices.getExpensesByGroupIdAndPeriod(groupId, period);
+  const expenses = await TxtRepository.getExpensesByGroupIdAndPeriod(groupId, period);
   const members = buildSettlementMembers(expenses as unknown as TExpense[], settledUserIds, {
     unsettle,
   });
 
-  return await Repository.updateAllByGroupIdAndPeriod(groupId, period, members);
+  return await Repository.updateAllById(existing._id, period, members, userId);
+}
+
+export async function syncSettlementMembers(groupId: string, date: string) {
+  const group = await GroupRepository.getById(groupId);
+
+  if (group?.type === "personal") return;
+
+  const period = dayjs(date).format("YYYY-MM");
+  const expenses = await TxtRepository.getExpensesByGroupIdAndPeriod(groupId, period);
+  const members = buildSettlementMembers(expenses as unknown as TExpense[]);
+  return Repository.updateAllByGroupIdAndPeriod(groupId, period, members);
 }

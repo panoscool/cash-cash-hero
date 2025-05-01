@@ -7,7 +7,7 @@ type ValidationResult = {
 
 export const validateTotalPercentage = (members: GroupMemberSchemaType[]): ValidationResult => {
   const totalPercentage = members.reduce(
-    (acc, member) => acc + (+member.expense_split_percentage || 0),
+    (acc, member) => acc + (Number(member.expense_split_percentage) || 0),
     0
   );
 

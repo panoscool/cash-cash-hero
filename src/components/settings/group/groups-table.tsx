@@ -39,9 +39,11 @@ export default function GroupsTable({ groups }: { groups: TGroup[] }) {
               <TableCell align="right">{group.type}</TableCell>
               <TableCell align="right">{group.currency}</TableCell>
               <TableCell align="right">{group.members?.length || "-"}</TableCell>
-              <TableCell align="right">{dayjs(group.created_at).format("DD MMM YYYY")}</TableCell>
+              <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                {dayjs(group.created_at).format("DD MMM YYYY")}
+              </TableCell>
               <TableCell align="right">
-                <GroupActions groupId={group.id} isShared={group.type === "shared"} />
+                <GroupActions group={group} />
               </TableCell>
             </TableRow>
           ))}

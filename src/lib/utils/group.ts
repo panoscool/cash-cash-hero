@@ -45,7 +45,7 @@ export const mapUserDetailsToGroup = (group: TGroup, users: TUser[]): TGroupExte
 
 export const getSplitMembers = (members?: TMemberExtended[] | null): TMemberExtended[] => {
   if (!members) return [];
-  return members.filter((member) => member.expense_split_percentage > 0);
+  return members.filter((member) => Number(member.expense_split_percentage) > 0);
 };
 
 export function isGroupExtended(group: TGroup | TGroupExtended): group is TGroupExtended {

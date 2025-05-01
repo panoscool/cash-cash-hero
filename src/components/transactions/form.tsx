@@ -86,7 +86,7 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
 
   const { data: groups } = useGroups();
   const { data: categories } = useCategories(); // TODO: filter by transaction type
-  const { data: group } = useGroup({ groupId: formValues.group_id });
+  const { data: group } = useGroup({ groupId: formValues.group_id, extended: true });
   const { data: exchange } = useCurrencyExchange(formValues?.original_currency, group?.currency);
 
   const members = getSplitMembers(group?.members);
@@ -126,7 +126,7 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
       ...(isSplitEnabled && {
         expense_split: members.map((m) => ({
           user_id: m.user_id,
-          percentage: m.expense_split_percentage,
+          percentage: Number(m.expense_split_percentage),
         })),
       }),
     };

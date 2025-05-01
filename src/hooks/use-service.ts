@@ -144,9 +144,11 @@ export function useSettlement<T>(query: {
   year?: string;
   period?: string;
 }): TReturn<T> {
+  const { groupId, year, period } = query;
+
   const { data, error, isLoading, isValidating, mutate } = useSWR(
-    query.groupId ? ["settlement", query.groupId] : null,
-    ([, groupId]) => fetchSettlement(groupId)
+    groupId ? ["settlement", groupId, period, year] : null,
+    ([, id, p, y]) => fetchSettlement(id, { period: p, year: y })
   );
 
   return {

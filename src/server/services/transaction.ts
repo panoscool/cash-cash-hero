@@ -11,8 +11,6 @@ import * as GroupServices from "@/server/services/group";
 import * as SettlementService from "@/server/services/settlement";
 import * as UserService from "@/server/services/user";
 import * as Repository from "../repository/transaction";
-import { TExpense } from "@/lib/types/transaction";
-import dayjs from "dayjs";
 
 export async function createTransaction(userId: string, data: TWithUserId<TransactionSchemaType>) {
   const group = await GroupServices.getGroup(userId, data.group_id);
@@ -32,12 +30,7 @@ export async function createTransaction(userId: string, data: TWithUserId<Transa
   await Repository.create(payload);
 
   // Create settlement if group is shared and transaction is an expense
-  const expenses = await getExpensesByGroupIdAndPeriod(group.id, data.date);
-  await SettlementService.syncSettlementMembers(
-    group.id,
-    dayjs(data.date).format("YYYY-MM"),
-    expenses as unknown as TExpense[]
-  );
+  await SettlementService.syncSettlementMembers(group.id, data.date);
 }
 
 export async function updateTransaction(
@@ -72,12 +65,7 @@ export async function updateTransaction(
   await Repository.updateById(id, payload);
 
   // Update settlement if group is shared and transaction is an expense
-  const expenses = await getExpensesByGroupIdAndPeriod(group.id, data.date);
-  await SettlementService.syncSettlementMembers(
-    group.id,
-    dayjs(data.date).format("YYYY-MM"),
-    expenses as unknown as TExpense[]
-  );
+  await SettlementService.syncSettlementMembers(group.id, data.date);
 }
 
 export async function deleteTransaction(userId: string, id: string) {
@@ -94,12 +82,7 @@ export async function deleteTransaction(userId: string, id: string) {
   await Repository.deleteById(id);
 
   // Update settlement if group is shared and transaction is an expense
-  const expenses = await getExpensesByGroupIdAndPeriod(transaction.group_id, transaction.date);
-  await SettlementService.syncSettlementMembers(
-    transaction.group_id,
-    dayjs(transaction.date).format("YYYY-MM"),
-    expenses as unknown as TExpense[]
-  );
+  await SettlementService.syncSettlementMembers(transaction.group_id, transaction.date);
 }
 
 export async function getTransaction(userId: string, id: string) {
@@ -189,9 +172,7 @@ export async function getTotalAmountPerUserAndPeriod(groupId: string, period?: s
   });
 
   const members = transactions.map((item) => item.user_id);
-
   const users = (await UserService.getUsersByIds(members)) || [];
-
   const userMap = new Map(users.map((user) => [user.id, user]));
 
   // map user detail to transaction
@@ -206,8 +187,4 @@ export async function getTotalAmountPerUserAndPeriod(groupId: string, period?: s
   });
 
   return data;
-}
-
-export async function getExpensesByGroupIdAndPeriod(groupId: string, period: string) {
-  return await Repository.getExpensesByGroupIdAndPeriod(groupId, period);
 }

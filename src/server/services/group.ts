@@ -6,6 +6,7 @@ import { hasAccess } from "@/lib/utils/user";
 import { mapGroupForResponse, mapUserDetailsToGroup } from "@/lib/utils/group";
 import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
 import * as Repository from "../repository/group";
+import * as UserService from "@/server/services/user";
 import { getUsersByEmail, getUsersByIds } from "./user";
 import { DEFAULT_GROUP } from "@/constants";
 
@@ -99,6 +100,7 @@ export async function addOrUpdateMembers(
   groupId: string,
   members: GroupMemberSchemaType[]
 ) {
+  const user = await UserService.getUserById(userId);
   const group = await Repository.getById(groupId);
 
   if (!group) {
@@ -122,13 +124,16 @@ export async function addOrUpdateMembers(
   const users = await getUsersByEmail(emails);
 
   if (!users || users.length === 0) {
-    return { error: "Users with the provided emails do not exist" };
+    throw notFoundError("Users not found");
   }
 
   if (users.length !== members.length) {
     const missingEmails = emails.filter((email) => !users.some((user) => user.email === email));
-
-    return { error: `Users with the following emails do not exist: ${missingEmails.join(", ")}` };
+    if (missingEmails.length > 0) {
+      throw notFoundError(`Users with the following emails not found: ${missingEmails.join(", ")}`);
+    } else {
+      throw badRequestError(`User ${user?.email} is already a member of this group`);
+    }
   }
 
   const emailToUserIdMap = new Map(users.map((user) => [user.email, user.id]));
@@ -137,7 +142,7 @@ export async function addOrUpdateMembers(
     const userId = emailToUserIdMap.get(member.email);
     return {
       user_id: userId as string,
-      expense_split_percentage: member.expense_split_percentage,
+      expense_split_percentage: Number(member.expense_split_percentage),
     };
   });
 

@@ -46,9 +46,12 @@ const NonEditableField = styled(Typography)(({ theme }) => ({
   }),
 }));
 
-const getInitValues = (group?: TGroupExtended, user?: FullUser | undefined) => {
-  if (Array.isArray(group?.members) && group.members.length > 0) {
-    return group.members;
+const getInitValues = (members?: TGroupExtended["members"], user?: FullUser | undefined) => {
+  if (Array.isArray(members) && members.length > 0) {
+    return members.map((m) => ({
+      ...m,
+      expense_split_percentage: String(m.expense_split_percentage),
+    }));
   }
   if (user) {
     return [
@@ -56,7 +59,7 @@ const getInitValues = (group?: TGroupExtended, user?: FullUser | undefined) => {
         name: user?.name || "",
         email: user?.email || "",
         user_id: user?.id || "",
-        expense_split_percentage: 100,
+        expense_split_percentage: "100",
       },
     ];
   }
@@ -72,7 +75,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
   const form = useForm({
     resolver: zodResolver(GroupMembersSchema),
     defaultValues: {
-      members: getInitValues(group, currentUser),
+      members: getInitValues(group?.members, currentUser),
     },
   });
 
@@ -86,7 +89,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
       name: "",
       email: "",
       user_id: "",
-      expense_split_percentage: 0,
+      expense_split_percentage: "0",
     });
   };
 
@@ -95,9 +98,12 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
       addOrUpdateGroupMembersAction(group.id, data.members)
         .then((res) => {
           if (res.status === "SUCCESS") {
-            mutate(`/api/groups`);
+            mutate((key) => {
+              console.log("key", key);
+              return Array.isArray(key) && key.includes("groups");
+            });
             router.push(qs({ form: undefined }), { scroll: false });
-            enqueueSnackbar(res.message, { variant: "error" });
+            enqueueSnackbar(res.message, { variant: "success" });
           }
           if (res.status === "ERROR") {
             enqueueSnackbar(res.message, { variant: "error" });
@@ -163,7 +169,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
                   <InputField
                     type="number"
                     value={value}
-                    disabled={isPending || isGroupOwner(index) || !canEdit}
+                    disabled={isPending || !canEdit}
                     onChange={(e) => onChange(e.target.value)}
                   />
                 )}

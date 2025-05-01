@@ -1,8 +1,10 @@
 "use client";
 
 import { TSettlement, TSettlementExtended } from "@/lib/types/settlements";
+import { handleError } from "@/lib/utils/errors/handle-error";
 import { formatCurrency } from "@/lib/utils/format-number";
 import { getInitials } from "@/lib/utils/text-transform";
+import { updateSettlementAction } from "@/server/actions/settlement";
 import { ExpandLessRounded, ExpandMoreRounded } from "@mui/icons-material";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
@@ -23,7 +25,9 @@ import {
 } from "@mui/material";
 import dayjs from "dayjs";
 import Link from "next/link";
-import { Fragment, useState } from "react";
+import { enqueueSnackbar } from "notistack";
+import { Fragment, useState, useTransition } from "react";
+import { mutate } from "swr";
 
 function FeedbackIcon({ settlement }: { settlement: TSettlement }) {
   const isSameMonth = dayjs(settlement.period).isSame(dayjs(), "month");
@@ -47,12 +51,36 @@ export function SettlementsList({
   currency: string;
 }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
 
   const handleClick = (period: string) => {
     setOpen((prev) => (prev === period ? null : period));
   };
 
   const isOpen = (period: string) => period === open;
+
+  const settleMember = (groupId: string, period: string, userId: string, unsettle: boolean) => {
+    if (!confirm(`Are you sure you want to ${unsettle ? "unsettle" : "settle"} this member?`)) {
+      return;
+    }
+
+    startTransition(() => {
+      updateSettlementAction(groupId, period, userId, unsettle)
+        .then((res) => {
+          if (res.status === "SUCCESS") {
+            mutate((key) => Array.isArray(key) && key.includes("groups"));
+            enqueueSnackbar(res.message, { variant: "success" });
+          }
+          if (res.status === "ERROR") {
+            enqueueSnackbar(res.message, { variant: "error" });
+          }
+        })
+        .catch((err) => {
+          const { message } = handleError(err);
+          enqueueSnackbar(message, { variant: "error" });
+        });
+    });
+  };
 
   return (
     <List>
@@ -83,7 +111,13 @@ export function SettlementsList({
           <Collapse in={isOpen(item.period)} timeout="auto" unmountOnExit>
             <List component="div" disablePadding>
               {item.members.map((member) => (
-                <ListItemButton key={member.user_id}>
+                <ListItemButton
+                  key={member.user_id}
+                  disabled={isPending}
+                  onClick={() =>
+                    settleMember(item.group_id, item.period, member.user_id, member.settled)
+                  }
+                >
                   <ListItemAvatar>
                     <Avatar sizes="small" src={member?.picture || ""}>
                       {getInitials(member?.name)}

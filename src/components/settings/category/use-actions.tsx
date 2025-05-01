@@ -21,7 +21,7 @@ export function useActions() {
 
   const handleResponse = (data: ServerActionResponse) => {
     if (data.status === "SUCCESS") {
-      mutate(`/api/categories`);
+      mutate((key) => Array.isArray(key) && key.includes("categories"));
       router.push(qs({ form: undefined }), { scroll: false });
       enqueueSnackbar(data.message, { variant: "success" });
     }
@@ -33,9 +33,7 @@ export function useActions() {
   const onDeleteCategory = (categoryId: string) => {
     if (!categoryId) return;
 
-    const userConfirm = confirm("Are you sure you want to delete this category?");
-
-    if (!userConfirm) return;
+    if (!confirm("Are you sure you want to delete this category?")) return;
 
     startTransition(() => {
       deleteCategoryAction(categoryId)

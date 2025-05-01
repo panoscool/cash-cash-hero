@@ -17,9 +17,8 @@ export function useActions() {
 
   const handleResponse = (data: ServerActionResponse) => {
     if (data.status === "SUCCESS") {
-      mutate(`/api/groups`);
+      mutate((key) => Array.isArray(key) && key.includes("groups"));
       router.push(qs({ form: undefined }), { scroll: false });
-
       enqueueSnackbar(data.message, { variant: "success" });
     }
     if (data.status === "ERROR") {
@@ -30,11 +29,11 @@ export function useActions() {
   const onDeleteGroup = (groupId: string) => {
     if (!groupId) return;
 
-    const userConfirm = confirm(
-      "Are you sure you want to delete this group and all the associated transactions?"
-    );
-
-    if (!userConfirm) return;
+    if (
+      !confirm("Are you sure you want to delete this group and all the associated transactions?")
+    ) {
+      return;
+    }
 
     startTransition(() => {
       deleteGroupAction(groupId)

@@ -22,8 +22,7 @@ export const GroupMemberSchema = z.object({
   expense_split_percentage: z
     .string()
     .min(0, { message: "Expense split percentage is required" })
-    .max(100, { message: "Expense split percentage should be 0 - 100" })
-    .transform((val) => Number(val)),
+    .max(100, { message: "Expense split percentage should be 0 - 100" }),
 });
 
 export const GroupMembersSchema = z.object({

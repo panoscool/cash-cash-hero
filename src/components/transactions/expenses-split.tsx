@@ -116,6 +116,14 @@ export function ExpensesSplits({ group, transactions }: Props) {
   const handleSettle = () => {
     if (!group) return;
 
+    if (
+      !confirm(
+        `Are you sure you want to ${isSettled ? "unsettle" : "settle"} the period ${formatDate(currentPeriod, "MMMM YYYY")}?`
+      )
+    ) {
+      return;
+    }
+
     const payload = {
       groupId: group?.id,
       period: currentPeriod,

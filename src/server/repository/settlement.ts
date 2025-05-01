@@ -40,20 +40,48 @@ export async function getByGroupIdAndYear(groupId: string, period?: string) {
   return await SettlementModel.find(query).sort({ period: -1 }).lean();
 }
 
-export async function updateById(id: string, updatedBy: string, member: TSettlementMember) {
+export async function updateById(
+  id: string,
+  period: string,
+  member: TSettlementMember,
+  updatedBy: string
+) {
   await dbConnect();
 
   const { user_id, amount, settled } = member;
 
   return await SettlementModel.updateOne(
     {
-      group_id: { $eq: id },
+      _id: { $eq: id },
+      period: { $eq: period },
       "members.user_id": { $eq: user_id },
     },
     {
       $set: {
         "members.$.amount": amount,
         "members.$.settled": settled,
+        updated_by: updatedBy,
+      },
+    }
+  );
+}
+
+export async function updateAllById(
+  id: string,
+  period: string,
+  members: TSettlementMember[],
+  updatedBy: string
+) {
+  await dbConnect();
+
+  return await SettlementModel.updateOne(
+    {
+      _id: { $eq: id },
+      period: { $eq: period },
+    },
+    {
+      $set: {
+        members: members,
         updated_by: updatedBy,
       },
     }

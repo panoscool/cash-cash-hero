@@ -89,8 +89,8 @@ export const HeroSection1 = () => {
       />
       <BackgroundCircle
         sx={{
-          top: "60%",
-          left: "-80px",
+          top: "70%",
+          left: "-70px",
           width: 256,
           height: 256,
           bgcolor: (theme) => alpha(theme.palette.secondary.main, 0.1),

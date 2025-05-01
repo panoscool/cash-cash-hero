@@ -20,7 +20,7 @@ export function useActions(transactionId?: string) {
 
   const handleResponse = (data: ServerActionResponse) => {
     if (data.status === "SUCCESS") {
-      mutate(`/api/transactions`);
+      mutate((key) => Array.isArray(key) && key.includes("transactions"));
       router.push(qs({ form: undefined }), { scroll: false });
       enqueueSnackbar(data.message, { variant: "success" });
     }
@@ -32,9 +32,7 @@ export function useActions(transactionId?: string) {
   const onDeleteTransaction = () => {
     if (!transactionId) return;
 
-    const userConfirmed = confirm(`Are you sure you want to delete this transaction?`);
-
-    if (!userConfirmed) return;
+    if (!confirm(`Are you sure you want to delete this transaction?`)) return;
 
     startTransition(() => {
       deleteTransactionAction(transactionId)

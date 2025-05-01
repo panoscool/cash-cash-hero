@@ -4,7 +4,7 @@ export type GroupType = (typeof GROUP_TYPES)[number];
 
 export type TMember = {
   user_id: string;
-  expense_split_percentage: number;
+  expense_split_percentage: number | string;
 };
 
 export type TGroup = {
