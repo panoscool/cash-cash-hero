@@ -7,6 +7,8 @@ import { mapGroupForResponse, mapUserDetailsToGroup } from "@/lib/utils/group";
 import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
 import * as Repository from "../repository/group";
 import * as UserService from "@/server/services/user";
+import * as TransactionService from "@/server/services/transaction";
+import * as SettlementService from "@/server/services/settlement";
 import { getUsersByEmail, getUsersByIds } from "./user";
 import { DEFAULT_GROUP } from "@/constants";
 
@@ -92,6 +94,8 @@ export async function deleteGroup(userId: string, groupId: string) {
     throw forbiddenError("You are not allowed to delete this group");
   }
 
+  await TransactionService.deleteTransactions(userId, groupId);
+  await SettlementService.deleteSettlements(groupId);
   return await Repository.deleteById(groupId);
 }
 

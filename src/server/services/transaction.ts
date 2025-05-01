@@ -85,6 +85,19 @@ export async function deleteTransaction(userId: string, id: string) {
   await SettlementService.syncSettlementMembers(transaction.group_id, transaction.date);
 }
 
+export async function deleteTransactions(userId: string, groupId: string) {
+  const group = await GroupServices.getGroup(userId, groupId);
+
+  if (!group) {
+    throw notFoundError("Group not found");
+  }
+  if (!hasAccess(userId, [group.user_id])) {
+    throw forbiddenError("You are not allowed to delete this group");
+  }
+
+  await Repository.deleteAllByUserIdAndGroupId(userId, groupId);
+}
+
 export async function getTransaction(userId: string, id: string) {
   const transaction = await Repository.getById(id);
 
@@ -100,8 +113,8 @@ export async function getTransaction(userId: string, id: string) {
   return mapTransactionForResponse(transaction);
 }
 
-export async function getTransactions(userId: string, groupId: string) {
-  const transactions = await Repository.getAllByGroupId(groupId);
+export async function getTransactionsByUserId(userId: string, groupId: string) {
+  const transactions = await Repository.getAllByGroupId(userId, groupId);
 
   return transactions.map(mapTransactionForResponse);
 }

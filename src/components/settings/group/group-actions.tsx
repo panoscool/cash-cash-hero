@@ -21,7 +21,7 @@ export function GroupActions({ group }: { group: TGroup }) {
   const { onDeleteGroup } = useActions();
   const popupState = usePopupState({ variant: "popover", popupId: "group-menu-options" });
   const isShared = group.type === "shared";
-  const isOwner = group.id === user?.id;
+  const isOwner = group.user_id === user?.id;
   const groupId = group.id;
 
   return (

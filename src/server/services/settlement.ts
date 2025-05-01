@@ -118,3 +118,11 @@ export async function syncSettlementMembers(groupId: string, date: string) {
   const members = buildSettlementMembers(expenses as unknown as TExpense[]);
   return Repository.updateAllByGroupIdAndPeriod(groupId, period, members);
 }
+
+export async function deleteSettlements(groupId: string) {
+  const group = await GroupRepository.getById(groupId);
+
+  if (group?.type === "personal") return;
+
+  return await Repository.deleteByGroupId(groupId);
+}

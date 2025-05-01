@@ -28,6 +28,14 @@ export async function deleteById(id: string) {
   return await TransactionModel.deleteOne(GET_BY_ID(id));
 }
 
+export async function deleteAllByUserIdAndGroupId(userId: string, groupId: string) {
+  await dbConnect();
+  return await TransactionModel.deleteMany({
+    user_id: { $eq: userId },
+    group_id: { $eq: groupId },
+  });
+}
+
 export async function getById(id: string) {
   await dbConnect();
   return await TransactionModel.findOne(GET_BY_ID(id));
@@ -40,11 +48,10 @@ export async function getAllByUserId(userId: string) {
   return await TransactionModel.find(query);
 }
 
-export async function getAllByGroupId(groupId: string) {
+export async function getAllByGroupId(userId: string, groupId: string) {
   await dbConnect();
-  const query = { group_id: { $eq: groupId } };
 
-  return await TransactionModel.find(query);
+  return await TransactionModel.find({ user_id: { $eq: userId }, group_id: { $eq: groupId } });
 }
 
 export async function updateCategoryInTransactions(
