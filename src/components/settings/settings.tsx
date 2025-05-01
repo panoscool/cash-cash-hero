@@ -2,6 +2,12 @@
 
 import { TabPanel, TabPanelContent } from "@/components/tab-panel";
 import { useQs } from "@/hooks/use-qs";
+import {
+  CategoryRounded,
+  PersonRounded,
+  StorageRounded,
+  WorkspacesRounded,
+} from "@mui/icons-material";
 import { Box } from "@mui/material";
 import { alpha, styled } from "@mui/material/styles";
 import { useRouter } from "next/navigation";
@@ -10,6 +16,7 @@ import { Groups } from "./group/groups";
 import { ProfileImage } from "./profile/profile-image/profile-image";
 import { ProfileForm } from "./profile/profile-name-email/profile-name-email";
 import { ProfilePasswordForm } from "./profile/profile-password/profile-password";
+import { DangerZone } from "./danger-zone/danger-zone";
 
 const TabsBg = styled(Box)(({ theme }) => ({
   marginTop: theme.spacing(4),
@@ -27,6 +34,7 @@ const tabs = [
     key: "profile",
     value: 0,
     label: "Profile",
+    icon: <PersonRounded fontSize="small" />,
     content: (
       <>
         <ProfileImage />
@@ -35,8 +43,27 @@ const tabs = [
       </>
     ),
   },
-  { key: "groups", value: 1, label: "Groups", content: <Groups /> },
-  { key: "categories", value: 2, label: "Categories", content: <Categories /> },
+  {
+    key: "groups",
+    value: 1,
+    label: "Groups",
+    icon: <WorkspacesRounded fontSize="small" />,
+    content: <Groups />,
+  },
+  {
+    key: "categories",
+    value: 2,
+    label: "Categories",
+    icon: <CategoryRounded fontSize="small" />,
+    content: <Categories />,
+  },
+  {
+    key: "data",
+    value: 3,
+    label: "Data",
+    icon: <StorageRounded fontSize="small" />,
+    content: <DangerZone />,
+  },
 ];
 
 export default function Settings() {

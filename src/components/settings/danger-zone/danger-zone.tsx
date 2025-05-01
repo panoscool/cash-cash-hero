@@ -1,0 +1,52 @@
+import { Alert, Button, Card, Typography } from "@mui/material";
+import { styled } from "@mui/material/styles";
+import { ConfirmDialog } from "./confirm-dialog";
+import { useState } from "react";
+
+const CardBox = styled(Card)(({ theme }) => ({
+  paddingBlock: theme.spacing(4),
+  paddingInline: theme.spacing(2),
+  marginBottom: theme.spacing(2),
+  border: `1px solid ${theme.palette.error.main}`,
+}));
+
+const warningList = [
+  "Your profile information",
+  "Any data you've created or uploaded",
+  "All your groups, categories, and transactions",
+];
+
+export const DangerZone = () => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <CardBox variant="outlined">
+      <div>
+        <Typography variant="h5" fontWeight="bold" color="error.main">
+          Danger Zone
+        </Typography>
+        <Typography mb={2}>Permanently delete your account and all associated data.</Typography>
+        <Typography color="text.secondary" mb={3}>
+          When you delete your account, all of your data will be permanently removed. This action
+          cannot be undone.
+        </Typography>
+      </div>
+
+      <Alert severity="warning" sx={{ mb: 3 }}>
+        Warning: This will immediately delete:
+        <ul>
+          {warningList.map((item, index) => (
+            <Typography key={index} component="li">
+              {item}
+            </Typography>
+          ))}
+        </ul>
+      </Alert>
+
+      <Button variant="contained" color="error" onClick={() => setOpen(true)}>
+        Delete my account
+      </Button>
+      <ConfirmDialog open={open} onClose={() => setOpen(false)} />
+    </CardBox>
+  );
+};
