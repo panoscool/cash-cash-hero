@@ -55,7 +55,7 @@ export class OAuthClient<T> {
   }
 
   private get redirectUrl() {
-    return new URL(`/api/auth/callback/${this.provider}`, env.BASE_URL);
+    return new URL(`/api/auth/callback/${this.provider}`, env.NEXT_PUBLIC_BASE_URL);
   }
 
   createAuthUrl(cookies: Pick<Cookies, "set">) {

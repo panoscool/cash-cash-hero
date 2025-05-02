@@ -4,7 +4,7 @@ import { env } from "@/config/env";
 import { sendViaResend } from "@/config/event";
 
 export async function sendResetPasswordTokenEmail(email: string, token: string) {
-  const link = `${env.BASE_URL}/reset-password?token=${token}`;
+  const link = `${env.NEXT_PUBLIC_BASE_URL}/reset-password?token=${token}`;
 
   await sendViaResend({
     to: email,

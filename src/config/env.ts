@@ -4,7 +4,6 @@ export const isDevelopment = process.env.NODE_ENV === "development";
 
 export const env = z
   .object({
-    BASE_URL: z.string().min(1),
     MONGODB_URI: z.string().min(1),
     RESEND_API_KEY: z.string().min(1),
     RESEND_SENDER_EMAIL: z.string().email(),
@@ -15,5 +14,6 @@ export const env = z
     REDIS_TOKEN: z.string().min(1),
     GOOGLE_CLIENT_ID: z.string().min(1),
     GOOGLE_CLIENT_SECRET: z.string().min(1),
+    NEXT_PUBLIC_BASE_URL: z.string().min(1),
   })
   .parse(process.env);
