@@ -8,6 +8,7 @@ import { ExitToAppOutlined, PersonOutline, SettingsOutlined } from "@mui/icons-m
 import { Avatar, Button, Divider, Menu, MenuItem, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
 import { styled } from "@mui/material/styles";
+import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 
@@ -64,6 +65,15 @@ const LinkWrapper = styled(Link)(({ theme }) => ({
       color: "rgba(255, 255, 255, 0.54)",
     },
   }),
+}));
+
+const BuyMeACoffee = styled("a")(({ theme }) => ({
+  display: "flex",
+  gap: theme.spacing(2),
+  justifyContent: "space-between",
+  alignItems: "center",
+  minWidth: 200,
+  textDecoration: "none",
 }));
 
 type Props = {
@@ -129,6 +139,17 @@ const UserMenu = ({ user, onClose }: Props) => {
           </ItemWrapper>
         </MenuItem>
         <Divider />
+        <MenuItem onClick={handleClose}>
+          <BuyMeACoffee href="https://buymeacoffee.com/panoscool" target="_blank">
+            <Typography color="text.primary">Buy me a coffee</Typography>
+            <Image
+              alt="Buy me a coffee"
+              src="/images/bmc-logo-no-background.png"
+              width={20}
+              height={20}
+            />
+          </BuyMeACoffee>
+        </MenuItem>
         <MenuItem onClick={handleClose}>
           <LinkWrapper href="/settings">
             <Typography color="text.primary">Settings</Typography>
