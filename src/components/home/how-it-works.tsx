@@ -40,7 +40,7 @@ export const HowItWorksSection = () => {
 
         <TabPanelContent value={value} index={0}>
           <HowItWorksPanel
-            imageSrc="/tab-1.png"
+            imageSrc="tab-1"
             title="Effortlessly track your expenses"
             subtitle="Add expenses on the go with our web-based app. Categorize and keep
               everything organized in one place."
@@ -48,7 +48,7 @@ export const HowItWorksSection = () => {
         </TabPanelContent>
         <TabPanelContent value={value} index={1}>
           <HowItWorksPanel
-            imageSrc="/tab-2.png"
+            imageSrc="tab-2"
             title="Split expenses fairly with anyone"
             subtitle="Share expenses with roommates, family, or friends and split costs based on
                 percentages."
@@ -56,14 +56,14 @@ export const HowItWorksSection = () => {
         </TabPanelContent>
         <TabPanelContent value={value} index={2}>
           <HowItWorksPanel
-            imageSrc="/tab-3.png"
+            imageSrc="tab-3"
             title="Convert across different currencies"
             subtitle="Handle income and expenses in multiple currencies, with simple conversion options."
           />
         </TabPanelContent>
         <TabPanelContent value={value} index={3}>
           <HowItWorksPanel
-            imageSrc="/tab-4.png"
+            imageSrc="tab-4"
             title="Gain insights with analytics"
             subtitle="Visualize your spending patterns and identify areas for improvement."
           />

@@ -5,6 +5,7 @@ import FAQSection from "@/components/home/faq";
 import { FeaturesSection } from "@/components/home/features";
 import { HeroSection1 } from "@/components/home/hero-1";
 import { HowItWorksSection } from "@/components/home/how-it-works";
+import { Logo } from "@/components/layout/logo";
 import ThemeModeSwitcher from "@/components/theme-mode/theme-mode-switcher";
 import { Box, Button, Typography } from "@mui/material";
 import MuiAppBar from "@mui/material/AppBar";
@@ -84,10 +85,8 @@ export default function LandingPage() {
     <BoxContainer>
       <AppBar position="sticky" elevation={0}>
         <Toolbar sx={{ gap: 2 }}>
-          <Typography variant="h6" component="div" color="text.primary" sx={{ flexGrow: 1 }}>
-            💰 CCH
-          </Typography>
-
+          <Logo />
+          <Box sx={{ flexGrow: 1 }} />
           <Box sx={{ display: "flex", gap: 2 }}>
             {links.map((link) => (
               <Button key={link.href} variant={link.variant} component={Link} href={link.href}>
@@ -109,10 +108,22 @@ export default function LandingPage() {
       <Box sx={{ bgcolor: "background.paper" }}>
         <Footer>
           <Box sx={{ textAlign: { xs: "center", md: "left" } }}>
-            <Typography variant="h6" fontWeight="bold">
-              💰 Cash Cash Hero
-            </Typography>
-            <Typography color="text.secondary">Manage your finances in one simple app.</Typography>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                flexDirection: { xs: "column", md: "row" },
+              }}
+            >
+              <Logo />
+              <div>
+                <Typography variant="h6" fontWeight="bold">
+                  Cash Cash Hero
+                </Typography>
+                <Typography color="text.secondary">Take control of your finances.</Typography>
+              </div>
+            </Box>
           </Box>
           <div>
             <ThemeModeSwitcher type="icons" />

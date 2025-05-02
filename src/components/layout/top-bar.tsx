@@ -9,9 +9,9 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Toolbar from "@mui/material/Toolbar";
-import Typography from "@mui/material/Typography";
 import { styled } from "@mui/material/styles";
 import Link from "next/link";
+import { Logo } from "./logo";
 import { drawerWidth } from "./sidebar/drawer";
 
 interface AppBarProps extends MuiAppBarProps {
@@ -57,7 +57,7 @@ export function TopBar() {
         >
           <MenuIcon />
         </IconButton>
-        <Box flexGrow={1}>{!drawerOpen && <Typography fontSize={24}>💰</Typography>}</Box>
+        <Box flexGrow={1}>{!drawerOpen && <Logo />}</Box>
 
         <Button
           disableElevation

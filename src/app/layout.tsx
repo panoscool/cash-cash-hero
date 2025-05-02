@@ -20,13 +20,6 @@ export const metadata: Metadata = {
   title: "Cash Cash Hero",
   description: "A simple and effective financial management app.",
   keywords: ["cash", "hero", "finance management", "expenses", "income", "budget"],
-  icons: [
-    {
-      rel: "icon",
-      type: "image/svg+xml",
-      url: "/favicon.svg",
-    },
-  ],
 };
 
 export default function RootLayout({
@@ -36,6 +29,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={roboto.variable} suppressHydrationWarning>
+      <head>
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+        <link rel="manifest" href="/site.webmanifest" />
+      </head>
       <body>
         <AppRouterCacheProvider>
           <InitColorSchemeScript attribute="class" />

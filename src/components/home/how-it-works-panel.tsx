@@ -15,7 +15,7 @@ const Picture = styled(Image)(({ theme }) => ({
 type Props = {
   title: string;
   subtitle: string;
-  imageSrc?: string;
+  imageSrc: string;
 };
 
 export const HowItWorksPanel = ({ title, subtitle, imageSrc }: Props) => {
@@ -45,8 +45,8 @@ export const HowItWorksPanel = ({ title, subtitle, imageSrc }: Props) => {
         }}
       >
         <Picture
-          alt="window"
-          src={imageSrc || "/window.svg"}
+          alt={title}
+          src={`/images/${imageSrc}.png`}
           fill
           style={{ objectFit: "contain" }}
         />

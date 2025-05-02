@@ -8,7 +8,7 @@ import MuiDrawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import { styled } from "@mui/material/styles";
 import { useEffect, useState } from "react";
-import { Title } from "./title";
+import { Logo } from "../logo";
 
 export const drawerWidth = 240;
 
@@ -26,6 +26,7 @@ const DrawerHeader = styled("div")(({ theme }) => ({
   display: "flex",
   alignItems: "center",
   padding: theme.spacing(0, 1),
+  paddingLeft: theme.spacing(2),
   // necessary for content to be below app bar
   ...theme.mixins.toolbar,
   justifyContent: "space-between",
@@ -63,9 +64,7 @@ export function SideDrawer({ children }: { children: React.ReactNode }) {
       onClose={(e: React.MouseEvent) => toggleDrawer(e)}
     >
       <DrawerHeader>
-        <Box p={1.5}>
-          <Title />
-        </Box>
+        <Logo />
 
         <IconButton aria-label="close drawer" onClick={toggleDrawer}>
           <ChevronLeftIcon />
