@@ -28,7 +28,7 @@ export function TabPanelContent(props: TabPanelContentProps) {
 type TabPanelProps = {
   value: number;
   onChange: (event: React.SyntheticEvent, newValue: number) => void;
-  tabs: { value: number; label: string; icon: React.JSX.Element }[];
+  tabs: { value: number; label: string; icon?: React.JSX.Element }[];
 };
 
 export function a11yProps(index: number) {
