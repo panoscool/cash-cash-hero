@@ -46,7 +46,7 @@ export default function RootLayout({
         </AppRouterCacheProvider>
 
         <Analytics />
-        <GoogleAnalytics gaId="G-62X7QWCRJE" />
+        <GoogleAnalytics gaId="G-1M6Q9MHK17" />
       </body>
     </html>
   );
