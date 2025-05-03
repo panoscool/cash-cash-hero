@@ -83,7 +83,7 @@ const Footer = styled("footer")(({ theme }) => ({
 export default function LandingPage() {
   return (
     <BoxContainer>
-      <AppBar position="sticky" elevation={0}>
+      <AppBar position="fixed" elevation={0}>
         <Toolbar sx={{ gap: 2 }}>
           <Logo />
           <Box sx={{ flexGrow: 1 }} />
@@ -96,6 +96,20 @@ export default function LandingPage() {
           </Box>
         </Toolbar>
       </AppBar>
+
+      <Typography
+        sx={{
+          marginTop: "64px",
+          textAlign: "center",
+          backgroundColor: "black",
+          color: "white",
+          padding: 1,
+        }}
+      >
+        Coming soon! Cash Cash Hero is currently in development. Stay tuned for updates!
+      </Typography>
+
+      {/* <Box sx={{ marginTop: "64px" }} /> */}
 
       <HeroSection1 />
 
