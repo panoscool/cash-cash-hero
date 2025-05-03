@@ -12,6 +12,7 @@ import * as GroupRepository from "../repository/group";
 import * as TxtRepository from "../repository/transaction";
 import { getUsersByIds } from "./user";
 import { TSettle } from "@/lib/types/settlements";
+import { hasSplits } from "@/lib/utils/group";
 
 export async function getSettlements(userId: string, groupId: string, period: string) {
   const group = await GroupServices.getGroup(userId, groupId);
@@ -111,7 +112,7 @@ export async function updateSettlementMembers(data: TSettle) {
 export async function syncSettlementMembers(groupId: string, date: string) {
   const group = await GroupRepository.getById(groupId);
 
-  if (group?.type === "personal") return;
+  if (group?.type === "personal" || !hasSplits(group?.members)) return;
 
   const period = dayjs(date).format("YYYY-MM");
   const expenses = await TxtRepository.getExpensesByGroupIdAndPeriod(groupId, period);

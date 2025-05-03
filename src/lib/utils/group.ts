@@ -1,7 +1,7 @@
-import { TGroup, TGroupExtended, TMemberExtended } from "@/lib/types/group";
-import { IGroup } from "@/server/models/group";
-import { TUser } from "@/lib/types/user";
 import { GroupSchemaType } from "@/lib/schema/group";
+import { TGroup, TGroupExtended, TMember, TMemberExtended } from "@/lib/types/group";
+import { TUser } from "@/lib/types/user";
+import { IGroup } from "@/server/models/group";
 
 export const mapGroupToFormValues = (group: TGroup): GroupSchemaType => ({
   name: group.name,
@@ -43,19 +43,25 @@ export const mapUserDetailsToGroup = (group: TGroup, users: TUser[]): TGroupExte
   };
 };
 
-export const getSplitMembers = (members?: TMemberExtended[] | null): TMemberExtended[] => {
-  if (!members) return [];
-  return members.filter((member) => Number(member.expense_split_percentage) > 0);
-};
-
-export function isGroupExtended(group: TGroup | TGroupExtended): group is TGroupExtended {
-  return (
-    "members" in group &&
-    !!group.members &&
-    Array.isArray(group.members) &&
-    group.members.length > 0
-  );
+export function isGroupExtended(group: TGroup | TGroupExtended | null): group is TGroupExtended {
+  return Array.isArray(group?.members) && group.members.length > 0;
 }
 
-export const isExtendedMember = (member: unknown): member is TMemberExtended =>
-  typeof member === "object" && member !== null && "name" in member;
+export function isMemberExtended(member?: TMember): member is TMemberExtended {
+  return typeof member === "object" && member !== null && "name" in member;
+}
+
+export function areMembersExtended(members: TMember[]): members is TMemberExtended[] {
+  return members.length > 0 && members.every(isMemberExtended);
+}
+
+export function getSplitMembers(members?: TMemberExtended[] | null): TMemberExtended[] {
+  if (!members) return [];
+  return members.filter((member) => Number(member.expense_split_percentage) > 0);
+}
+
+export function hasSplits(members?: TMember[] | TMemberExtended[] | null): boolean {
+  if (!Array.isArray(members)) return false;
+
+  return members.filter((member) => Number(member.expense_split_percentage) > 0).length > 1;
+}

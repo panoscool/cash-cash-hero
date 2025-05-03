@@ -5,6 +5,7 @@ import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import { ThemeProvider } from "@mui/material/styles";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import theme from "../theme";
@@ -47,6 +48,7 @@ export default function RootLayout({
         </AppRouterCacheProvider>
 
         <Analytics />
+        <SpeedInsights />
         <GoogleAnalytics gaId="G-1M6Q9MHK17" />
       </body>
     </html>

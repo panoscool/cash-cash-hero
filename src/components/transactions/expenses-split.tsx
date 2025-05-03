@@ -2,13 +2,13 @@
 
 import { useSettlement } from "@/hooks/use-service";
 import { TGroupExtended } from "@/lib/types/group";
-import { TSettlement } from "@/lib/types/settlements";
+import { Split, TSettlement } from "@/lib/types/settlements";
 import { TTransactionGrouped } from "@/lib/types/transaction";
-import { getEnrichedSplits, Split } from "@/lib/utils/calculations/calculate-expenses-split";
+import { getEnrichedSplits } from "@/lib/utils/calculations/calculate-expenses-split";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { formatCurrency } from "@/lib/utils/format-number";
 import { getSplitMembers } from "@/lib/utils/group";
-import { isPeriodSettled } from "@/lib/utils/settlement";
+import { getSplitShares, isPeriodSettled } from "@/lib/utils/settlement";
 import { getInitials } from "@/lib/utils/text-transform";
 import { updateSettlementsAction } from "@/server/actions/settlement";
 import { ExpandMoreRounded } from "@mui/icons-material";
@@ -154,8 +154,7 @@ export function ExpensesSplits({ group, transactions }: Props) {
     members: group?.members || [],
   });
 
-  const receivers = splits.filter((split) => split.amount > 0); // The users should receive money
-  const payers = splits.filter((split) => split.amount < 0); // The users should pay money
+  const { receivers, payers } = getSplitShares(splits);
 
   return (
     <Accordion>

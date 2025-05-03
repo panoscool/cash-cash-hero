@@ -1,7 +1,6 @@
-import { TMemberExtended } from "@/lib/types/group";
-import { TExpense, TSplitResult, TTransactionGrouped } from "@/lib/types/transaction";
+import { EnrichedReturn, SplitParams, TSettlementMember } from "@/lib/types/settlements";
+import { TExpense, TSplitResult } from "@/lib/types/transaction";
 import { mapUserNameToSplits } from "../transaction";
-import { TSettlementMember } from "@/lib/types/settlements";
 
 /**
  * Calculate the overall expense split among users.
@@ -30,25 +29,7 @@ export function calculateExpensesSplit(expenses: TExpense[]): TSplitResult {
   return results;
 }
 
-export type Split = {
-  user_id: string;
-  name: string;
-  amount: number;
-  picture: string | null;
-  last_expense: string;
-};
-
-type Params = {
-  transactions: TTransactionGrouped[];
-  members: TMemberExtended[];
-};
-
-type EnrichedReturn = {
-  expenses: TExpense[];
-  splits: Split[];
-};
-
-export function getEnrichedSplits({ transactions, members }: Params): EnrichedReturn {
+export function getEnrichedSplits({ transactions, members }: SplitParams): EnrichedReturn {
   const expenses = transactions
     .flatMap((t) => t.transactions)
     .filter((t) => t.type === "expense") as TExpense[];

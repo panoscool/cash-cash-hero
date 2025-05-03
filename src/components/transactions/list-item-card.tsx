@@ -6,7 +6,7 @@ import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { TTransactionGrouped } from "@/lib/types/transaction";
 import { stringToColorRGBA } from "@/lib/utils/colors";
 import { formatCurrency } from "@/lib/utils/format-number";
-import { isExtendedMember } from "@/lib/utils/group";
+import { isMemberExtended } from "@/lib/utils/group";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { InfoOutlined } from "@mui/icons-material";
 import { Stack, Tooltip } from "@mui/material";
@@ -76,7 +76,7 @@ export const ListItemCard = ({ transactionGroup, group }: Props) => {
 
   const getUserName = (userId: string): string => {
     const member = group?.members?.find((m) => m.user_id === userId);
-    return isExtendedMember(member) ? member.name : "Unknown";
+    return isMemberExtended(member) ? member.name : "Unknown";
   };
 
   return (

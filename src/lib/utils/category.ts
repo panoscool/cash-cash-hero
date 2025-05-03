@@ -1,6 +1,6 @@
 import { DEFAULT_CATEGORIES } from "@/constants";
 import { CategorySchemaType } from "@/lib/schema/category";
-import { TCategory } from "@/lib/types/category";
+import { GroupedCategories, TCategory } from "@/lib/types/category";
 import { ICategory } from "@/server/models/category";
 
 export const mapCategoryToFormValues = (category: TCategory): CategorySchemaType => ({
@@ -31,4 +31,14 @@ export const sortedCategories = (categories: TCategory[] = []) => {
 
     return normalizedA - normalizedB;
   });
+};
+
+export const getGroupedCategories = (categories: TCategory[] = []) => {
+  return categories.reduce((acc, category) => {
+    if (!acc[category.type]) {
+      acc[category.type] = [];
+    }
+    acc[category.type].push(category);
+    return acc;
+  }, {} as GroupedCategories);
 };

@@ -9,3 +9,7 @@ export type TCategory = {
   created_at: string;
   updated_at: string;
 };
+
+export type GroupedCategories = {
+  [key in EntryType]: TCategory[];
+};

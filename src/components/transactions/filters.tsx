@@ -3,9 +3,9 @@
 import { ENTRY_TYPES } from "@/constants";
 import { useQs } from "@/hooks/use-qs";
 import { TCategory } from "@/lib/types/category";
-import { EntryType } from "@/lib/types/common";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
-import { getSplitMembers } from "@/lib/utils/group";
+import { getGroupedCategories, sortedCategories } from "@/lib/utils/category";
+import { getSplitMembers, hasSplits, isGroupExtended } from "@/lib/utils/group";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { FilterListRounded, SearchRounded } from "@mui/icons-material";
 import { Drawer } from "@mui/material";
@@ -23,7 +23,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Emoji } from "../emoji";
 import { InputField } from "../form-fields/input-field";
-import { sortedCategories } from "@/lib/utils/category";
 
 const DrawerContent = styled(Box)(({ theme }) => ({
   display: "flex",
@@ -39,7 +38,7 @@ const DrawerContent = styled(Box)(({ theme }) => ({
 }));
 
 type Props = {
-  group: TGroup | null;
+  group: TGroup | TGroupExtended | null;
   categories: TCategory[];
   search: string;
   setSearch: React.Dispatch<React.SetStateAction<string>>;
@@ -50,10 +49,6 @@ type Filter = {
   member: string[];
   type: string[];
   category: string[];
-};
-
-type GroupedCategories = {
-  [key in EntryType]: TCategory[];
 };
 
 const isArray = (value: unknown): value is string[] => Array.isArray(value);
@@ -102,15 +97,9 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
     setIsDrawerOpen(false);
   };
 
-  const groupedCategories = categories.reduce((acc, category) => {
-    if (!acc[category.type]) {
-      acc[category.type] = [];
-    }
-    acc[category.type].push(category);
-    return acc;
-  }, {} as GroupedCategories);
-
-  const members = getSplitMembers(group?.members as TGroupExtended["members"]);
+  const groupedCategories = getGroupedCategories(categories);
+  const members = isGroupExtended(group) ? getSplitMembers(group.members) : [];
+  const shouldShowMembers = isGroupExtended(group) && hasSplits(group.members);
 
   return (
     <Box mt={3} mb={2}>
@@ -158,7 +147,7 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
               onChange={(date) => onFiltersChange("period", dayjs(date).format("YYYY-MM"))}
             />
 
-            {members.length > 0 && (
+            {shouldShowMembers && (
               <>
                 <Typography pt={3}>Members</Typography>
                 <FormGroup>

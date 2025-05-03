@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { TSettlement, TSettlementExtended } from "../types/settlements";
+import { Split, TSettlement, TSettlementExtended } from "../types/settlements";
 import { FullUser } from "../auth/current-user";
 
 export function isPeriodSettled(settlements: TSettlement[] = [], period: string | null): boolean {
@@ -22,4 +22,11 @@ export const mapUserNameToSettlements = (
       email: userMap.get(member.user_id)?.email || "",
     })),
   }));
+};
+
+export const getSplitShares = (splits: Split[]) => {
+  const receivers = splits.filter((split) => split.amount > 0); // The users should receive money
+  const payers = splits.filter((split) => split.amount < 0); // The users should pay money
+
+  return { receivers, payers };
 };

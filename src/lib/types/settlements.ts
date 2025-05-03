@@ -1,3 +1,6 @@
+import { TMemberExtended } from "./group";
+import { TExpense, TTransactionGrouped } from "./transaction";
+
 export type TSettlementMember = {
   user_id: string;
   amount: number;
@@ -39,4 +42,22 @@ export type TSettle = {
   period: string;
   settledUserIds: string[];
   unsettle?: boolean;
+};
+
+export type Split = {
+  user_id: string;
+  name: string;
+  amount: number;
+  picture: string | null;
+  last_expense: string;
+};
+
+export type SplitParams = {
+  transactions: TTransactionGrouped[];
+  members: TMemberExtended[];
+};
+
+export type EnrichedReturn = {
+  expenses: TExpense[];
+  splits: Split[];
 };
