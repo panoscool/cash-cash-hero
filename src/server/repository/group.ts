@@ -35,7 +35,7 @@ export async function getById(id: string) {
   return await GroupModel.findOne(GET_BY_ID(id));
 }
 
-export async function getAllByUserId(userId: string) {
+export async function getAllByUserId(userId: string, active?: boolean) {
   await dbConnect();
   return await GroupModel.find({
     $or: [
@@ -44,6 +44,7 @@ export async function getAllByUserId(userId: string) {
         $and: [{ members: { $elemMatch: { user_id: userId } } }, { type: { $eq: "shared" } }],
       },
     ],
+    ...(active !== undefined ? { active } : {}),
   });
 }
 

@@ -12,8 +12,8 @@ import * as SettlementService from "@/server/services/settlement";
 import { getUsersByEmail, getUsersByIds } from "./user";
 import { DEFAULT_GROUP } from "@/constants";
 
-export async function getGroups(userId: string) {
-  const data = await Repository.getAllByUserId(userId);
+export async function getGroups(userId: string, active?: boolean) {
+  const data = await Repository.getAllByUserId(userId, active);
   const userIds = data.map((group) => group.user_id);
   const membersIds = data.flatMap((group) => group.members?.map((member) => member.user_id)) || [];
   const combinedIds = [...userIds, ...membersIds].filter((id): id is string => id !== undefined);

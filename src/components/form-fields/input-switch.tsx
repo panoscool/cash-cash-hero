@@ -14,6 +14,7 @@ const CardSwitch = styled(Card)(({ theme }) => ({
   paddingBlock: theme.spacing(0.25),
   backgroundColor: "transparent",
   borderColor: theme.palette.grey[700],
+  borderRadius: theme.shape.borderRadius,
 
   "&:hover": {
     borderColor: theme.palette.grey[300],

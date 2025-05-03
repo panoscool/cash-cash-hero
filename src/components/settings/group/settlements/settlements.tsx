@@ -37,7 +37,7 @@ export function Settlements({ group }: { group: TGroupExtended }) {
 
   return (
     <Box>
-      <Typography mb={3}>
+      <Typography sx={{ mb: 3 }}>
         See the status of your monthly expense settlements in one place.
       </Typography>
 

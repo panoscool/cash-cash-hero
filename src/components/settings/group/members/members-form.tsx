@@ -135,9 +135,9 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
         </Alert>
       )}
 
-      <Typography mb={3}>
-        Manage your group members and set how expenses are split between them. The total percentage
-        must equal 100%.
+      <Typography color="text.secondary" sx={{ mb: 3 }}>
+        Manage your group members and define how expenses are split among them. To enable splitting,
+        at least two members must participate, and the total percentage must equal 100%.
       </Typography>
 
       <form autoComplete="off" onSubmit={form.handleSubmit(onSubmit)}>

@@ -10,13 +10,14 @@ import GroupsTable from "./groups-table";
 import { MembersForm } from "./members/members-form";
 import Loading from "@/components/loading";
 import { Settlements } from "./settlements/settlements";
+import { Empty } from "@/components/empty";
 
 export function Groups() {
   const { qs, query } = useQs();
   const groupId = parseFormQuery(query).id;
 
-  const { data: groups } = useGroups();
-  const { data: group, isLoading } = useGroup({ groupId, extended: true });
+  const { data: groups, isLoading } = useGroups();
+  const { data: group, isLoading: loadingGroup } = useGroup({ groupId, extended: true });
 
   return (
     <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
@@ -25,7 +26,9 @@ export function Groups() {
           <Typography variant="h5" fontWeight="bold">
             Groups
           </Typography>
-          <Typography mb={2}>Manage your groups and their members.</Typography>
+          <Typography sx={{ mb: 2 }}>
+            Manage your groups, members, and settlement splits.
+          </Typography>
         </div>
 
         <Button
@@ -33,23 +36,26 @@ export function Groups() {
           component={Link}
           href={qs({ form: "group" })}
           startIcon={<AddRounded />}
+          sx={{ paddingBlock: "7px" }}
         >
           New
         </Button>
       </Stack>
 
-      <GroupsTable groups={groups} />
+      <Empty loading={isLoading} title="No groups found" hasData={!!groups?.length} sx={{ mt: 2 }}>
+        <GroupsTable groups={groups} />
+      </Empty>
 
       <FormDialog form="group" title="Create group">
-        {isLoading ? <Loading /> : <GroupForm group={group} />}
+        {loadingGroup ? <Loading /> : <GroupForm group={group} />}
       </FormDialog>
 
       <FormDialog title="Members" form="members">
-        {isLoading ? <Loading /> : <MembersForm group={group} />}
+        {loadingGroup ? <Loading /> : <MembersForm group={group} />}
       </FormDialog>
 
       <FormDialog title="Settlements" form="settlements">
-        <Settlements group={group} />
+        {loadingGroup ? <Loading /> : <Settlements group={group} />}
       </FormDialog>
     </Card>
   );

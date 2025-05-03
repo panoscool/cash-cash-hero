@@ -13,14 +13,15 @@ import { CategoryForm } from "./form";
 import { useState } from "react";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { EntryType } from "@/lib/types/common";
+import { Empty } from "@/components/empty";
 
 export function Categories() {
   const { qs, query } = useQs();
   const [type, setType] = useState<EntryType>("expense");
   const categoryId = parseFormQuery(query).id;
 
-  const { data: categories } = useCategories(type);
-  const { data: category, isLoading } = useCategory(categoryId);
+  const { data: categories, isLoading } = useCategories(type);
+  const { data: category, isLoading: loadingCategory } = useCategory(categoryId);
 
   return (
     <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
@@ -36,8 +37,9 @@ export function Categories() {
           <Typography variant="h5" fontWeight="bold">
             Categories
           </Typography>
-          <Typography mb={2}>Manage your categories for expenses and income.</Typography>
+          <Typography sx={{ mb: 2 }}>Manage your categories for expenses and income.</Typography>
         </div>
+
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
           <Box sx={{ marginRight: { xs: "auto" } }}>
             <InputSelect
@@ -57,16 +59,24 @@ export function Categories() {
             component={Link}
             href={qs({ form: "category" })}
             startIcon={<AddRounded />}
+            sx={{ paddingBlock: "7px" }}
           >
             New
           </Button>
         </Box>
       </Stack>
 
-      <CategoriesList categories={sortedCategories(categories)} />
+      <Empty
+        loading={isLoading}
+        title="No categories found"
+        hasData={!!categories?.length}
+        sx={{ mt: 2 }}
+      >
+        <CategoriesList categories={sortedCategories(categories)} />
+      </Empty>
 
       <FormDialog form="category" title="Create category">
-        {isLoading ? <Loading /> : <CategoryForm category={category} />}
+        {loadingCategory ? <Loading /> : <CategoryForm category={category} />}
       </FormDialog>
     </Card>
   );

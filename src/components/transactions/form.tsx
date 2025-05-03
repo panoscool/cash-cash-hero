@@ -84,7 +84,7 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
 
   const formValues = form.watch();
 
-  const { data: groups } = useGroups();
+  const { data: groups } = useGroups({ active: true });
   const { data: categories } = useCategories(formValues.type);
   const { data: group } = useGroup({ groupId: formValues.group_id, extended: true });
   const { data: exchange } = useCurrencyExchange(formValues?.original_currency, group?.currency);

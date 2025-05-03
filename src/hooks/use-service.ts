@@ -18,8 +18,10 @@ type TReturn<T> = {
   mutate: KeyedMutator<T>;
 };
 
-export function useGroups(): TReturn<TGroup[]> {
-  const { data, error, isLoading, isValidating, mutate } = useSWR(["groups"], fetchGroups);
+export function useGroups(params?: { active?: boolean }): TReturn<TGroup[]> {
+  const { data, error, isLoading, isValidating, mutate } = useSWR(["groups", params], ([, p]) =>
+    fetchGroups({ active: p?.active })
+  );
 
   return {
     data: data?.data,

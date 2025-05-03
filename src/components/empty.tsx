@@ -21,18 +21,18 @@ const EmptyBox = styled(Box)(({ theme }) => ({
   justifyContent: "center",
   alignItems: "center",
   gap: theme.spacing(1),
-  minWidth: 320,
 }));
 
 const ErrorIcon = styled(ErrorOutline)(({ theme }) => ({
   fontSize: 64,
   borderRadius: "50%",
   padding: theme.spacing(1),
+  color: theme.palette.grey[600],
   backgroundColor: theme.palette.grey[200],
 
   ...theme.applyStyles("dark", {
     color: theme.palette.grey[400],
-    backgroundColor: theme.palette.grey[700],
+    backgroundColor: theme.palette.grey[800],
   }),
 }));
 
@@ -54,7 +54,7 @@ export function Empty({ loading, hasData, title, subtitle, action, children, sx 
       {title && <ErrorIcon />}
       {title && <Typography variant="h6">{title}</Typography>}
       {subtitle && (
-        <Typography variant="body2" maxWidth={320} textAlign="center">
+        <Typography variant="body2" textAlign="center">
           {subtitle}
         </Typography>
       )}
