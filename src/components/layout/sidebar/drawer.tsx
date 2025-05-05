@@ -8,7 +8,7 @@ import MuiDrawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import { styled } from "@mui/material/styles";
 import { useEffect, useState } from "react";
-import { Logo } from "../logo";
+import { Logo } from "../../logo";
 
 export const drawerWidth = 240;
 

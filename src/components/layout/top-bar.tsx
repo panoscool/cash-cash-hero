@@ -11,7 +11,7 @@ import IconButton from "@mui/material/IconButton";
 import Toolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
 import Link from "next/link";
-import { Logo } from "./logo";
+import { Logo } from "../logo";
 import { drawerWidth } from "./sidebar/drawer";
 
 interface AppBarProps extends MuiAppBarProps {
