@@ -66,15 +66,3 @@ export async function createDefaultCategories(userId: string) {
 
   return await Repository.createDefaultCategories(categories);
 }
-
-export async function deleteCategoriesByUserId(userId: string) {
-  const categories = await Repository.getAllByUserId(userId);
-
-  for (const category of categories) {
-    if (!hasAccess(userId, [category.user_id])) {
-      throw forbiddenError("You are not allowed to delete these categories");
-    }
-  }
-
-  return await Repository.deleteCategoriesByUserId(userId);
-}

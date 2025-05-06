@@ -1,5 +1,6 @@
 import dbConnect from "@/config/db-connect";
 import AccountModel, { IAccount } from "@/server/models/account";
+import { ClientSession } from "mongoose";
 
 export async function createOrUpdate(accountData: Partial<IAccount>) {
   const { provider, provider_account_id, user_id, picture } = accountData;
@@ -41,4 +42,8 @@ export async function deleteByProviderId(provider: string, providerAccountId: st
     provider: { $eq: provider },
     provider_account_id: { $eq: providerAccountId },
   });
+}
+
+export async function deleteAllByUserId(userId: string, session: ClientSession) {
+  return await AccountModel.deleteMany({ user_id: { $eq: userId } }, { session });
 }

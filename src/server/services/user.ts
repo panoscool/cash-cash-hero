@@ -4,8 +4,8 @@ import { ParsedUser, RegisterSchemaType } from "@/lib/schema/auth";
 import { PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
 import { mapUserForResponse } from "@/lib/utils/user";
 import * as Repository from "../repository/user";
-import * as GroupService from "./group";
 import * as CategoryService from "./category";
+import * as GroupService from "./group";
 
 export async function getUsersByIds(userIds: string[]) {
   const data = await Repository.getAllByIds(userIds);
@@ -39,10 +39,6 @@ export async function getMinimalUserByEmail(email: string) {
   return await Repository.getMinimalUserByEmail(email);
 }
 
-export async function deleteUserById(id: string) {
-  return await Repository.deleteById(id);
-}
-
 export async function completeUserSetupIfMissing(userId: string): Promise<void> {
   const user = await Repository.getById(userId);
   if (!user || user.setup_complete) return;
@@ -56,4 +52,8 @@ export async function completeUserSetupIfMissing(userId: string): Promise<void> 
     // Don't block auth – just log it
     console.warn("Non-critical post-setup step failed", { userId, error });
   }
+}
+
+export async function deleteUser(id: string) {
+  await Repository.deleteUserById(id);
 }

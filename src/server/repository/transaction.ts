@@ -2,7 +2,7 @@ import dbConnect from "@/config/db-connect";
 import { TransactionSchemaType } from "@/lib/schema/transaction";
 import { EntryType, TDateRange, TQuery, TWithUserId } from "@/lib/types/common";
 import TransactionModel, { ITransaction } from "@/server/models/transaction";
-import { FilterQuery } from "mongoose";
+import { ClientSession, FilterQuery } from "mongoose";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -63,6 +63,10 @@ export async function updateCategoryInTransactions(
     { "category.name": oldName },
     { $set: { "category.name": newData.name, "category.icon": newData.icon } }
   );
+}
+
+export async function deleteAllByUserId(userId: string, session: ClientSession) {
+  return await TransactionModel.deleteMany({ user_id: { $eq: userId } }, { session });
 }
 
 export async function getGroupedTransactions(groupId: string, params: TQuery) {

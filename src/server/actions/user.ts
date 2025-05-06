@@ -1,11 +1,13 @@
 "use server";
 
 import { comparePasswords, hashPassword } from "@/lib/auth/core/crypto-utils";
+import { removeUserSession } from "@/lib/auth/core/session/create-remove-session";
 import { requireUser } from "@/lib/data/require-user";
 import { PasswordSchema, PasswordSchemaType, UserSchema, UserSchemaType } from "@/lib/schema/user";
 import { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
-import * as UserServices from "@/server/services/user";
+import * as UserService from "@/server/services/user";
+import { cookies } from "next/headers";
 
 export async function updateUserNameAction(values: UserSchemaType): Promise<ServerActionResponse> {
   const { success, data } = UserSchema.safeParse(values);
@@ -16,13 +18,13 @@ export async function updateUserNameAction(values: UserSchemaType): Promise<Serv
 
   try {
     const user = await requireUser();
-    const dbUser = await UserServices.getUserById(user.id);
+    const dbUser = await UserService.getUserById(user.id);
 
     if (!dbUser) {
       return { status: "ERROR", message: "User not found" };
     }
 
-    await UserServices.updateUser(user.id, { name: data.name });
+    await UserService.updateUser(user.id, { name: data.name });
 
     return { status: "SUCCESS", message: "User information updated" };
   } catch (err) {
@@ -42,7 +44,7 @@ export async function updateUserPasswordAction(
 
   try {
     const user = await requireUser();
-    const dbUser = await UserServices.getUserById(user.id);
+    const dbUser = await UserService.getUserById(user.id);
 
     if (!dbUser) {
       return { status: "ERROR", message: "User not found" };
@@ -60,9 +62,32 @@ export async function updateUserPasswordAction(
 
     const hashedPassword = await hashPassword(data.newPassword);
 
-    await UserServices.updateUser(user.id, { password: hashedPassword });
+    await UserService.updateUser(user.id, { password: hashedPassword });
 
     return { status: "SUCCESS", message: "User information updated" };
+  } catch (err) {
+    const { message } = handleError(err);
+    return { status: "ERROR", message };
+  }
+}
+
+export async function deleteUserAction(email: string): Promise<ServerActionResponse> {
+  try {
+    const user = await requireUser();
+    const dbUser = await UserService.getUserById(user.id);
+
+    if (!dbUser) {
+      return { status: "ERROR", message: "User not found" };
+    }
+
+    if (dbUser.email !== email) {
+      return { status: "ERROR", message: "Deletion failed, try again." };
+    }
+
+    await UserService.deleteUser(user.id);
+    await removeUserSession(await cookies());
+
+    return { status: "SUCCESS", message: "User deleted" };
   } catch (err) {
     const { message } = handleError(err);
     return { status: "ERROR", message };

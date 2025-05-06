@@ -2,6 +2,7 @@ import dbConnect from "@/config/db-connect";
 import { GroupSchemaType } from "@/lib/schema/group";
 import { TWithUserId } from "@/lib/types/common";
 import GroupModel, { IGroup, IMember } from "@/server/models/group";
+import { ClientSession } from "mongoose";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -56,4 +57,8 @@ export async function addOrUpdateMembers(id: string, members: IMember[]) {
 export async function createDefaultGroup(group: Partial<IGroup>) {
   await dbConnect();
   return await GroupModel.create(group);
+}
+
+export async function deleteAllByUserId(userId: string, session: ClientSession) {
+  return await GroupModel.deleteMany({ user_id: { $eq: userId } }, { session });
 }

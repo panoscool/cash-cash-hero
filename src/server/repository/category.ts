@@ -2,7 +2,7 @@ import dbConnect from "@/config/db-connect";
 import { CategorySchemaType } from "@/lib/schema/category";
 import { TWithUserId } from "@/lib/types/common";
 import CategoryModel, { ICategory } from "@/server/models/category";
-import { FilterQuery } from "mongoose";
+import { ClientSession, FilterQuery } from "mongoose";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -48,6 +48,6 @@ export async function createDefaultCategories(categories: { name: string; icon: 
   return await CategoryModel.insertMany(categories);
 }
 
-export async function deleteCategoriesByUserId(userId: string) {
-  return await CategoryModel.deleteMany({ user_id: userId });
+export async function deleteAllByUserId(userId: string, session: ClientSession) {
+  return await CategoryModel.deleteMany({ user_id: userId }, { session });
 }

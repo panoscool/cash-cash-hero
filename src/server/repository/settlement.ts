@@ -111,3 +111,8 @@ export async function deleteByGroupId(groupId: string) {
   await dbConnect();
   return await SettlementModel.deleteMany({ group_id: { $eq: groupId } });
 }
+
+export async function deleteAllByGroupId(groupIds: string[]) {
+  await dbConnect();
+  return await SettlementModel.deleteMany({ group_id: { $in: groupIds } });
+}

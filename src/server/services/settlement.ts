@@ -127,3 +127,7 @@ export async function deleteSettlements(groupId: string) {
 
   return await Repository.deleteByGroupId(groupId);
 }
+
+export async function deleteAllSettlements(groupIds: string[]) {
+  return await Repository.deleteAllByGroupId(groupIds);
+}

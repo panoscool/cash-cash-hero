@@ -1,9 +1,13 @@
 import { InputField } from "@/components/form-fields/input-field";
 import { useAppContext } from "@/context/app-context";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { deleteUserAction } from "@/server/actions/user";
 import { DeleteForeverRounded } from "@mui/icons-material";
 import { Box, Button, Dialog, DialogContent, Typography } from "@mui/material";
 import { alpha, styled } from "@mui/material/styles";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { enqueueSnackbar } from "notistack";
+import { useState, useTransition } from "react";
 
 const DeleteIcon = styled(Box)(({ theme }) => ({
   display: "flex",
@@ -23,10 +27,30 @@ type Props = {
 };
 
 export const ConfirmDialog = ({ open, onClose }: Props) => {
+  const router = useRouter();
   const { user } = useAppContext();
   const [email, setEmail] = useState("");
+  const [isPending, startTransition] = useTransition();
 
-  const disableDelete = user.email !== email;
+  const disableDelete = user.email !== email || isPending;
+
+  const handleDelete = () => {
+    startTransition(() => {
+      deleteUserAction(email)
+        .then((res) => {
+          if (res.status === "SUCCESS") {
+            router.push("/");
+          }
+          if (res.status === "ERROR") {
+            enqueueSnackbar(res.message, { variant: "error" });
+          }
+        })
+        .catch((err) => {
+          const { message } = handleError(err);
+          enqueueSnackbar(message, { variant: "error" });
+        });
+    });
+  };
 
   return (
     <Dialog maxWidth="xs" open={open} onClose={onClose}>
@@ -57,7 +81,13 @@ export const ConfirmDialog = ({ open, onClose }: Props) => {
           <Button fullWidth variant="outlined" onClick={onClose}>
             Cancel
           </Button>
-          <Button fullWidth variant="contained" color="error" disabled={disableDelete}>
+          <Button
+            fullWidth
+            variant="contained"
+            color="error"
+            disabled={disableDelete}
+            onClick={handleDelete}
+          >
             Delete account
           </Button>
         </Box>
