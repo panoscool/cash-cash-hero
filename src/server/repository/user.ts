@@ -64,6 +64,7 @@ export async function deleteUserById(userId: string) {
 
   const session = await mongoose.startSession();
   session.startTransaction();
+  let transactionSuccess = false;
 
   try {
     const groups = await GroupRepository.getAllByUserId(userId);
@@ -74,11 +75,10 @@ export async function deleteUserById(userId: string) {
     await GroupRepository.deleteAllByUserId(userId, session);
     await CategoryRepository.deleteAllByUserId(userId, session);
     await AccountRepository.deleteAllByUserId(userId, session);
-    await CloudinaryService.deleteImage(userId); // external — can't be part of session
     await UserModel.deleteOne(GET_BY_ID(userId), { session });
 
     await session.commitTransaction();
-    return { success: true };
+    transactionSuccess = true;
   } catch (error) {
     await session.abortTransaction();
     console.error("❌ User deletion failed:", error);
@@ -86,4 +86,15 @@ export async function deleteUserById(userId: string) {
   } finally {
     session.endSession();
   }
+
+  // External service cleanup after DB transaction
+  if (transactionSuccess) {
+    try {
+      await CloudinaryService.deleteImage(userId);
+    } catch (err) {
+      console.error("⚠️ Cloudinary cleanup failed.", err);
+    }
+  }
+
+  return { success: true };
 }
