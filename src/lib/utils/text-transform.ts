@@ -6,5 +6,8 @@ export function getInitials(name?: string) {
   if (!name) return undefined;
 
   const [firstName, lastName] = name.split(" ");
-  return `${firstName?.[0]}${lastName?.[0]}`;
+
+  if (!lastName) return firstName?.[0]?.toUpperCase();
+
+  return `${firstName?.[0]}${lastName?.[0]}`.toUpperCase();
 }

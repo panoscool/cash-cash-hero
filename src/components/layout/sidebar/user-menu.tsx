@@ -25,7 +25,6 @@ const AvatarWrapper = styled(Box)(({ theme }) => ({
   overflow: "hidden",
   whiteSpace: "initial",
   overflowWrap: "break-word",
-  //   textOverflow: "ellipsis",
 }));
 
 const ItemWrapper = styled(Box)(({ theme }) => ({
@@ -35,7 +34,7 @@ const ItemWrapper = styled(Box)(({ theme }) => ({
   alignItems: "center",
   minWidth: 200,
 
-  // icon color directly children
+  // icon color direct children
   "& > svg": {
     color: "rgba(0, 0, 0, 0.37)",
   },

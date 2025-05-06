@@ -8,9 +8,9 @@ export function Header({ label }: HeaderProps) {
   return (
     <Box textAlign="center" p={3}>
       <Typography component="h1" variant="h4">
-        🔐 Cash Cash Hero
+        Cash Cash Hero
       </Typography>
-      <Typography variant="body2">{label}</Typography>
+      <Typography variant="body2">🔐 {label}</Typography>
     </Box>
   );
 }
