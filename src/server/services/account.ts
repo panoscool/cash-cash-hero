@@ -54,7 +54,3 @@ export async function linkOrRegisterUserWithProvider(provider: string, oAuthUser
     throw error;
   }
 }
-
-export async function deleteAllAccounts(userId: string) {
-  return await Repository.deleteAllByUserId(userId);
-}

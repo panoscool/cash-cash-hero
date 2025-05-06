@@ -5,10 +5,10 @@ import UserModel from "@/server/models/user";
 import * as AccountRepository from "@/server/repository/account";
 import * as CategoryRepository from "@/server/repository/category";
 import * as GroupRepository from "@/server/repository/group";
-import * as TransactionRepository from "@/server/repository/transaction";
 import * as SettlementRepository from "@/server/repository/settlement";
+import * as TransactionRepository from "@/server/repository/transaction";
 import * as CloudinaryService from "@/server/services/cloudinary";
-import mongoose, { ClientSession } from "mongoose";
+import mongoose from "mongoose";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -54,9 +54,9 @@ export async function completeUserSetup(userId: string): Promise<void> {
   await UserModel.updateOne(GET_BY_ID(userId), { setup_complete: true });
 }
 
-export async function deleteById(id: string, session: ClientSession) {
+export async function deleteById(id: string) {
   await dbConnect();
-  return await UserModel.deleteOne(GET_BY_ID(id), { session });
+  return await UserModel.deleteOne(GET_BY_ID(id));
 }
 
 export async function deleteUserById(userId: string) {
@@ -75,7 +75,7 @@ export async function deleteUserById(userId: string) {
     await CategoryRepository.deleteAllByUserId(userId, session);
     await AccountRepository.deleteAllByUserId(userId, session);
     await CloudinaryService.deleteImage(userId); // external — can't be part of session
-    await deleteById(userId, session);
+    await UserModel.deleteOne(GET_BY_ID(userId), { session });
 
     await session.commitTransaction();
     return { success: true };

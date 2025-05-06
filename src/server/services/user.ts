@@ -54,6 +54,10 @@ export async function completeUserSetupIfMissing(userId: string): Promise<void> 
   }
 }
 
+export async function deleteUserById(id: string) {
+  await Repository.deleteById(id);
+}
+
 export async function deleteUser(id: string) {
   await Repository.deleteUserById(id);
 }
