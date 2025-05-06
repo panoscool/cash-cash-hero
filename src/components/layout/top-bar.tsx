@@ -57,7 +57,9 @@ export function TopBar() {
         >
           <MenuIcon />
         </IconButton>
-        <Box flexGrow={1}>{!drawerOpen && <Logo />}</Box>
+
+        {!drawerOpen && <Logo href="/dashboard" />}
+        <Box flexGrow={1} />
 
         <Button
           disableElevation

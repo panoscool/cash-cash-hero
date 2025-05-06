@@ -5,7 +5,8 @@ import { FeaturesSection } from "@/components/home/features";
 import { HeroSection1 } from "@/components/home/hero-1";
 import { HowItWorksSection } from "@/components/home/how-it-works";
 import { AppHeader } from "@/components/layout-public/header";
-import { PageFooter, PageWrapper } from "@/components/layout-public/page-layout";
+import { PageFooter } from "@/components/layout-public/footer";
+import { PageWrapper } from "@/components/layout-public/page-layout";
 import { Typography } from "@mui/material";
 
 export default function LandingPage() {

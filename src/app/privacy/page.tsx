@@ -2,7 +2,8 @@
 
 import { MAX_WIDTH } from "@/components/home/common";
 import { AppHeader } from "@/components/layout-public/header";
-import { PageFooter, PageWrapper } from "@/components/layout-public/page-layout";
+import { PageFooter } from "@/components/layout-public/footer";
+import { PageWrapper } from "@/components/layout-public/page-layout";
 import { Box, Container, Typography } from "@mui/material";
 
 const userData = ["Email address (required)", "Name (required)", "Profile image (optional)"];

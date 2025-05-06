@@ -64,7 +64,7 @@ export function SideDrawer({ children }: { children: React.ReactNode }) {
       onClose={(e: React.MouseEvent) => toggleDrawer(e)}
     >
       <DrawerHeader>
-        <Logo />
+        <Logo href="/dashboard" />
 
         <IconButton aria-label="close drawer" onClick={toggleDrawer}>
           <ChevronLeftIcon />
