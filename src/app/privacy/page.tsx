@@ -260,10 +260,7 @@ export default function PrivacyPage() {
           </Typography>
           <Typography>
             If you have questions or concerns about this Privacy and Cookies Policy or your personal
-            data, contact us at:
-          </Typography>
-          <Typography>
-            <strong>Email:</strong> info@cchero.net
+            data, contact us at info@cchero.net
           </Typography>
         </Box>
       </Container>

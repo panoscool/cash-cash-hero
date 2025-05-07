@@ -81,8 +81,7 @@ export async function deleteUserById(userId: string) {
     transactionSuccess = true;
   } catch (error) {
     await session.abortTransaction();
-    console.error("❌ User deletion failed:", error);
-    return { success: false, error };
+    throw error;
   } finally {
     session.endSession();
   }
@@ -91,10 +90,8 @@ export async function deleteUserById(userId: string) {
   if (transactionSuccess) {
     try {
       await CloudinaryService.deleteImage(userId);
-    } catch (err) {
-      console.error("⚠️ Cloudinary cleanup failed.", err);
+    } catch (error) {
+      throw error;
     }
   }
-
-  return { success: true };
 }

@@ -139,7 +139,11 @@ const UserMenu = ({ user, onClose }: Props) => {
         </MenuItem>
         <Divider />
         <MenuItem onClick={handleClose}>
-          <BuyMeACoffee href="https://buymeacoffee.com/panoscool" target="_blank">
+          <BuyMeACoffee
+            href="https://buymeacoffee.com/panoscool"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <Typography color="text.primary">Buy me a coffee</Typography>
             <Image
               alt="Buy me a coffee"

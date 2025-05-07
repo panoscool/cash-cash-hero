@@ -88,7 +88,7 @@ export const PageFooter = () => {
           <div>
             <ThemeModeSwitcher type="icons" />
           </div>
-          <a href="https://buymeacoffee.com/panoscool" target="_blank">
+          <a href="https://buymeacoffee.com/panoscool" target="_blank" rel="noopener noreferrer">
             <Image
               src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png"
               alt="Buy Me A Coffee"
