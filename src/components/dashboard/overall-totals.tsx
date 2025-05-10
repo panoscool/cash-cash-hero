@@ -47,24 +47,24 @@ export async function OverallTotals({ filters, currency }: Props) {
   return (
     <Grid container spacing={{ xs: 1, md: 3 }} mb={4}>
       <GridItem
-        label="Balance"
-        value={data?.incomes > 0 ? data.balance : 0}
+        label="Expenses"
+        value={data?.expenses}
         currency={currency}
-        icon={<SavingsOutlined />}
+        icon={<MoneyOffOutlined color="error" />}
       />
 
       <GridItem
-        label="Incomes"
+        label="Income"
         value={data?.incomes}
         currency={currency}
         icon={<PaymentsOutlined color="success" />}
       />
 
       <GridItem
-        label="Expenses"
-        value={data?.expenses}
+        label="Balance"
+        value={data?.incomes > 0 ? data.balance : 0}
         currency={currency}
-        icon={<MoneyOffOutlined color="error" />}
+        icon={<SavingsOutlined />}
       />
     </Grid>
   );
