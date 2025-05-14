@@ -1,6 +1,7 @@
 import { EnrichedReturn, SplitParams, TSettlementMember } from "@/lib/types/settlements";
 import { TExpense, TSplitResult } from "@/lib/types/transaction";
 import { mapUserNameToSplits } from "../transaction";
+import { round2 } from "../format-number";
 
 /**
  * Calculate the overall expense split among users.
@@ -19,11 +20,11 @@ export function calculateExpensesSplit(expenses: TExpense[]): TSplitResult {
     // Step 1: Subtract each user's share (they owe this much)
     for (const { user_id, percentage } of expense_split) {
       const share = amount * (percentage / 100);
-      results[user_id] = (results[user_id] ?? 0) - share;
+      results[user_id] = round2((results[user_id] ?? 0) - share);
     }
 
     // Step 2: Add the full amount to the payer (they paid this much)
-    results[payerId] = (results[payerId] ?? 0) + amount;
+    results[payerId] = round2((results[payerId] ?? 0) + amount);
   }
 
   return results;
@@ -63,7 +64,7 @@ export function buildSettlementMembers(
   const splitResult = calculateExpensesSplit(expenses);
 
   return Object.entries(splitResult)
-    .filter(([, amount]) => amount < 0) // Only include users who should pay
+    .filter(([, amount]) => amount < 0) // Only include users who should pay (negative balance) - owe money
     .map(([user_id, amount]) => {
       const settled = settledUserIds.includes(user_id);
 

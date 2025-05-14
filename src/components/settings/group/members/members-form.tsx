@@ -13,7 +13,7 @@ import { Alert, Box, Button, Grid, IconButton, Typography } from "@mui/material"
 import { styled } from "@mui/material/styles";
 import { useRouter } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
-import { useTransition } from "react";
+import { useEffect, useMemo, useTransition } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { mutate } from "swr";
 import { PercentageFeedback } from "./percentage-feedback";
@@ -46,25 +46,23 @@ const NonEditableField = styled(Typography)(({ theme }) => ({
   }),
 }));
 
-const getInitValues = (members?: TGroupExtended["members"], user?: FullUser | undefined) => {
+const getInitValues = (user: FullUser, members?: TGroupExtended["members"]) => {
   if (Array.isArray(members) && members.length > 0) {
     return members.map((m) => ({
       ...m,
       expense_split_percentage: String(m.expense_split_percentage),
     }));
   }
-  if (user) {
-    return [
-      {
-        name: user?.name || "",
-        email: user?.email || "",
-        user_id: user?.id || "",
-        expense_split_percentage: "100",
-      },
-    ];
-  }
 
-  return [];
+  return [
+    {
+      name: user?.name || "",
+      email: user?.email || "",
+      user_id: user?.id || "",
+      picture: user?.picture || null,
+      expense_split_percentage: "100",
+    },
+  ];
 };
 
 export function MembersForm({ group }: { group: TGroupExtended }) {
@@ -72,17 +70,25 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
   const { qs } = useQs();
   const { user: currentUser } = useAppContext();
   const [isPending, startTransition] = useTransition();
+
+  const members = useMemo(
+    () => getInitValues(currentUser, group?.members),
+    [currentUser, group?.members]
+  );
+
   const form = useForm({
     resolver: zodResolver(GroupMembersSchema),
-    defaultValues: {
-      members: getInitValues(group?.members, currentUser),
-    },
+    defaultValues: { members },
   });
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "members",
   });
+
+  useEffect(() => {
+    form.setValue("members", members as [(typeof members)[0]]);
+  }, [form, members]);
 
   const addMember = () => {
     append({
@@ -99,8 +105,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
         .then((res) => {
           if (res.status === "SUCCESS") {
             mutate((key) => {
-              console.log("key", key);
-              return Array.isArray(key) && key.includes("groups");
+              return Array.isArray(key) && key.every((k) => ["groups", "group"].includes(k));
             });
             router.push(qs({ form: undefined }), { scroll: false });
             enqueueSnackbar(res.message, { variant: "success" });

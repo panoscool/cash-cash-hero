@@ -1,5 +1,4 @@
 import { getTotalAmountPerCategory } from "@/server/services/dashboard";
-import CategoryPieChart from "./category-pie-chart";
 import CategoryBarChart from "./category-bar-chart";
 
 type Props = {
@@ -17,15 +16,9 @@ export default async function CategoryTotals({ filters, currency }: Props) {
     to: filters.to,
   });
 
-  const groupType = data[0]?.group_type;
-
   return (
     <div>
-      {groupType === "shared" ? (
-        <CategoryPieChart data={data} currency={currency} />
-      ) : (
-        <CategoryBarChart data={data} currency={currency} />
-      )}
+      <CategoryBarChart data={data} currency={currency} />
     </div>
   );
 }

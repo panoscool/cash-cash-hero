@@ -9,6 +9,16 @@ const ranges: Record<TPeriod, number> = {
   year: 365,
 };
 
+const thresholds: Partial<Record<TPeriod, number>> = {
+  day: 60, // max ~2 months
+  week: 180, // max ~6 months
+  month: 1095, // max ~3 years
+  quarter: 3650, // max ~10 years
+  // year: ∞ — always allowed
+};
+
+const periodOrder: TPeriod[] = ["day", "week", "month", "quarter", "year"];
+
 export const DATE_FORMAT = "YYYY-MM-DD";
 export const DEFAULT_PERIOD = "day";
 export const DEFAULT_FROM = dayjs().subtract(30, "day").format(DATE_FORMAT);
@@ -29,39 +39,30 @@ export const getDateRanges = (date: TDateRange) => {
 };
 
 export const getAvailablePeriods = (from?: string, to?: string): TPeriod[] => {
-  const periods: TPeriod[] = [];
-
   const start = dayjs(from).startOf("day");
   const end = dayjs(to).endOf("day");
   const daysInRange = end.diff(start, "days");
 
-  Object.entries(ranges).forEach(([period, range]) => {
-    if (daysInRange >= range) {
-      periods.push(period as TPeriod);
-    }
-  });
+  return periodOrder.filter((period) => {
+    const min = ranges[period];
+    const max = thresholds[period];
 
-  return periods;
+    return daysInRange >= min && (max === undefined || daysInRange <= max);
+  });
 };
 
 export const adjustCurrentPeriod = (
   currentPeriod: TPeriod,
   availablePeriods: TPeriod[]
 ): TPeriod => {
-  const periodOrder = Object.keys(ranges) as TPeriod[];
+  if (availablePeriods.includes(currentPeriod)) return currentPeriod;
 
-  if (availablePeriods.includes(currentPeriod)) {
-    return currentPeriod;
-  }
-
-  // Find the highest available period based on the order defined in periodOrder
   for (let i = periodOrder.length - 1; i >= 0; i--) {
     if (availablePeriods.includes(periodOrder[i])) {
       return periodOrder[i];
     }
   }
 
-  // Fallback: should never reach here if availablePeriods is not empty
   return availablePeriods[availablePeriods.length - 1];
 };
 

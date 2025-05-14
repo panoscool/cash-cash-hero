@@ -68,7 +68,7 @@ const MultiGroupChart = ({ data, currency }: Props) => {
     <Card sx={{ p: 2, mb: 4 }}>
       <ChartTitle
         title="Expenses per group"
-        subtitle="This chart shows the total expenses per group over time."
+        subtitle="Your expenses per group over time."
         filters="period, date range"
       />
       <DynamicChart type="bar" height={350} options={options} series={options.series} />

@@ -20,7 +20,7 @@ export type TGroup = {
   updated_at: string;
 };
 
-export type TMemberExtended = TMember & { name: string; picture: string; email: string };
+export type TMemberExtended = TMember & { name: string; picture: string | null; email: string };
 
 export type TGroupExtended = Omit<TGroup, "members"> & {
   members: TMemberExtended[] | null;

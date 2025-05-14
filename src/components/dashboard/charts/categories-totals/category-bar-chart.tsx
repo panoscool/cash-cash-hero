@@ -4,7 +4,7 @@ import { TAmountCategory } from "@/lib/types/dashboard";
 import { getColorMode, stringToColorHEX } from "@/lib/utils/colors";
 import { formatCurrency } from "@/lib/utils/format-number";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
-import { useColorScheme } from "@mui/material";
+import { Card, useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { ChartTitle } from "../chart-title";
@@ -85,14 +85,14 @@ function CategoryBarChart({ data, currency }: Props) {
   };
 
   return (
-    <div>
+    <Card sx={{ p: 2, mb: 4 }}>
       <ChartTitle
         title="Category totals"
-        subtitle="Total expenses per category"
+        subtitle="Total expenses per category."
         filters="group, date range"
       />
-      <DynamicChart type="bar" height="240px" series={series} options={options} />
-    </div>
+      <DynamicChart type="bar" height={350} series={series} options={options} />
+    </Card>
   );
 }
 

@@ -39,7 +39,7 @@ export const Transactions = ({ group }: { group: TGroup | TGroupExtended | null 
 
   return (
     <Box>
-      {group && isGroupExtended(group) && (
+      {group && isGroupExtended(group) && transactionsCount > 0 && (
         <ExpensesSplits group={group} transactions={filteredTransactions} />
       )}
 

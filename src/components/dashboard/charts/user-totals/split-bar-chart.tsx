@@ -4,7 +4,7 @@ import { TSplitAnalysis } from "@/lib/types/dashboard";
 import { formatCurrency } from "@/lib/utils/format-number";
 import dynamic from "next/dynamic";
 import { ChartTitle } from "../chart-title";
-import { useColorScheme } from "@mui/material";
+import { Card, useColorScheme } from "@mui/material";
 import { getColorMode } from "@/lib/utils/colors";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
@@ -57,15 +57,15 @@ const SplitBarChart = ({ data, currency }: Props) => {
   };
 
   return (
-    <div>
+    <Card sx={{ p: 2, mb: 4 }}>
       <ChartTitle
         title="User totals"
-        subtitle="Total expenses per user"
+        subtitle="Total expenses per user."
         filters="group, date range"
       />
 
-      <DynamicChart type="bar" height={275} options={options} series={options.series} />
-    </div>
+      <DynamicChart type="bar" height={300} options={options} series={options.series} />
+    </Card>
   );
 };
 

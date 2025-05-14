@@ -82,7 +82,7 @@ function CountAreaChart({ data }: Props) {
     <Card sx={{ p: 2, mb: 4 }}>
       <ChartTitle
         title="Transactions count"
-        subtitle="This chart shows the count of incomes and expenses over time."
+        subtitle="Count of incomes and expenses over time."
         filters="group, period, date range"
       />
       <DynamicChart type="area" height={300} series={options.series} options={options} />

@@ -11,7 +11,7 @@ import { TPeriod } from "@/lib/types/common";
 import { DEFAULT_FROM, DEFAULT_PERIOD, DEFAULT_TO } from "@/lib/utils/date";
 import { mapGroupForResponse } from "@/lib/utils/group";
 import { getGroups } from "@/server/services/group";
-import { Card, Container, Grid } from "@mui/material";
+import { Container } from "@mui/material";
 
 type Props = {
   searchParams: Promise<{
@@ -59,22 +59,8 @@ export default async function DashboardPage(props: Props) {
       />
       <AmountAndCount filters={values} />
       <AverageCount filters={values} currency={foundGroup?.currency} />
-      <Grid container spacing={2} component={Card} p={2}>
-        {isSharedGroup ? (
-          <>
-            <Grid size={{ xs: 12, md: 9 }}>
-              <UserTotals filters={values} currency={foundGroup?.currency} />
-            </Grid>
-            <Grid size={{ xs: 12, md: 3 }}>
-              <CategoryTotals filters={values} currency={foundGroup?.currency} />
-            </Grid>
-          </>
-        ) : (
-          <Grid size={{ xs: 12 }}>
-            <CategoryTotals filters={values} currency={foundGroup?.currency} />
-          </Grid>
-        )}
-      </Grid>
+      <CategoryTotals filters={values} currency={foundGroup?.currency} />
+      {isSharedGroup && <UserTotals filters={values} currency={foundGroup?.currency} />}
     </Container>
   );
 }

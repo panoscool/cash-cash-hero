@@ -578,6 +578,7 @@ export async function getTransactionsForGroups(userId: string, date: TDateRange,
 
 export async function getTransactionsForGroupsWeek(userId: string, date: TDateRange) {
   await dbConnect();
+
   const results = await TransactionModel.aggregate([
     {
       $match: {
@@ -615,16 +616,20 @@ export async function getTransactionsForGroupsWeek(userId: string, date: TDateRa
     {
       $group: {
         _id: {
+          year: "$year",
+          week: "$week",
           group_id: "$group_id",
           group_name: "$group.name",
-          period: { $concat: [{ $toString: "$year" }, "-W", { $toString: "$week" }] },
         },
         total_amount: { $sum: "$amount" },
       },
     },
     {
       $group: {
-        _id: "$_id.period",
+        _id: {
+          year: "$_id.year",
+          week: "$_id.week",
+        },
         groups: {
           $push: {
             group_id: "$_id.group_id",
@@ -637,12 +642,26 @@ export async function getTransactionsForGroupsWeek(userId: string, date: TDateRa
     {
       $project: {
         _id: 0,
-        period: "$_id",
+        period: {
+          $concat: [
+            { $toString: "$_id.year" },
+            "-W",
+            {
+              $cond: [
+                { $lt: ["$_id.week", 10] },
+                { $concat: ["0", { $toString: "$_id.week" }] },
+                { $toString: "$_id.week" },
+              ],
+            },
+          ],
+        },
         groups: 1,
       },
     },
     {
-      $sort: { period: 1 },
+      $sort: {
+        period: 1,
+      },
     },
   ]);
 

@@ -117,7 +117,7 @@ export const PageFooter = () => {
           </FooterLinks>
 
           <Typography variant="caption" color="text.secondary">
-            &copy; {new Date().getFullYear()} Cash Cash Hero. All rights reserved.
+            &copy; {new Date().getFullYear()} Cash Cash Hero
           </Typography>
         </FooterL2>
       </Footer>

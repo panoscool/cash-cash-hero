@@ -23,3 +23,5 @@ export const formatOperand = (operand: string | null): string | undefined => {
 
   return `${INTEGER_FORMATTER.format(parseInt(integer))}.${decimal}`;
 };
+
+export const round2 = (n: number) => Math.round(n * 100) / 100;

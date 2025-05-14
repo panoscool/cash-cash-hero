@@ -12,20 +12,21 @@ import {
   getAvailablePeriods,
 } from "@/lib/utils/date";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
-import { Box, Grid, MenuItem, Typography } from "@mui/material";
+import { Card, Grid, MenuItem, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
 import { InputDate } from "../form-fields/input-date";
 import { InputSelect } from "../form-fields/input-select";
 
-const BoxContainer = styled(Box)(({ theme }) => ({
+const BoxContainer = styled(Card)(({ theme }) => ({
   display: "flex",
   justifyContent: "space-between",
-  alignItems: "flex-end",
+  alignItems: "flex-start",
   flexWrap: "wrap",
   gap: theme.spacing(2),
-  paddingBottom: theme.spacing(6),
+  padding: theme.spacing(2),
+  marginBottom: theme.spacing(4),
 }));
 
 export function Filters({ groups }: { groups: TGroup[] }) {
@@ -62,7 +63,7 @@ export function Filters({ groups }: { groups: TGroup[] }) {
   const periods = getAvailablePeriods(from, to);
 
   return (
-    <BoxContainer>
+    <BoxContainer variant="outlined">
       <Typography variant="h6" fontWeight="bold">
         Dashboard
       </Typography>

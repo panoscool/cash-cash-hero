@@ -16,7 +16,7 @@ const currentYear = dayjs();
 const Filters = styled(Card)(({ theme }) => ({
   display: "flex",
   justifyContent: "space-between",
-  alignItems: "flex-end",
+  alignItems: "center",
   gap: theme.spacing(2),
   padding: theme.spacing(2),
   marginBottom: theme.spacing(2),
@@ -42,15 +42,7 @@ export function Settlements({ group }: { group: TGroupExtended }) {
       </Typography>
 
       <Filters>
-        <Chip
-          label={
-            unsettledCount > 0
-              ? `Unsettled (${unsettledCount})`
-              : totalRecords <= 0
-                ? "All settled"
-                : null
-          }
-        />
+        <Chip label={unsettledCount > 0 ? `Unsettled (${unsettledCount})` : "All settled"} />
 
         <DatePicker
           maxDate={currentYear}
