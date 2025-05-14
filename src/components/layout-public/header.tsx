@@ -1,3 +1,5 @@
+"use client";
+
 import { links } from "@/components/home/common";
 import { Logo } from "@/components/logo";
 import { Box, Button } from "@mui/material";

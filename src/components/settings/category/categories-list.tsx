@@ -15,7 +15,7 @@ const Item = styled(Card)(({ theme }) => ({
   flexDirection: "column",
   alignItems: "center",
   justifyContent: "center",
-  width: 160,
+  width: 138,
 }));
 
 export function CategoriesList({ categories }: { categories: TCategory[] }) {
@@ -31,7 +31,7 @@ export function CategoriesList({ categories }: { categories: TCategory[] }) {
               variant="caption"
               textTransform="capitalize"
               text={category.name}
-              width={160}
+              width={138}
             />
           </Item>
         </Grid>

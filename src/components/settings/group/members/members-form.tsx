@@ -34,6 +34,7 @@ const GridContainer = styled(Grid)(({ theme }) => ({
 }));
 
 const NonEditableField = styled(Typography)(({ theme }) => ({
+  width: "100%",
   padding: theme.spacing(1),
   whiteSpace: "nowrap",
   overflow: "hidden",
@@ -149,7 +150,18 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
         {fields.map((member, index) => (
           <GridContainer container spacing={1} key={`${index}-${member.id}`}>
             <Grid size={{ xs: 12, md: 3 }}>
-              <NonEditableField>{getValue(index, "name") || "-"}</NonEditableField>
+              <Box sx={{ display: { xs: "flex" }, gap: 1 }}>
+                <NonEditableField>{getValue(index, "name") || "-"}</NonEditableField>
+                <Button
+                  type="button"
+                  variant="outlined"
+                  onClick={() => remove(index)}
+                  disabled={isPending || isGroupOwner(index) || !canEdit}
+                  sx={{ display: { xs: "flex", md: "none" }, borderRadius: "4px" }}
+                >
+                  <CloseRounded />
+                </Button>
+              </Box>
             </Grid>
 
             <Grid size={{ xs: 12, md: 5 }}>
@@ -181,7 +193,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
               />
             </Grid>
 
-            <Grid size={{ xs: 12, md: 1 }}>
+            <Grid size={{ xs: 12, md: 1 }} sx={{ display: { xs: "none", md: "block" } }}>
               <IconButton
                 type="button"
                 onClick={() => remove(index)}
