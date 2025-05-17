@@ -16,7 +16,7 @@ import { handleError } from "@/lib/utils/errors/handle-error";
 
 export function ForgotPassword() {
   const router = useRouter();
-  const { qs, query } = useQs();
+  const { qs, query } = useQs<{ email_sent?: boolean }>();
   const [isPending, startTransition] = useTransition();
   const form = useForm<ForgotPasswordSchemaType>({
     resolver: zodResolver(ForgotPasswordSchema),

@@ -5,8 +5,8 @@ import { cache } from "react";
 import { TUser } from "../types/user";
 import { getUserFromSession } from "./core/session/getters-and-setters";
 
-type User = Exclude<Awaited<ReturnType<typeof getUserFromSession>>, undefined | null>;
 export type FullUser = Omit<TUser, "preferences">;
+type User = Exclude<Awaited<ReturnType<typeof getUserFromSession>>, undefined | null>;
 
 function _getCurrentUser(options: {
   withFullUser: true;

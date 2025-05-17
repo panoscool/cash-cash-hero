@@ -13,13 +13,23 @@ import { TransactionsFilters } from "./filters";
 import { ListItemCard } from "./list-item-card";
 import { isGroupExtended } from "@/lib/utils/group";
 
+type TQuery = {
+  period?: string;
+  member?: string[];
+  category?: string | string[];
+  type: string | string[];
+};
+
 export const Transactions = ({ group }: { group: TGroup | TGroupExtended | null }) => {
-  const { query } = useQs();
+  const { query } = useQs<TQuery>();
   const params = useParams<{ group_id: string }>();
   const [search, setSearch] = useState("");
   const { data: categories = [] } = useCategories();
   const { data: transactions = [], isLoading } = useTransactions({
-    ...query,
+    period: query.period,
+    member: query.member,
+    category: query.category,
+    type: query.type,
     group_id: params.group_id,
   });
 

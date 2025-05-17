@@ -18,7 +18,7 @@ import { handleError } from "@/lib/utils/errors/handle-error";
 
 export default function SignIn() {
   const router = useRouter();
-  const { qs, query } = useQs();
+  const { qs, query } = useQs<{ otp_sent?: boolean }>();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<LoginSchemaType>({

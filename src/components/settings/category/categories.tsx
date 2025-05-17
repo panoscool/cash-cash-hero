@@ -16,7 +16,7 @@ import { EntryType } from "@/lib/types/common";
 import { Empty } from "@/components/empty";
 
 export function Categories() {
-  const { qs, query } = useQs();
+  const { qs, query } = useQs<{ form?: string }>();
   const [type, setType] = useState<EntryType>("expense");
   const categoryId = parseFormQuery(query).id;
 

@@ -6,7 +6,7 @@ import { FormDialog } from "../form-dialog";
 import Loading from "../loading";
 
 export function TransactionFormDialog() {
-  const { query } = useQs();
+  const { query } = useQs<{ form?: string }>();
   const { id, fm } = parseFormQuery(query);
   const isTransactionForm = fm === "transaction";
 

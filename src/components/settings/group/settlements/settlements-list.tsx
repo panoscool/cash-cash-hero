@@ -33,7 +33,7 @@ function FeedbackIcon({ settlement }: { settlement: TSettlement }) {
   const isSettled = settlement.members.every((member) => member.settled);
 
   if (isSameMonth) {
-    return <AccessTimeIcon />;
+    return <AccessTimeIcon color="primary" />;
   }
   if (isSettled) {
     return <CheckCircleOutlineRoundedIcon color="success" />;
@@ -88,7 +88,15 @@ export function SettlementsList({
           <CardHeader
             title={dayjs(item.period).format("MMMM")}
             avatar={
-              <Avatar aria-label="feedback icon">
+              <Avatar
+                aria-label="feedback icon"
+                sx={(theme) => ({
+                  bgcolor: theme.palette.grey[100],
+                  ...theme.applyStyles("dark", {
+                    bgcolor: theme.palette.grey[800],
+                  }),
+                })}
+              >
                 <FeedbackIcon settlement={item} />
               </Avatar>
             }
@@ -110,7 +118,7 @@ export function SettlementsList({
           {(index !== self.length - 1 || isOpen(item.period)) && <Divider />}
           <Collapse in={isOpen(item.period)} timeout="auto" unmountOnExit>
             <CardContent>
-              {item.members.map(({ from, to, from_user, to_user, amount, settled }) => (
+              {item.members.map(({ from, to, from_user, to_user, amount, settled }, idx, self) => (
                 <Box key={`${from}-${to}`}>
                   <Box
                     sx={{
@@ -127,7 +135,7 @@ export function SettlementsList({
                         <Avatar src={from_user?.picture || ""} sx={{ width: 28, height: 28 }}>
                           {getInitials(from_user?.name)}
                         </Avatar>
-                        <ArrowForwardRounded />
+                        <ArrowForwardRounded fontSize="small" />
                         <Avatar src={to_user?.picture || ""} sx={{ width: 28, height: 28 }}>
                           {getInitials(to_user?.name)}
                         </Avatar>
@@ -169,6 +177,8 @@ export function SettlementsList({
                       {formatCurrency(amount, currency)}
                     </Box>
                   </Box>
+
+                  {idx < self.length - 1 && <Divider sx={{ my: idx < self.length - 1 ? 2 : 0 }} />}
                 </Box>
               ))}
             </CardContent>

@@ -13,7 +13,7 @@ import { Settlements } from "./settlements/settlements";
 import { Empty } from "@/components/empty";
 
 export function Groups() {
-  const { qs, query } = useQs();
+  const { qs, query } = useQs<{ form?: string }>();
   const groupId = parseFormQuery(query).id;
 
   const { data: groups, isLoading } = useGroups();

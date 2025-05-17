@@ -31,7 +31,7 @@ type Props = Partial<DialogProps> & {
 
 export function FormDialog({ children, form, title, onClose, ...rest }: Props) {
   const router = useRouter();
-  const { query, qs } = useQs();
+  const { qs, query } = useQs<{ form?: string }>();
 
   const handleClose = () => {
     router.push(qs({ form: undefined }), { scroll: false });
