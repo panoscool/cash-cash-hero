@@ -12,15 +12,11 @@ export default function LandingPage() {
   return (
     <PageWrapper>
       <AppHeader />
-
       <HeroSection1 />
-
+      ‚
       <FeaturesSection />
-
       <HowItWorksSection />
-
       <FAQSection />
-
       <PageFooter />
     </PageWrapper>
   );

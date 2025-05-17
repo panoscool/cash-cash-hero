@@ -5,28 +5,27 @@ import { handleError } from "@/lib/utils/errors/handle-error";
 import { formatCurrency } from "@/lib/utils/format-number";
 import { getInitials } from "@/lib/utils/text-transform";
 import { updateSettlementAction } from "@/server/actions/settlement";
-import { ExpandLessRounded, ExpandMoreRounded } from "@mui/icons-material";
+import { ArrowForwardRounded, ExpandLessRounded, ExpandMoreRounded } from "@mui/icons-material";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
 import HighlightOffRoundedIcon from "@mui/icons-material/HighlightOffRounded";
 import {
   Avatar,
+  Box,
   Button,
+  Card,
+  CardContent,
+  CardHeader,
+  Chip,
   Collapse,
   Divider,
   IconButton,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
   Typography,
 } from "@mui/material";
 import dayjs from "dayjs";
 import Link from "next/link";
 import { enqueueSnackbar } from "notistack";
-import { Fragment, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { mutate } from "swr";
 
 function FeedbackIcon({ settlement }: { settlement: TSettlement }) {
@@ -83,11 +82,17 @@ export function SettlementsList({
   };
 
   return (
-    <List>
+    <Box>
       {data?.map((item, index, self) => (
-        <Fragment key={`${index}-${item.period}`}>
-          <ListItem
-            secondaryAction={
+        <Card key={`${index}-${item.period}`} sx={{ mb: 1 }}>
+          <CardHeader
+            title={dayjs(item.period).format("MMMM")}
+            avatar={
+              <Avatar aria-label="feedback icon">
+                <FeedbackIcon settlement={item} />
+              </Avatar>
+            }
+            action={
               <>
                 <Button
                   color="inherit"
@@ -96,50 +101,80 @@ export function SettlementsList({
                 >
                   View
                 </Button>
-                <IconButton edge="end" onClick={() => handleClick(item.period)} aria-label="expand">
+                <IconButton onClick={() => handleClick(item.period)} aria-label="expand">
                   {isOpen(item.period) ? <ExpandLessRounded /> : <ExpandMoreRounded />}
                 </IconButton>
               </>
             }
-          >
-            <ListItemIcon>
-              <FeedbackIcon settlement={item} />
-            </ListItemIcon>
-            <ListItemText primary={dayjs(item.period).format("MMMM")} />
-          </ListItem>
+          />
           {(index !== self.length - 1 || isOpen(item.period)) && <Divider />}
           <Collapse in={isOpen(item.period)} timeout="auto" unmountOnExit>
-            <List component="div" disablePadding>
-              {item.members.map((member) => (
-                <ListItemButton
-                  key={member.user_id}
-                  disabled={isPending}
-                  onClick={() =>
-                    settleMember(item.group_id, item.period, member.user_id, member.settled)
-                  }
-                >
-                  <ListItemAvatar>
-                    <Avatar sizes="small" src={member?.picture || ""}>
-                      {getInitials(member?.name)}
-                    </Avatar>
-                  </ListItemAvatar>
-                  <ListItemText
-                    primary={member.name}
-                    secondary={
-                      member.settled ? (
-                        <Typography color="success">Settled</Typography>
-                      ) : (
-                        <Typography color="error">Not settled</Typography>
-                      )
-                    }
-                  />
-                  {formatCurrency(member.amount, currency)}
-                </ListItemButton>
+            <CardContent>
+              {item.members.map(({ from, to, from_user, to_user, amount, settled }) => (
+                <Box key={`${from}-${to}`}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      gap: 1,
+                      flexGrow: 1,
+                    }}
+                  >
+                    <Box>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <Avatar src={from_user?.picture || ""} sx={{ width: 28, height: 28 }}>
+                          {getInitials(from_user?.name)}
+                        </Avatar>
+                        <ArrowForwardRounded />
+                        <Avatar src={to_user?.picture || ""} sx={{ width: 28, height: 28 }}>
+                          {getInitials(to_user?.name)}
+                        </Avatar>
+                        <Chip
+                          size="small"
+                          onClick={() => settleMember(item.group_id, item.period, from, settled)}
+                          color={settled ? "success" : "error"}
+                          label={settled ? "Settled" : "Unsettled"}
+                          sx={{
+                            display: { xs: "flex", sm: "none" },
+                            "&:hover": { cursor: "pointer" },
+                          }}
+                        />
+                      </Box>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1 }}>
+                        <Typography>{from_user?.name}</Typography>
+                        <Typography color="text.secondary">owes</Typography>
+                        <Typography>{to_user?.name}</Typography>
+                      </Box>
+                    </Box>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "flex-end",
+                        gap: 1,
+                      }}
+                    >
+                      <Chip
+                        clickable
+                        size="small"
+                        variant="outlined"
+                        disabled={isPending}
+                        onClick={() => settleMember(item.group_id, item.period, from, settled)}
+                        color={settled ? "success" : "error"}
+                        label={settled ? "Settled" : "Unsettled"}
+                        sx={{ display: { xs: "none", sm: "flex" } }}
+                      />
+                      {formatCurrency(amount, currency)}
+                    </Box>
+                  </Box>
+                </Box>
               ))}
-            </List>
+            </CardContent>
           </Collapse>
-        </Fragment>
+        </Card>
       ))}
-    </List>
+    </Box>
   );
 }

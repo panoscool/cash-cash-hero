@@ -5,6 +5,7 @@ import { Document, Model, model, models, Schema, Types } from "mongoose";
 interface IExpenseSplit {
   user_id: string;
   percentage: number;
+  fixed_amount?: number;
 }
 
 interface ICategory {

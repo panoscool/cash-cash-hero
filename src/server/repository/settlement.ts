@@ -48,18 +48,21 @@ export async function updateById(
 ) {
   await dbConnect();
 
-  const { user_id, amount, settled } = member;
-
   return await SettlementModel.updateOne(
     {
-      _id: { $eq: id },
-      period: { $eq: period },
-      "members.user_id": { $eq: user_id },
+      _id: id,
+      period,
+      members: {
+        $elemMatch: {
+          from: member.from,
+          to: member.to,
+        },
+      },
     },
     {
       $set: {
-        "members.$.amount": amount,
-        "members.$.settled": settled,
+        "members.$.amount": member.amount,
+        "members.$.settled": member.settled,
         updated_by: updatedBy,
       },
     }
@@ -75,13 +78,10 @@ export async function updateAllById(
   await dbConnect();
 
   return await SettlementModel.updateOne(
-    {
-      _id: { $eq: id },
-      period: { $eq: period },
-    },
+    { _id: id, period },
     {
       $set: {
-        members: members,
+        members,
         updated_by: updatedBy,
       },
     }
@@ -94,8 +94,9 @@ export async function updateAllByGroupIdAndPeriod(
   members: TSettlementMember[]
 ) {
   await dbConnect();
+
   return await SettlementModel.updateOne(
-    { group_id: { $eq: groupId }, period: { $eq: period } },
+    { group_id: groupId, period },
     {
       $set: { members },
       $setOnInsert: {

@@ -1,7 +1,8 @@
 import { Document, model, Model, models, Schema, Types } from "mongoose";
 
 interface MemberSettlement {
-  user_id: string;
+  from: string;
+  to: string;
   amount: number;
   settled: boolean;
 }
@@ -24,7 +25,8 @@ const SettlementSchema = new Schema(
     members: [
       {
         _id: false, // Prevent creation of an _id field for each member
-        user_id: { type: String, required: true },
+        from: { type: String, required: true },
+        to: { type: String, required: true },
         amount: { type: Number, required: true },
         settled: { type: Boolean, default: false },
       },

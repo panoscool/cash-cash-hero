@@ -14,25 +14,27 @@ import { getUsersByIds } from "./user";
 import { TSettle } from "@/lib/types/settlements";
 import { hasSplits } from "@/lib/utils/group";
 
-export async function getSettlements(userId: string, groupId: string, period: string) {
+export async function getSettlements(userId: string, groupId: string, year: string) {
   const group = await GroupServices.getGroup(userId, groupId);
-  const userIds = group.members?.map((member) => member.user_id) || [];
+  const userIds = group.members?.map((m) => m.user_id) || [];
 
   if (!hasAccess(userId, userIds)) {
     throw forbiddenError("You are not allowed to access this settlement");
   }
 
-  const settlements = await Repository.getByGroupIdAndYear(groupId, period);
+  const settlements = await Repository.getByGroupIdAndYear(groupId, year);
 
-  const users = await getUsersByIds(
-    settlements?.flatMap((settlement) => settlement.members.map((member) => member.user_id)) || []
+  const involvedUserIds = Array.from(
+    new Set(settlements?.flatMap((s) => s.members.flatMap((m) => [m.from, m.to])) || [])
   );
 
+  const users = await getUsersByIds(involvedUserIds);
+
   return mapUserNameToSettlements(
-    settlements?.map((settlement) => ({
-      ...settlement,
-      created_at: settlement.created_at.toISOString(),
-      updated_at: settlement?.updated_at?.toISOString(),
+    settlements.map((s) => ({
+      ...s,
+      created_at: s.created_at.toISOString(),
+      updated_at: s.updated_at?.toISOString(),
     })),
     users
   );
@@ -40,25 +42,30 @@ export async function getSettlements(userId: string, groupId: string, period: st
 
 export async function getSettlement(userId: string, groupId: string, period: string) {
   const group = await GroupServices.getGroup(userId, groupId);
-  const userIds = group.members?.map((member) => member.user_id) || [];
+  const userIds = group.members?.map((m) => m.user_id) || [];
 
   if (!hasAccess(userId, userIds)) {
     throw forbiddenError("You are not allowed to access this settlement");
   }
 
   const settlement = await Repository.getByGroupIdAndPeriod(groupId, period);
-  const users = await getUsersByIds(settlement?.members?.map((member) => member.user_id) || []);
-  const cleanedSettlement = settlement
-    ? [
-        {
-          ...settlement,
-          created_at: settlement.created_at.toISOString(),
-          updated_at: settlement?.updated_at?.toISOString(),
-        },
-      ]
-    : [];
 
-  return mapUserNameToSettlements(cleanedSettlement, users);
+  if (!settlement) return [];
+
+  const involvedUserIds = Array.from(new Set(settlement.members.flatMap((m) => [m.from, m.to])));
+
+  const users = await getUsersByIds(involvedUserIds);
+
+  return mapUserNameToSettlements(
+    [
+      {
+        ...settlement,
+        created_at: settlement.created_at.toISOString(),
+        updated_at: settlement.updated_at?.toISOString(),
+      },
+    ],
+    users
+  );
 }
 
 export async function updateSettlementMember(

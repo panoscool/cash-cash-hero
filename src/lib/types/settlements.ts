@@ -1,8 +1,14 @@
 import { TMemberExtended } from "./group";
 import { TExpense, TTransactionGrouped } from "./transaction";
 
+export type SplitStrategy = "percentage" | "fixed_amount";
+
+export type PercentageSplit = { user_id: string; percentage: number };
+export type FixedAmountSplit = { user_id: string; fixed_share: number };
+
 export type TSettlementMember = {
-  user_id: string;
+  from: string;
+  to: string;
   amount: number;
   settled: boolean;
 };
@@ -33,7 +39,10 @@ export type TSettlementMemberExtended = {
 };
 
 export type TSettlementExtended = Omit<TSettlement, "members"> & {
-  members: TSettlementMemberExtended[];
+  members: (TSettlementMember & {
+    from_user: { name: string; picture: string | null; email: string };
+    to_user: { name: string; picture: string | null; email: string };
+  })[];
 };
 
 export type TSettle = {

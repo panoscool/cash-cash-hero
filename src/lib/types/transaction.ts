@@ -1,4 +1,5 @@
 import { EntryType } from "./common";
+import { PercentageSplit } from "./settlements";
 
 export type ExpenseSplit = { user_id: string; percentage: number };
 
@@ -59,5 +60,5 @@ export type TSplitResult = {
 
 export type TExpense = Omit<TTransaction, "type" | "expense_split"> & {
   type: "expense";
-  expense_split: { user_id: string; percentage: number }[];
+  expense_split: PercentageSplit[];
 };

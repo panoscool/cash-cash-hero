@@ -1,7 +1,46 @@
 import { EnrichedReturn, SplitParams, TSettlementMember } from "@/lib/types/settlements";
-import { TExpense, TSplitResult } from "@/lib/types/transaction";
-import { mapUserNameToSplits } from "../transaction";
+import { TExpense } from "@/lib/types/transaction";
 import { round2 } from "../format-number";
+import { mapUserNameToSplits } from "../transaction";
+
+function getUsersByBalanceType(
+  balance: Record<string, number>,
+  predicate: (val: number) => boolean
+) {
+  return Object.entries(balance)
+    .filter(([, val]) => predicate(val))
+    .map(([id, val]) => ({ id, val }));
+}
+
+function resolveBalancesToMembers(balance: Record<string, number>): TSettlementMember[] {
+  const members: TSettlementMember[] = [];
+  const debtors = getUsersByBalanceType(balance, (v) => v < 0);
+  const creditors = getUsersByBalanceType(balance, (v) => v > 0);
+
+  let i = 0,
+    j = 0;
+
+  while (i < debtors.length && j < creditors.length) {
+    const debtor = debtors[i];
+    const creditor = creditors[j];
+    const amount = Math.min(-debtor.val, creditor.val);
+
+    members.push({
+      from: debtor.id,
+      to: creditor.id,
+      amount: round2(amount),
+      settled: false,
+    });
+
+    debtor.val += amount;
+    creditor.val -= amount;
+
+    if (round2(debtor.val) === 0) i++;
+    if (round2(creditor.val) === 0) j++;
+  }
+
+  return members;
+}
 
 /**
  * Calculate the overall expense split among users.
@@ -9,25 +48,48 @@ import { round2 } from "../format-number";
  * A positive number indicates that the user is owed that amount.
  * A negative number indicates that the user owes that amount.
  */
-export function calculateExpensesSplit(expenses: TExpense[]): TSplitResult {
-  const results: Record<string, number> = {};
+export function calculateSettlementMembers(expenses: TExpense[]): TSettlementMember[] {
+  const balance: Record<string, number> = {};
 
   for (const expense of expenses) {
     const { amount, user_id: payerId, expense_split } = expense;
 
     if (!Array.isArray(expense_split) || expense_split.length === 0) continue;
 
-    // Step 1: Subtract each user's share (they owe this much)
     for (const { user_id, percentage } of expense_split) {
       const share = amount * (percentage / 100);
-      results[user_id] = round2((results[user_id] ?? 0) - share);
+      balance[user_id] = round2((balance[user_id] ?? 0) - share);
     }
 
-    // Step 2: Add the full amount to the payer (they paid this much)
-    results[payerId] = round2((results[payerId] ?? 0) + amount);
+    balance[payerId] = round2((balance[payerId] ?? 0) + amount);
   }
 
-  return results;
+  return resolveBalancesToMembers(balance);
+}
+
+export function buildSettlementMembers(
+  expenses: TExpense[],
+  settledUserIds: string[] = [],
+  options?: { unsettle?: boolean }
+): TSettlementMember[] {
+  const unsettle = options?.unsettle ?? false;
+  const members = calculateSettlementMembers(expenses);
+
+  return members.map((m) => ({
+    ...m,
+    settled: unsettle ? !settledUserIds.includes(m.from) : settledUserIds.includes(m.from),
+  }));
+}
+
+function getSplitNetResult(members: TSettlementMember[]): Record<string, number> {
+  const result: Record<string, number> = {};
+
+  for (const { from, to, amount } of members) {
+    result[from] = round2((result[from] ?? 0) - amount);
+    result[to] = round2((result[to] ?? 0) + amount);
+  }
+
+  return result;
 }
 
 export function getEnrichedSplits({ transactions, members }: SplitParams): EnrichedReturn {
@@ -35,8 +97,9 @@ export function getEnrichedSplits({ transactions, members }: SplitParams): Enric
     .flatMap((t) => t.transactions)
     .filter((t) => t.type === "expense") as TExpense[];
 
-  const rawSplits = calculateExpensesSplit(expenses);
-  const enrichedBase = mapUserNameToSplits(members, rawSplits);
+  const rawMembers = calculateSettlementMembers(expenses);
+  const netSplit = getSplitNetResult(rawMembers);
+  const enrichedBase = mapUserNameToSplits(members, netSplit);
 
   const lastExpenseMap = new Map<string, TExpense>();
   expenses.forEach((expense) => {
@@ -53,25 +116,4 @@ export function getEnrichedSplits({ transactions, members }: SplitParams): Enric
       last_expense: lastExpenseMap.get(split.user_id)?.date ?? "",
     })),
   };
-}
-
-export function buildSettlementMembers(
-  expenses: TExpense[],
-  settledUserIds: string[] = [],
-  options?: { unsettle?: boolean }
-): TSettlementMember[] {
-  const unsettle = options?.unsettle ?? false;
-  const splitResult = calculateExpensesSplit(expenses);
-
-  return Object.entries(splitResult)
-    .filter(([, amount]) => amount < 0) // Only include users who should pay (negative balance) - owe money
-    .map(([user_id, amount]) => {
-      const settled = settledUserIds.includes(user_id);
-
-      return {
-        user_id,
-        amount,
-        settled: unsettle ? !settled : settled,
-      };
-    });
 }
