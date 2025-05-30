@@ -48,8 +48,8 @@ const GroupSchema: Schema = new Schema(
     },
     features: {
       expenses: { type: Boolean, required: true, default: true },
-      incomes: { type: Boolean, required: false, default: false },
-      balance: { type: Boolean, required: false, default: false },
+      incomes: { type: Boolean, required: false, default: true },
+      balance: { type: Boolean, required: false, default: true },
       budget: { type: Boolean, required: false, default: false },
     },
     active: { type: Boolean, required: false, default: true },
