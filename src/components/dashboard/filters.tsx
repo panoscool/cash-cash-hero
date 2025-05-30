@@ -61,11 +61,10 @@ export function Filters({ groups }: { groups: TGroup[] }) {
       </Typography>
 
       <Grid container spacing={2}>
-        <Grid>
+        <Grid size={{ xs: 6, md: 3 }}>
           <InputSelect
             label="Group"
             value={group_id}
-            sx={{ minWidth: 120 }}
             onChange={(e) => handleSelectChange("group_id", e.target.value)}
           >
             {groups.map((group) => (
@@ -75,11 +74,10 @@ export function Filters({ groups }: { groups: TGroup[] }) {
             ))}
           </InputSelect>
         </Grid>
-        <Grid>
+        <Grid size={{ xs: 6, md: 3 }}>
           <InputSelect
             label="Period"
             value={period}
-            sx={{ minWidth: 120 }}
             onChange={(e) => handleSelectChange("period", e.target.value)}
           >
             {periods.map((period) => (
@@ -89,7 +87,7 @@ export function Filters({ groups }: { groups: TGroup[] }) {
             ))}
           </InputSelect>
         </Grid>
-        <Grid>
+        <Grid size={{ xs: 6, md: 3 }}>
           <InputDate
             label="Date from"
             yearsOrder="desc"
@@ -97,17 +95,15 @@ export function Filters({ groups }: { groups: TGroup[] }) {
             maxDate={dayjs(to).subtract(1, "day")}
             value={dayjs(from)}
             onChange={(date) => handleDateChange("from", date)}
-            sx={{ maxWidth: 160 }}
           />
         </Grid>
-        <Grid>
+        <Grid size={{ xs: 6, md: 3 }}>
           <InputDate
             label="Date to"
             yearsOrder="desc"
             format="DD/MM/YYYY"
             value={dayjs(to)}
             onChange={(date) => handleDateChange("to", date)}
-            sx={{ maxWidth: 160 }}
           />
         </Grid>
       </Grid>

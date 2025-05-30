@@ -75,7 +75,7 @@ const MultiGroupChart = ({ data = [], group }: Props) => {
     <Card sx={{ p: 2, mb: 4 }}>
       <ChartFilters>
         <ChartTitle
-          title="Transactions per group"
+          title="Group transactions"
           subtitle="Transactions amount per group over time."
           filters="period, date range"
         />
