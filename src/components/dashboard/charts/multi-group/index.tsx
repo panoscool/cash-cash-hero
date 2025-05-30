@@ -1,30 +1,37 @@
+"use client";
+
 import { TPeriod } from "@/lib/types/common";
-import { getTransactionsForGroups } from "@/server/services/dashboard";
 import MultiGroupChart from "./multi-group-line-chart";
+import { TGroup } from "@/lib/types/group";
+import { useStatistics } from "@/hooks/use-service";
 
 type Props = {
-  currency?: string;
+  group?: TGroup;
   filters: {
-    userId: string;
+    group_id: string;
     from: string;
     to: string;
     period: TPeriod;
   };
 };
 
-export default async function MultiGroup({ filters, currency }: Props) {
-  const data = await getTransactionsForGroups(
-    filters.userId,
+export default function MultiGroup({ filters, group }: Props) {
+  const { data } = useStatistics(
     {
+      group_id: filters.group_id,
       from: filters.from,
       to: filters.to,
+      period: filters.period,
+      chart: "multi_group",
     },
-    filters.period
+    {
+      suspense: true,
+    }
   );
 
   return (
     <div>
-      <MultiGroupChart data={data} currency={currency} />
+      <MultiGroupChart data={data} group={group} />
     </div>
   );
 }

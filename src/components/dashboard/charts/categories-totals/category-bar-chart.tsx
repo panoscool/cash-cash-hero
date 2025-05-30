@@ -8,15 +8,16 @@ import { Card, useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { ChartTitle } from "../chart-title";
+import { TGroup } from "@/lib/types/group";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 type Props = {
   data: TAmountCategory[];
-  currency?: string;
+  group?: TGroup;
 };
 
-function CategoryBarChart({ data, currency }: Props) {
+function CategoryBarChart({ data, group }: Props) {
   const { mode, systemMode } = useColorScheme();
 
   const series = [
@@ -64,7 +65,7 @@ function CategoryBarChart({ data, currency }: Props) {
       labels: {
         show: true,
         formatter: function (val: number) {
-          return formatCurrency(val, currency);
+          return formatCurrency(val, group?.currency);
         },
       },
     },

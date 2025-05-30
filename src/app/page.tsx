@@ -8,12 +8,11 @@ import { PageFooter } from "@/components/layout-public/footer";
 import { AppHeader } from "@/components/layout-public/header";
 import { PageWrapper } from "@/components/layout-public/page-layout";
 
-export default function LandingPage() {
+export default function HomePage() {
   return (
     <PageWrapper>
       <AppHeader />
       <HeroSection1 />
-      ‚
       <FeaturesSection />
       <HowItWorksSection />
       <FAQSection />

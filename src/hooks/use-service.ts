@@ -7,8 +7,13 @@ import { fetchCategories, fetchCategory } from "@/services/category";
 import { fetchCurrencyExchange } from "@/services/currency-exchange";
 import { fetchGroup, fetchGroups } from "@/services/group";
 import { fetchSettlement, fetchSettlements } from "@/services/settlements";
-import { fetchStatistics, fetchTransaction, fetchTransactions } from "@/services/transaction";
-import useSWR, { KeyedMutator } from "swr";
+import { fetchStatistics } from "@/services/statistics";
+import {
+  fetchTransactionsStats,
+  fetchTransaction,
+  fetchTransactions,
+} from "@/services/transaction";
+import useSWR, { KeyedMutator, SWRConfiguration } from "swr";
 
 type TReturn<T> = {
   data: T;
@@ -32,15 +37,21 @@ export function useGroups(params?: { active?: boolean }): TReturn<TGroup[]> {
   };
 }
 
-export function useGroup(query: {
-  groupId: string | null;
-  extended?: boolean;
-}): TReturn<TGroupExtended> {
+export function useGroup(
+  query: {
+    groupId: string | null;
+    extended?: boolean;
+  },
+  cb?: (d: TGroupExtended) => void
+): TReturn<TGroupExtended> {
   const { groupId, extended } = query;
 
   const { data, error, isLoading, isValidating, mutate } = useSWR(
     groupId ? ["group", groupId, extended] : null,
-    ([, id, ext]) => fetchGroup(id, { extended: ext })
+    ([, id, ext]) => fetchGroup(id, { extended: ext }),
+    {
+      onSuccess: (d) => cb?.(d.data),
+    }
   );
 
   return {
@@ -114,7 +125,7 @@ export function useTransaction(transactionId: string | null): TReturn<TTransacti
 export function useTransactionsStats<T>(query: TQuery): TReturn<T> {
   const { data, error, isLoading, isValidating, mutate } = useSWR(
     ["transactions/statistics", query],
-    ([, q]) => fetchStatistics(q)
+    ([, q]) => fetchTransactionsStats(q)
   );
 
   return {
@@ -169,6 +180,24 @@ export function useCurrencyExchange(
   const { data, error, isLoading, isValidating, mutate } = useSWR(
     fromCurrency && toCurrency ? ["currency-exchange", fromCurrency, toCurrency] : null,
     ([, from, to]) => fetchCurrencyExchange({ fromCurrency: from, toCurrency: to })
+  );
+
+  return {
+    data: data?.data,
+    isLoading,
+    isValidating,
+    error,
+    mutate,
+  };
+}
+
+export function useStatistics(query: Record<string, string>, options?: SWRConfiguration) {
+  const isClient = typeof window !== "undefined";
+
+  const { data, error, isLoading, isValidating, mutate } = useSWR(
+    ["statistics", query],
+    ([, q]) => fetchStatistics(q),
+    { ...options, suspense: isClient ? options?.suspense : false }
   );
 
   return {

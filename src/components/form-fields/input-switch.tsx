@@ -13,12 +13,20 @@ const CardSwitch = styled(Card)(({ theme }) => ({
   paddingInline: theme.spacing(1.5),
   paddingBlock: theme.spacing(0.25),
   backgroundColor: "transparent",
-  borderColor: theme.palette.grey[700],
+  borderColor: theme.palette.grey[300],
   borderRadius: theme.shape.borderRadius,
 
   "&:hover": {
-    borderColor: theme.palette.grey[300],
+    borderColor: theme.palette.grey[700],
   },
+
+  ...theme.applyStyles("dark", {
+    borderColor: theme.palette.grey[700],
+
+    "&:hover": {
+      borderColor: theme.palette.grey[300],
+    },
+  }),
 }));
 
 interface Props extends SwitchProps {

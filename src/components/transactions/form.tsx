@@ -1,13 +1,15 @@
 "use client";
 
 import { CalculatorDialog } from "@/components/calculator/calculator-dialog";
+import { CURRENCIES, ENTRY_TYPES } from "@/constants";
 import { useAppContext } from "@/context/app-context";
 import { useCategories, useCurrencyExchange, useGroup, useGroups } from "@/hooks/use-service";
-import { CURRENCIES, ENTRY_TYPES } from "@/constants";
 import { TransactionSchema, TransactionSchemaType } from "@/lib/schema/transaction";
 import { TTransaction } from "@/lib/types/transaction";
-import { mapTransactionToFormValues } from "@/lib/utils/transaction";
+import { sortedCategories } from "@/lib/utils/category";
+import { getSplitMembers } from "@/lib/utils/group";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
+import { mapTransactionToFormValues } from "@/lib/utils/transaction";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CalculateOutlined,
@@ -41,22 +43,8 @@ import { InputField } from "../form-fields/input-field";
 import { ToggleGroup } from "../toggle-group";
 import { CurrencyExchangeTooltip } from "./currency-exchange-tooltip";
 import { useActions } from "./use-actions";
-import { EntryType } from "@/lib/types/common";
-import { sortedCategories } from "@/lib/utils/category";
-import { getSplitMembers } from "@/lib/utils/group";
 
-type InitValues = {
-  user_id: string;
-  group_id: string;
-  type: EntryType;
-  date: string;
-  category: { name: string; icon: string };
-  amount: string;
-  currency: string;
-  description: string;
-};
-
-const INITIAL_VALUES: InitValues = {
+const INITIAL_VALUES: TransactionSchemaType = {
   user_id: "",
   group_id: "",
   type: "expense",
@@ -86,7 +74,10 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
 
   const { data: groups } = useGroups({ active: true });
   const { data: categories } = useCategories(formValues.type);
-  const { data: group } = useGroup({ groupId: formValues.group_id, extended: true });
+  const { data: group } = useGroup(
+    { groupId: formValues.group_id || groups?.[0]?.id, extended: true },
+    (d) => form.setValue("group_id", d.id)
+  );
   const { data: exchange } = useCurrencyExchange(formValues?.original_currency, group?.currency);
 
   const members = getSplitMembers(group?.members);
@@ -94,6 +85,7 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
   const isSplitEnabled = members.length > 1;
   const isExpense = formValues.type === "expense";
   const filteredCurrencies = CURRENCIES.filter((currency) => currency.value !== group?.currency);
+  const filteredTypes = ENTRY_TYPES.filter((type) => group?.features[`${type}s`]);
 
   const onToggleExchangeRate = () => {
     setIsExchangeRateOpen(!isExchangeRateOpen);
@@ -142,11 +134,12 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
     }
   };
 
+  console.log("Transaction Form Values", formValues);
+
   return (
     <Grid
       container
       spacing={2}
-      sx={{ pt: 2 }}
       component="form"
       autoComplete="off"
       onSubmit={form.handleSubmit(onSubmit)}
@@ -160,7 +153,7 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
               exclusive
               value={value}
               onChange={onChange}
-              options={ENTRY_TYPES.map((type) => ({ value: type, label: type }))}
+              options={filteredTypes.map((type) => ({ value: type, label: type }))}
             />
           )}
         />
@@ -184,7 +177,13 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
                 error: Boolean(formState.errors.group_id),
               }}
               getOptionLabel={(option) => capitalizeFirstLetter(option.label)}
-              onChange={(_, newValue) => onChange(newValue?.value)}
+              onChange={(_, newValue) => {
+                // Reset the type in case the group does not support income
+                if (formValues.type === "income" && newValue?.value) {
+                  form.setValue("type", "expense");
+                }
+                onChange(newValue?.value);
+              }}
               renderOptionComponent={({ option }) => <RenderGroup option={option} />}
             />
           )}

@@ -131,7 +131,11 @@ const UserMenu = ({ user, onClose }: Props) => {
           horizontal: "left",
         }}
       >
-        <MenuItem onClick={handleClose}>
+        <MenuItem
+          disableRipple
+          onClick={handleClose}
+          sx={{ "&:hover": { backgroundColor: "transparent", cursor: "default" } }}
+        >
           <ItemWrapper>
             <Typography color="text.primary">Theme</Typography>
             <ThemeModeSwitcher type="icons" iconSize="small" />

@@ -9,23 +9,20 @@ import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
+import { TGroup } from "@/lib/types/group";
+import { generateSeries } from "@/lib/utils/charts";
 
-type Props = {
-  groupId?: string;
-  currency?: string;
-};
-
-function TotalPerType({ groupId, currency }: Props) {
+function TotalPerType({ group }: { group: TGroup }) {
   const { query } = useQs();
   const { mode, systemMode } = useColorScheme();
   const { data: transactions = [] } = useTransactionsStats<TTransactionTotalPerType[]>({
     ...query,
-    group_id: groupId,
+    group_id: group?.id,
     view: "per_type",
   });
 
   const labels = transactions.flatMap((item) => Object.keys(item).map(capitalizeFirstLetter));
-  const series = transactions.flatMap(({ expenses, incomes }) => [expenses, incomes]);
+  const series = generateSeries(transactions, group?.features, ["expenses", "incomes", "balance"]);
   const balance = transactions.find((item) => item.balance)?.balance || 0;
   const expenses = transactions.find((item) => item.expenses)?.expenses || 0;
   const hasIncome = transactions.some((item) => item.incomes > 0);
@@ -74,7 +71,7 @@ function TotalPerType({ groupId, currency }: Props) {
               label: hasIncome ? "Balance" : "Total",
               formatter: function () {
                 // const val = w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0);
-                return formatCurrency(hasIncome ? balance : expenses, currency);
+                return formatCurrency(hasIncome ? balance : expenses, group?.currency);
               },
             },
           },
@@ -85,7 +82,7 @@ function TotalPerType({ groupId, currency }: Props) {
       labels: {
         show: true,
         formatter: function (val: number) {
-          return formatCurrency(val, currency);
+          return formatCurrency(val, group?.currency);
         },
       },
     },
@@ -94,7 +91,14 @@ function TotalPerType({ groupId, currency }: Props) {
     },
   };
 
-  return <Chart type="donut" height={"255px"} series={series} options={chartOptions} />;
+  return (
+    <Chart
+      type="donut"
+      height={"255px"}
+      options={chartOptions}
+      series={series.flatMap((s) => s.data)}
+    />
+  );
 }
 
 export default TotalPerType;

@@ -44,8 +44,10 @@ export async function createGroup(userId: string, values: GroupSchemaType) {
 
   const payload = {
     ...values,
-    members: isShared ? [{ user_id: userId, expense_split_percentage: 100 }] : undefined,
     user_id: userId,
+    ...(isShared && {
+      members: [{ user_id: userId, expense_split_percentage: 100 }],
+    }),
   };
   return await Repository.create(payload);
 }
@@ -59,26 +61,13 @@ export async function updateGroup(userId: string, id: string, values: GroupSchem
     throw forbiddenError("You are not allowed to update this group");
   }
 
-  const existingMembers = foundGroup.members ?? [];
-  const isUserInMembers = existingMembers.some((member) => member.user_id === userId);
-  const isBecomingShared = foundGroup.type !== "shared" && values.type === "shared";
-
-  let members = existingMembers;
-
-  if (isBecomingShared && !isUserInMembers) {
-    const currentTotalPercentage = existingMembers.reduce(
-      (sum, m) => sum + m.expense_split_percentage,
-      0
-    );
-
-    const newUserSplit = currentTotalPercentage === 0 ? 100 : 0;
-
-    members = [...existingMembers, { user_id: userId, expense_split_percentage: newUserSplit }];
-  }
+  const shouldInitializeMembers = values.type === "shared" && foundGroup.members?.length === 0;
 
   const payload = {
     ...values,
-    members,
+    ...(shouldInitializeMembers && {
+      members: [{ user_id: userId, expense_split_percentage: 100 }],
+    }),
   };
 
   return await Repository.updateById(id, payload);

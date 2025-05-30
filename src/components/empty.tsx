@@ -1,18 +1,17 @@
 "use client";
 
 import { ErrorOutline } from "@mui/icons-material";
-import { Box, CircularProgress, Typography } from "@mui/material";
+import { Box, CircularProgress } from "@mui/material";
 import { styled, SxProps, Theme } from "@mui/material/styles";
 
 type Props = {
   loading: boolean;
   hasData: boolean;
-  title?: string;
-  subtitle?: string;
   sx?: SxProps<Theme>;
-  size?: number;
-  action?: React.ReactNode;
-  children?: React.ReactNode;
+  iconSx?: SxProps<Theme>;
+  showIcon?: boolean;
+  emptyState: React.ReactNode;
+  children: React.ReactNode;
 };
 
 const EmptyBox = styled(Box)(({ theme }) => ({
@@ -24,7 +23,7 @@ const EmptyBox = styled(Box)(({ theme }) => ({
 }));
 
 const ErrorIcon = styled(ErrorOutline)(({ theme }) => ({
-  fontSize: 64,
+  fontSize: 58,
   borderRadius: "50%",
   padding: theme.spacing(1),
   color: theme.palette.grey[600],
@@ -36,7 +35,7 @@ const ErrorIcon = styled(ErrorOutline)(({ theme }) => ({
   }),
 }));
 
-export function Empty({ loading, hasData, title, subtitle, action, children, sx }: Props) {
+export function Empty({ loading, hasData, emptyState, children, sx, iconSx, showIcon }: Props) {
   if (loading) {
     return (
       <EmptyBox sx={sx}>
@@ -51,14 +50,8 @@ export function Empty({ loading, hasData, title, subtitle, action, children, sx 
 
   return (
     <EmptyBox sx={sx}>
-      {title && <ErrorIcon />}
-      {title && <Typography variant="h6">{title}</Typography>}
-      {subtitle && (
-        <Typography variant="body2" textAlign="center">
-          {subtitle}
-        </Typography>
-      )}
-      {action}
+      {showIcon && <ErrorIcon sx={iconSx} />}
+      {emptyState}
     </EmptyBox>
   );
 }

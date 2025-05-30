@@ -7,16 +7,20 @@ import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { ChartTitle } from "../chart-title";
 import { getColorMode } from "@/lib/utils/colors";
+import { TGroup } from "@/lib/types/group";
+import { generateSeries } from "@/lib/utils/charts";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 type Props = {
   data: TAmountAndCount[];
-  currency?: string;
+  group: TGroup;
 };
 
-function AmountAreaChart({ data, currency }: Props) {
+function AmountAreaChart({ data, group }: Props) {
   const { mode, systemMode } = useColorScheme();
+
+  const series = generateSeries(data, group.features, ["balance", "incomes", "expenses"]);
 
   const options: ApexOptions = {
     labels: data.map((l) => l.date),
@@ -55,7 +59,7 @@ function AmountAreaChart({ data, currency }: Props) {
     yaxis: {
       labels: {
         show: true,
-        formatter: (value) => formatCurrency(value, currency),
+        formatter: (value) => formatCurrency(value, group?.currency),
       },
     },
     xaxis: {
@@ -72,22 +76,6 @@ function AmountAreaChart({ data, currency }: Props) {
     noData: {
       text: "No data available",
     },
-    series: [
-      {
-        name: "Balance",
-        data: data.map((d) => d.balance),
-        hidden: true,
-      },
-      {
-        name: "Incomes",
-        data: data.map((d) => d.total_incomes),
-        hidden: true,
-      },
-      {
-        name: "Expenses",
-        data: data.map((d) => d.total_expenses),
-      },
-    ],
   };
 
   return (
@@ -97,7 +85,7 @@ function AmountAreaChart({ data, currency }: Props) {
         subtitle="Balance and total of incomes and expenses over time."
         filters="group, period, date range"
       />
-      <DynamicChart type="area" height={350} series={options.series} options={options} />
+      <DynamicChart type="area" height={350} series={series} options={options} />
     </Card>
   );
 }

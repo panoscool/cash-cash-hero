@@ -8,6 +8,7 @@ export const mapGroupToFormValues = (group: TGroup): GroupSchemaType => ({
   type: group.type,
   currency: group.currency,
   active: group.active,
+  features: group.features,
   description: group.description || undefined,
 });
 
@@ -18,6 +19,7 @@ export const mapGroupForResponse = (group: IGroup): TGroup => ({
   type: group.type,
   currency: group.currency,
   active: group.active,
+  features: group.features,
   description: group.description,
   members:
     group.members?.map((member) => ({

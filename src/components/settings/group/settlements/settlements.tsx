@@ -8,7 +8,7 @@ import { Box, Card, Chip, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { DatePicker } from "@mui/x-date-pickers";
 import dayjs from "dayjs";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { SettlementsList } from "./settlements-list";
 
 const currentYear = dayjs();
@@ -57,11 +57,19 @@ export function Settlements({ group }: { group: TGroupExtended }) {
 
       <Box sx={{ width: { md: 520 } }}>
         <Empty
+          showIcon
           sx={{ mt: 4, mb: 4 }}
           loading={isLoading}
           hasData={!!totalRecords}
-          title="No settlements found"
-          subtitle="There are no settlements for the selected period. Try changing the filter or check back later."
+          emptyState={
+            <Fragment>
+              <Typography>No settlements found</Typography>
+              <Typography variant="body2" color="text.secondary">
+                There are no settlements for the selected period. Try changing the filter or check
+                back later.
+              </Typography>
+            </Fragment>
+          }
         >
           <SettlementsList data={settlements} currency={group?.currency} />
         </Empty>

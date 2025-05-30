@@ -1,24 +1,34 @@
-import { getExpensesSplitAnalysis } from "@/server/services/dashboard";
+"use client";
+
+import { useStatistics } from "@/hooks/use-service";
+import { TGroup } from "@/lib/types/group";
 import SplitBarChart from "./split-bar-chart";
 
 type Props = {
-  currency?: string;
+  group?: TGroup;
   filters: {
-    groupId: string;
+    group_id: string;
     from: string;
     to: string;
   };
 };
 
-export default async function UserTotals({ filters, currency }: Props) {
-  const data = await getExpensesSplitAnalysis(filters.groupId, {
-    from: filters.from,
-    to: filters.to,
-  });
+export default function UserTotals({ filters, group }: Props) {
+  const { data } = useStatistics(
+    {
+      group_id: filters.group_id,
+      from: filters.from,
+      to: filters.to,
+      chart: "split_analysis",
+    },
+    {
+      suspense: true,
+    }
+  );
 
   return (
     <div>
-      <SplitBarChart data={data} currency={currency} />
+      <SplitBarChart data={data} group={group} />
     </div>
   );
 }

@@ -17,12 +17,16 @@ const thresholds: Partial<Record<TPeriod, number>> = {
   // year: ∞ — always allowed
 };
 
-const periodOrder: TPeriod[] = ["day", "week", "month", "quarter", "year"];
-
 export const DATE_FORMAT = "YYYY-MM-DD";
 export const DEFAULT_PERIOD = "day";
 export const DEFAULT_FROM = dayjs().subtract(30, "day").format(DATE_FORMAT);
 export const DEFAULT_TO = dayjs().format(DATE_FORMAT);
+
+export const PERIODS = ["day", "week", "month", "quarter", "year"] as const;
+
+export const formatDate = (date: string | Date | dayjs.Dayjs | null, fmt = DATE_FORMAT): string => {
+  return dayjs(date).format(fmt);
+};
 
 export const getMonthStartEnd = (period?: string) => {
   const from = dayjs(period).startOf("month").format("YYYY-MM-DD");
@@ -43,27 +47,12 @@ export const getAvailablePeriods = (from?: string, to?: string): TPeriod[] => {
   const end = dayjs(to).endOf("day");
   const daysInRange = end.diff(start, "days");
 
-  return periodOrder.filter((period) => {
+  return PERIODS.filter((period) => {
     const min = ranges[period];
     const max = thresholds[period];
 
     return daysInRange >= min && (max === undefined || daysInRange <= max);
   });
-};
-
-export const adjustCurrentPeriod = (
-  currentPeriod: TPeriod,
-  availablePeriods: TPeriod[]
-): TPeriod => {
-  if (availablePeriods.includes(currentPeriod)) return currentPeriod;
-
-  for (let i = periodOrder.length - 1; i >= 0; i--) {
-    if (availablePeriods.includes(periodOrder[i])) {
-      return periodOrder[i];
-    }
-  }
-
-  return availablePeriods[availablePeriods.length - 1];
 };
 
 export const getDateFormat = (period: TPeriod): TDateFormat => {

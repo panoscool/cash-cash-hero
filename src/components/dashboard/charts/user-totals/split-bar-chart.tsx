@@ -6,15 +6,16 @@ import dynamic from "next/dynamic";
 import { ChartTitle } from "../chart-title";
 import { Card, useColorScheme } from "@mui/material";
 import { getColorMode } from "@/lib/utils/colors";
+import { TGroup } from "@/lib/types/group";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 type Props = {
   data: TSplitAnalysis[];
-  currency?: string;
+  group?: TGroup;
 };
 
-const SplitBarChart = ({ data, currency }: Props) => {
+const SplitBarChart = ({ data, group }: Props) => {
   const { mode, systemMode } = useColorScheme();
 
   const options = {
@@ -43,12 +44,12 @@ const SplitBarChart = ({ data, currency }: Props) => {
     },
     yaxis: {
       labels: {
-        formatter: (value: number) => formatCurrency(value, currency),
+        formatter: (value: number) => formatCurrency(value, group?.currency),
       },
     },
     tooltip: {
       y: {
-        formatter: (value: number) => formatCurrency(value, currency),
+        formatter: (value: number) => formatCurrency(value, group?.currency),
       },
     },
     noData: {

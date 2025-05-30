@@ -1,16 +1,14 @@
+"use client";
+
 import { Charts } from "@/components/transactions/charts/charts";
 import { Transactions } from "@/components/transactions/transactions";
-import { getCurrentUser } from "@/lib/auth/current-user";
-import { getGroupExtended } from "@/server/services/group";
+import { useGroup } from "@/hooks/use-service";
 import { Container } from "@mui/material";
+import { use } from "react";
 
-const GroupPage = async ({ params }: { params: Promise<{ group_id: string }> }) => {
-  const { group_id } = await params;
-  const user = await getCurrentUser({ withRedirect: true });
-
-  if (!user) return null;
-
-  const group = await getGroupExtended(user.id, group_id);
+const GroupPage = ({ params }: { params: Promise<{ group_id: string }> }) => {
+  const { group_id } = use(params);
+  const { data: group } = useGroup({ groupId: group_id, extended: true });
 
   return (
     <Container maxWidth="xl">

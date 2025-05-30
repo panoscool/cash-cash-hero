@@ -2,6 +2,7 @@
 
 import { useQs } from "@/hooks/use-qs";
 import { useTransactionsStats } from "@/hooks/use-service";
+import { TGroup } from "@/lib/types/group";
 import { TTransactionCategoryTotal } from "@/lib/types/transaction";
 import { getColorMode, stringToColorHEX } from "@/lib/utils/colors";
 import { formatCurrency } from "@/lib/utils/format-number";
@@ -10,17 +11,12 @@ import { useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
 
-type Props = {
-  groupId?: string;
-  currency?: string;
-};
-
-function TotalPerCategory({ groupId, currency }: Props) {
+function TotalPerCategory({ group }: { group: TGroup }) {
   const { query } = useQs();
   const { mode, systemMode } = useColorScheme();
   const { data: transactions = [] } = useTransactionsStats<TTransactionCategoryTotal[]>({
     ...query,
-    group_id: groupId,
+    group_id: group?.id,
     view: "per_category",
   });
 
@@ -69,7 +65,7 @@ function TotalPerCategory({ groupId, currency }: Props) {
       labels: {
         show: true,
         formatter: function (val: number) {
-          return formatCurrency(val, currency);
+          return formatCurrency(val, group?.currency);
         },
       },
     },

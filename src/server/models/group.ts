@@ -7,6 +7,13 @@ export interface IMember {
   expense_split_percentage: number;
 }
 
+export interface IGroupFeatures {
+  expenses: boolean;
+  incomes: boolean;
+  balance: boolean;
+  budget: boolean;
+}
+
 export interface IGroup extends Document<string> {
   user_id: string;
   type: GroupType;
@@ -14,6 +21,7 @@ export interface IGroup extends Document<string> {
   currency: string;
   description?: string;
   members?: IMember[];
+  features: IGroupFeatures;
   active: boolean;
   created_at: Date;
   updated_at: Date;
@@ -37,6 +45,12 @@ const GroupSchema: Schema = new Schema(
       ],
       required: false,
       default: undefined, // Default to undefined instead of an empty array
+    },
+    features: {
+      expenses: { type: Boolean, required: true, default: true },
+      incomes: { type: Boolean, required: false, default: false },
+      balance: { type: Boolean, required: false, default: false },
+      budget: { type: Boolean, required: false, default: false },
     },
     active: { type: Boolean, required: false, default: true },
   },

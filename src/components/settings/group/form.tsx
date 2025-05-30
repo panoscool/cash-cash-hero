@@ -5,29 +5,27 @@ import { RenderCurrency } from "@/components/form-fields/input-autocomplete-rend
 import { InputField } from "@/components/form-fields/input-field";
 import { InputSelect } from "@/components/form-fields/input-select";
 import { InputSwitch } from "@/components/form-fields/input-switch";
-import { CURRENCIES, GROUP_TYPES } from "@/constants";
+import { CURRENCIES, GROUP_FEATURES, GROUP_TYPES } from "@/constants";
 import { GroupSchema, GroupSchemaType } from "@/lib/schema/group";
-import { GroupType, TGroup } from "@/lib/types/group";
+import { TGroup } from "@/lib/types/group";
 import { mapGroupToFormValues } from "@/lib/utils/group";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Button, Grid, MenuItem } from "@mui/material";
+import { Box, Button, Grid, MenuItem, Typography } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 import { useActions } from "./use-actions";
 
-type InitValues = {
-  name: string;
-  type: GroupType;
-  currency: string;
-  description: string;
-  active: boolean;
-};
-
-const INITIAL_VALUES: InitValues = {
+const INITIAL_VALUES: GroupSchemaType = {
   name: "",
   type: "personal",
   currency: "AED",
   description: "",
+  features: {
+    expenses: true,
+    incomes: false,
+    balance: false,
+    budget: false,
+  },
   active: true,
 };
 
@@ -53,7 +51,6 @@ export function GroupForm({ group }: { group?: TGroup }) {
     <Grid
       container
       spacing={1}
-      sx={{ pt: 2 }}
       component="form"
       autoComplete="off"
       onSubmit={form.handleSubmit(onSubmit)}
@@ -146,6 +143,34 @@ export function GroupForm({ group }: { group?: TGroup }) {
             <InputSwitch name="active" label="Active" checked={value} onChange={onChange} />
           )}
         />
+      </Grid>
+
+      <Grid size={12}>
+        <Typography variant="h6">Features</Typography>
+        <Typography color="text.secondary" sx={{ mb: 1 }}>
+          Choose which features to enable for this group
+        </Typography>
+
+        <Grid container spacing={1}>
+          {GROUP_FEATURES.map((feature) => (
+            <Grid key={feature} size={12}>
+              <Controller
+                name={`features.${feature}`}
+                control={form.control}
+                render={({ field: { onChange, value } }) => (
+                  <InputSwitch
+                    disabled={["expenses", "budget"].includes(feature)}
+                    name={`features.${feature}`}
+                    label={capitalizeFirstLetter(feature)}
+                    checked={value}
+                    onChange={onChange}
+                    helperText={feature === "budget" ? "Coming soon!" : undefined}
+                  />
+                )}
+              />
+            </Grid>
+          ))}
+        </Grid>
       </Grid>
 
       <Box sx={{ display: "flex", justifyContent: "flex-end", flex: 1, gap: 1, mt: 2 }}>

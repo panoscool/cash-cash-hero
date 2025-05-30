@@ -110,12 +110,20 @@ export async function getTransactionsAmountAndCount(
     {
       $project: {
         _id: 0,
+        balance: {
+          $round: [{ $subtract: ["$total_incomes", "$total_expenses"] }, 2],
+        },
+        expenses: {
+          $round: ["$total_expenses", 2],
+        },
+        incomes: {
+          $round: ["$total_incomes", 2],
+        },
+        counts: {
+          expenses: "$count_expenses",
+          incomes: "$count_incomes",
+        },
         date: "$_id",
-        count_expenses: 1,
-        count_incomes: 1,
-        total_expenses: { $round: ["$total_expenses", 2] },
-        total_incomes: { $round: ["$total_incomes", 2] },
-        balance: { $round: [{ $subtract: ["$total_incomes", "$total_expenses"] }, 2] },
       },
     },
     {
@@ -184,12 +192,20 @@ export async function getTransactionsAmountAndCountWeek(groupId: string, date: T
     {
       $project: {
         _id: 0,
+        balance: {
+          $round: [{ $subtract: ["$total_incomes", "$total_expenses"] }, 2],
+        },
+        expenses: {
+          $round: ["$total_expenses", 2],
+        },
+        incomes: {
+          $round: ["$total_incomes", 2],
+        },
+        counts: {
+          expenses: "$count_expenses",
+          incomes: "$count_incomes",
+        },
         date: "$_id",
-        count_expenses: 1,
-        count_incomes: 1,
-        total_expenses: { $round: ["$total_expenses", 2] },
-        total_incomes: { $round: ["$total_incomes", 2] },
-        balance: { $round: [{ $subtract: ["$total_incomes", "$total_expenses"] }, 2] },
       },
     },
     {
@@ -258,12 +274,20 @@ export async function getTransactionsAmountAndCountQuarter(groupId: string, date
     {
       $project: {
         _id: 0,
+        balance: {
+          $round: [{ $subtract: ["$total_incomes", "$total_expenses"] }, 2],
+        },
+        expenses: {
+          $round: ["$total_expenses", 2],
+        },
+        incomes: {
+          $round: ["$total_incomes", 2],
+        },
+        counts: {
+          expenses: "$count_expenses",
+          incomes: "$count_incomes",
+        },
         date: "$_id",
-        count_expenses: 1,
-        count_incomes: 1,
-        total_expenses: { $round: ["$total_expenses", 2] },
-        total_incomes: { $round: ["$total_incomes", 2] },
-        balance: { $round: [{ $subtract: ["$total_incomes", "$total_expenses"] }, 2] },
       },
     },
     {
@@ -515,7 +539,6 @@ export async function getTransactionsForGroups(userId: string, date: TDateRange,
     {
       $match: {
         date: { $gte: date.from, $lte: date.to },
-        type: "expense",
       },
     },
     {
@@ -526,9 +549,7 @@ export async function getTransactionsForGroups(userId: string, date: TDateRange,
         as: "group",
       },
     },
-    {
-      $unwind: "$group",
-    },
+    { $unwind: "$group" },
     {
       $match: {
         $or: [{ "group.user_id": userId }, { "group.members.user_id": userId }],
@@ -546,7 +567,16 @@ export async function getTransactionsForGroups(userId: string, date: TDateRange,
           group_name: "$group.name",
           period: { $dateToString: { format: dateFormat, date: "$date" } },
         },
-        total_amount: { $sum: "$amount" },
+        total_expenses: {
+          $sum: {
+            $cond: [{ $eq: ["$type", "expense"] }, "$amount", 0],
+          },
+        },
+        total_incomes: {
+          $sum: {
+            $cond: [{ $eq: ["$type", "income"] }, "$amount", 0],
+          },
+        },
       },
     },
     {
@@ -556,7 +586,11 @@ export async function getTransactionsForGroups(userId: string, date: TDateRange,
           $push: {
             group_id: "$_id.group_id",
             group_name: "$_id.group_name",
-            total_amount: { $round: ["$total_amount", 2] },
+            expenses: { $round: ["$total_expenses", 2] },
+            incomes: { $round: ["$total_incomes", 2] },
+            balance: {
+              $round: [{ $subtract: ["$total_incomes", "$total_expenses"] }, 2],
+            },
           },
         },
       },
@@ -568,9 +602,7 @@ export async function getTransactionsForGroups(userId: string, date: TDateRange,
         groups: 1,
       },
     },
-    {
-      $sort: { period: 1 },
-    },
+    { $sort: { period: 1 } },
   ]);
 
   return results;
@@ -583,7 +615,6 @@ export async function getTransactionsForGroupsWeek(userId: string, date: TDateRa
     {
       $match: {
         date: { $gte: date.from, $lte: date.to },
-        type: "expense",
       },
     },
     {
@@ -594,9 +625,7 @@ export async function getTransactionsForGroupsWeek(userId: string, date: TDateRa
         as: "group",
       },
     },
-    {
-      $unwind: "$group",
-    },
+    { $unwind: "$group" },
     {
       $match: {
         $or: [{ "group.user_id": userId }, { "group.members.user_id": userId }],
@@ -621,7 +650,16 @@ export async function getTransactionsForGroupsWeek(userId: string, date: TDateRa
           group_id: "$group_id",
           group_name: "$group.name",
         },
-        total_amount: { $sum: "$amount" },
+        total_expenses: {
+          $sum: {
+            $cond: [{ $eq: ["$type", "expense"] }, "$amount", 0],
+          },
+        },
+        total_incomes: {
+          $sum: {
+            $cond: [{ $eq: ["$type", "income"] }, "$amount", 0],
+          },
+        },
       },
     },
     {
@@ -634,7 +672,11 @@ export async function getTransactionsForGroupsWeek(userId: string, date: TDateRa
           $push: {
             group_id: "$_id.group_id",
             group_name: "$_id.group_name",
-            total_amount: { $round: ["$total_amount", 2] },
+            expenses: { $round: ["$total_expenses", 2] },
+            incomes: { $round: ["$total_incomes", 2] },
+            balance: {
+              $round: [{ $subtract: ["$total_incomes", "$total_expenses"] }, 2],
+            },
           },
         },
       },
@@ -659,9 +701,7 @@ export async function getTransactionsForGroupsWeek(userId: string, date: TDateRa
       },
     },
     {
-      $sort: {
-        period: 1,
-      },
+      $sort: { period: 1 },
     },
   ]);
 
@@ -674,7 +714,6 @@ export async function getTransactionsForGroupsQuarter(userId: string, date: TDat
     {
       $match: {
         date: { $gte: date.from, $lte: date.to },
-        type: "expense",
       },
     },
     {
@@ -685,9 +724,7 @@ export async function getTransactionsForGroupsQuarter(userId: string, date: TDat
         as: "group",
       },
     },
-    {
-      $unwind: "$group",
-    },
+    { $unwind: "$group" },
     {
       $match: {
         $or: [{ "group.user_id": userId }, { "group.members.user_id": userId }],
@@ -709,9 +746,24 @@ export async function getTransactionsForGroupsQuarter(userId: string, date: TDat
         _id: {
           group_id: "$group_id",
           group_name: "$group.name",
-          period: { $concat: [{ $toString: "$year" }, "-Q", { $toString: "$quarter" }] },
+          period: {
+            $concat: [
+              { $toString: { $year: "$date" } },
+              "-Q",
+              { $toString: { $ceil: { $divide: [{ $month: "$date" }, 3] } } },
+            ],
+          },
         },
-        total_amount: { $sum: "$amount" },
+        total_expenses: {
+          $sum: {
+            $cond: [{ $eq: ["$type", "expense"] }, "$amount", 0],
+          },
+        },
+        total_incomes: {
+          $sum: {
+            $cond: [{ $eq: ["$type", "income"] }, "$amount", 0],
+          },
+        },
       },
     },
     {
@@ -721,7 +773,11 @@ export async function getTransactionsForGroupsQuarter(userId: string, date: TDat
           $push: {
             group_id: "$_id.group_id",
             group_name: "$_id.group_name",
-            total_amount: { $round: ["$total_amount", 2] },
+            expenses: { $round: ["$total_expenses", 2] },
+            incomes: { $round: ["$total_incomes", 2] },
+            balance: {
+              $round: [{ $subtract: ["$total_incomes", "$total_expenses"] }, 2],
+            },
           },
         },
       },

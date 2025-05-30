@@ -1,6 +1,7 @@
 import dbConnect from "@/config/db-connect";
 import { GroupSchemaType } from "@/lib/schema/group";
 import { TWithUserId } from "@/lib/types/common";
+import { flattenObject } from "@/lib/utils/flatten-object";
 import GroupModel, { IGroup, IMember } from "@/server/models/group";
 import { ClientSession } from "mongoose";
 
@@ -16,14 +17,14 @@ export async function create(group: TWithUserId<GroupSchemaType>) {
     name: group.name,
     currency: group.currency,
     description: group.description,
+    features: group.features,
     active: group.active,
-    members: group.members,
   });
 }
 
 export async function updateById(id: string, group: GroupSchemaType) {
   await dbConnect();
-  return await GroupModel.updateOne(GET_BY_ID(id), { $set: group });
+  return await GroupModel.updateOne(GET_BY_ID(id), { $set: flattenObject(group) });
 }
 
 export async function deleteById(id: string) {

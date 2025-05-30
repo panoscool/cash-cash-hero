@@ -1,28 +1,39 @@
+"use client";
+
+import { useStatistics } from "@/hooks/use-service";
 import { TPeriod } from "@/lib/types/common";
-import { getTransactionCountsPerPeriod } from "@/server/services/dashboard";
+import { TGroup } from "@/lib/types/group";
 import LineCountChart from "./amount-area-chart";
 import AmountLineChart from "./count-area-chart";
 
 type Props = {
+  group: TGroup;
   filters: {
-    groupId: string;
+    group_id: string;
     from: string;
     to: string;
     period: TPeriod;
   };
 };
 
-export default async function AmountAndCount({ filters }: Props) {
-  const data = await getTransactionCountsPerPeriod(
-    filters.groupId,
-    { from: filters.from, to: filters.to },
-    filters.period
+export default function AmountAndCount({ filters, group }: Props) {
+  const { data } = useStatistics(
+    {
+      group_id: filters.group_id,
+      from: filters.from,
+      to: filters.to,
+      period: filters.period,
+      chart: "amount_count",
+    },
+    {
+      suspense: true,
+    }
   );
 
   return (
     <div>
-      <LineCountChart data={data} />
-      <AmountLineChart data={data} />
+      <LineCountChart data={data} group={group} />
+      <AmountLineChart data={data} group={group} />
     </div>
   );
 }

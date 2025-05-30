@@ -25,7 +25,7 @@ export async function GET(request: NextRequest, props: { params: Promise<Params>
     }
 
     return NextResponse.json(
-      { data: data },
+      { data },
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
   } catch (err) {

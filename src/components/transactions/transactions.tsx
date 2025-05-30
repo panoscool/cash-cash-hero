@@ -64,7 +64,12 @@ export const Transactions = ({ group }: { group: TGroup | TGroupExtended | null 
         records: {transactionsCount}
       </Typography>
 
-      <Empty loading={isLoading} title="No transactions found" hasData={!!transactionsCount}>
+      <Empty
+        showIcon
+        loading={isLoading}
+        emptyState="No transactions found"
+        hasData={!!transactionsCount}
+      >
         {filteredTransactions.map((transactions, index) => (
           <ListItemCard key={index} transactionGroup={transactions} group={group} />
         ))}

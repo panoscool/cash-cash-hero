@@ -1,15 +1,17 @@
-import { Box, Card, Grid } from "@mui/material";
-import { getTotalsPerUserAndGroup } from "@/server/services/dashboard";
-import Typography from "@mui/material/Typography";
+"use client";
+
+import { useStatistics } from "@/hooks/use-service";
+import { TGroup } from "@/lib/types/group";
 import { formatCurrency } from "@/lib/utils/format-number";
 import { MoneyOffOutlined, PaymentsOutlined, SavingsOutlined } from "@mui/icons-material";
+import { Box, Card, Grid } from "@mui/material";
+import Typography from "@mui/material/Typography";
 import { cloneElement, JSX } from "react";
 
 type Props = {
-  currency?: string;
+  group?: TGroup;
   filters: {
-    userId: string;
-    groupId: string;
+    group_id: string;
     from: string;
     to: string;
   };
@@ -38,32 +40,39 @@ function GridItem({ label, value, currency, icon }: GridItemProps) {
   );
 }
 
-export async function OverallTotals({ filters, currency }: Props) {
-  const [data] = await getTotalsPerUserAndGroup(filters.userId, filters.groupId, {
-    from: filters.from,
-    to: filters.to,
-  });
+export function OverallTotals({ filters, group }: Props) {
+  const { data } = useStatistics(
+    {
+      group_id: filters.group_id,
+      from: filters.from,
+      to: filters.to,
+      chart: "user_group_total",
+    },
+    {
+      suspense: true,
+    }
+  );
 
   return (
     <Grid container spacing={{ xs: 1, md: 3 }} mb={4}>
       <GridItem
         label="Expenses"
-        value={data?.expenses}
-        currency={currency}
+        value={data?.[0]?.expenses}
+        currency={group?.currency}
         icon={<MoneyOffOutlined color="error" />}
       />
 
       <GridItem
         label="Income"
-        value={data?.incomes}
-        currency={currency}
+        value={data?.[0]?.incomes}
+        currency={group?.currency}
         icon={<PaymentsOutlined color="success" />}
       />
 
       <GridItem
         label="Balance"
-        value={data?.incomes > 0 ? data.balance : 0}
-        currency={currency}
+        value={data?.[0]?.incomes > 0 ? data[0]?.balance : 0}
+        currency={group?.currency}
         icon={<SavingsOutlined />}
       />
     </Grid>

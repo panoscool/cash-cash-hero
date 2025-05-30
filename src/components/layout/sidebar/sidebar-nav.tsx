@@ -20,6 +20,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import UserMenu from "./user-menu";
+import { preload } from "swr";
+import { fetchGroups } from "@/services/group";
 
 const SidebarNavWrapper = styled(Box)(({}) => ({
   height: "100%",
@@ -43,6 +45,8 @@ const ListItemIcon = styled(MuiListItemIcon)`
 `;
 
 type TCollapsible = "groups" | "settings";
+
+preload(["groups", undefined], fetchGroups); // Preload groups data
 
 export function SidebarNav() {
   const pathname = usePathname();
@@ -94,7 +98,7 @@ export function SidebarNav() {
             <Empty
               loading={isLoading}
               hasData={Boolean(groups?.length)}
-              action={
+              emptyState={
                 <Typography variant="caption">
                   No groups found,{" "}
                   <Typography

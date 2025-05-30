@@ -8,14 +8,20 @@ import { getUserFromSession } from "./core/session/getters-and-setters";
 export type FullUser = Omit<TUser, "preferences">;
 type User = Exclude<Awaited<ReturnType<typeof getUserFromSession>>, undefined | null>;
 
+function _getCurrentUser(options: { withFullUser: true; withRedirect: true }): Promise<FullUser>;
 function _getCurrentUser(options: {
   withFullUser: true;
-  withRedirect: boolean;
+  withRedirect?: false;
 }): Promise<FullUser | null>;
+function _getCurrentUser(options: { withFullUser?: false; withRedirect: true }): Promise<User>;
+function _getCurrentUser(options?: {
+  withFullUser?: false;
+  withRedirect?: false;
+}): Promise<User | null>;
 function _getCurrentUser(options?: {
   withFullUser?: false;
   withRedirect?: boolean;
-}): Promise<User | null>;
+}): Promise<FullUser | User | null>;
 async function _getCurrentUser({ withFullUser = false, withRedirect = false } = {}) {
   const user = await getUserFromSession(await cookies());
 

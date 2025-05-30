@@ -5,12 +5,14 @@ export type TAmountAverageAndCount = {
 };
 
 export type TAmountAndCount = {
-  count_expenses: number;
-  count_incomes: number;
-  total_expenses: number;
-  total_incomes: number;
+  expenses: number;
+  incomes: number;
   balance: number;
   date: string;
+  counts: {
+    expenses: number;
+    incomes: number;
+  };
 };
 
 export type TAmountCategory = {
@@ -33,7 +35,9 @@ export type TSplitAnalysis = {
 export type TAmountGroup = {
   group_id: string;
   group_name: string;
-  total_amount: number;
+  expenses: number;
+  incomes: number;
+  balance: number;
 };
 
 export type TAmountPerGroup = {

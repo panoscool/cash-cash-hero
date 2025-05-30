@@ -42,7 +42,13 @@ export function Groups() {
         </Button>
       </Stack>
 
-      <Empty loading={isLoading} title="No groups found" hasData={!!groups?.length} sx={{ mt: 2 }}>
+      <Empty
+        showIcon
+        loading={isLoading}
+        emptyState="No groups found"
+        hasData={!!groups?.length}
+        sx={{ mt: 2 }}
+      >
         <GroupsTable groups={groups} />
       </Empty>
 

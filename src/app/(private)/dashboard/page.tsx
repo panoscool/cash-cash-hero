@@ -1,3 +1,5 @@
+"use client";
+
 import AmountAndCount from "@/components/dashboard/charts/amount-totals";
 import AverageCount from "@/components/dashboard/charts/average-totals";
 import CategoryTotals from "@/components/dashboard/charts/categories-totals";
@@ -5,62 +7,66 @@ import MultiGroup from "@/components/dashboard/charts/multi-group";
 import UserTotals from "@/components/dashboard/charts/user-totals";
 import { Filters } from "@/components/dashboard/filters";
 import { OverallTotals } from "@/components/dashboard/overall-totals";
-import { Empty } from "@/components/empty";
-import { getCurrentUser } from "@/lib/auth/current-user";
-import { TPeriod } from "@/lib/types/common";
-import { DEFAULT_FROM, DEFAULT_PERIOD, DEFAULT_TO } from "@/lib/utils/date";
-import { mapGroupForResponse } from "@/lib/utils/group";
-import { getGroups } from "@/server/services/group";
-import { Container } from "@mui/material";
+import Loading from "@/components/loading";
+import { useQs } from "@/hooks/use-qs";
+import { useGroups } from "@/hooks/use-service";
+import { getFiltersWithDefaults } from "@/lib/utils/filters";
+import { Container, Skeleton } from "@mui/material";
+import { Suspense } from "react";
 
-type Props = {
-  searchParams: Promise<{
-    from: string;
-    to: string;
-    period: string;
-    group_id: string;
-  }>;
-};
+export default function DashboardPage() {
+  const { query } = useQs<Record<string, string>>();
+  const { data: groups = [], isLoading } = useGroups();
 
-export default async function DashboardPage(props: Props) {
-  const searchParams = await props.searchParams;
-  const user = await getCurrentUser();
+  const { from, to, group_id, period } = query;
 
-  if (!user) {
-    return <Empty loading={false} hasData={false} title="User not found" />;
-  }
+  const defaultGroup = groups?.[0];
 
-  const groups = await getGroups(user.id!);
+  const filters = getFiltersWithDefaults({
+    group_id: group_id || defaultGroup?.id,
+    from: from,
+    to: to,
+    period,
+  });
 
-  const { from, to, period, group_id } = searchParams;
-
-  const values = {
-    groupId: group_id || groups[0]?.id || "",
-    from: from || DEFAULT_FROM,
-    to: to || DEFAULT_TO,
-    period: (period || DEFAULT_PERIOD) as TPeriod,
-  };
-
-  const foundGroup = groups.find((group) => group.id === values.groupId);
+  const foundGroup = groups?.find((group) => group.id === filters.group_id) || defaultGroup;
   const isSharedGroup = foundGroup?.type === "shared";
+
+  if (isLoading) {
+    return <Loading withBackdrop loading={isLoading} title="Loading..." />;
+  }
 
   return (
     <Container maxWidth="xl">
-      <Filters groups={groups.map(mapGroupForResponse)} />
+      <Filters groups={groups} />
 
-      <OverallTotals
-        filters={{ userId: user.id, groupId: values.groupId, from: values.from, to: values.to }}
-        currency={foundGroup?.currency}
-      />
+      <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
+        <OverallTotals group={foundGroup} filters={filters} />
+      </Suspense>
 
-      <MultiGroup
-        filters={{ userId: user.id, from: values.from, to: values.to, period: values.period }}
-        currency={foundGroup?.currency}
-      />
-      <AmountAndCount filters={values} />
-      <AverageCount filters={values} currency={foundGroup?.currency} />
-      <CategoryTotals filters={values} currency={foundGroup?.currency} />
-      {isSharedGroup && <UserTotals filters={values} currency={foundGroup?.currency} />}
+      <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
+        <MultiGroup group={foundGroup} filters={filters} />
+      </Suspense>
+
+      <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
+        <AmountAndCount group={foundGroup} filters={filters} />
+      </Suspense>
+
+      <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
+        <AverageCount group={foundGroup} filters={filters} />
+      </Suspense>
+
+      <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
+        <CategoryTotals group={foundGroup} filters={filters} />
+      </Suspense>
+
+      {isSharedGroup && (
+        <Suspense
+          fallback={<Skeleton variant="rounded" width="100%" height={350} sx={{ mb: 2 }} />}
+        >
+          <UserTotals group={foundGroup} filters={filters} />
+        </Suspense>
+      )}
     </Container>
   );
 }

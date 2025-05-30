@@ -44,3 +44,5 @@ export const SETTINGS = [
   { value: "groups", label: "Groups" },
   { value: "categories", label: "Categories" },
 ];
+
+export const GROUP_FEATURES = ["expenses", "incomes", "balance", "budget"] as const;

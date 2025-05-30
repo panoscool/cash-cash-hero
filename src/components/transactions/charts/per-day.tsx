@@ -9,32 +9,19 @@ import { useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import dayjs from "dayjs";
 import Chart from "react-apexcharts";
+import { TGroup } from "@/lib/types/group";
+import { generateSeries } from "@/lib/utils/charts";
 
-type Props = {
-  groupId?: string;
-  currency?: string;
-};
-
-function TotalPerDay({ groupId, currency }: Props) {
+function TotalPerDay({ group }: { group: TGroup }) {
   const { query } = useQs();
   const { mode, systemMode } = useColorScheme();
   const { data: transactions = [] } = useTransactionsStats<TTransactionDailyTotal[]>({
     ...query,
-    group_id: groupId,
+    group_id: group?.id,
     view: "per_day",
   });
 
-  const series = [
-    {
-      name: "Expenses",
-      data: transactions.map((transaction) => transaction.expenses),
-    },
-    {
-      name: "Incomes",
-      data: transactions.map((transaction) => transaction.incomes),
-      hidden: true,
-    },
-  ];
+  const series = generateSeries(transactions, group?.features, ["expenses", "incomes"]);
 
   const options: ApexOptions = {
     theme: {
@@ -83,7 +70,7 @@ function TotalPerDay({ groupId, currency }: Props) {
       labels: {
         show: true,
         formatter: function (val: number) {
-          return formatCurrency(val, currency);
+          return formatCurrency(val, group?.currency);
         },
       },
     },

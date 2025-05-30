@@ -7,6 +7,13 @@ export type TMember = {
   expense_split_percentage: number | string;
 };
 
+export type Features = {
+  expenses: boolean;
+  incomes: boolean;
+  balance: boolean;
+  budget: boolean;
+};
+
 export type TGroup = {
   id: string;
   user_id: string;
@@ -15,6 +22,7 @@ export type TGroup = {
   currency: string;
   description?: string;
   members: TMember[] | null;
+  features: Features;
   active: boolean;
   created_at: string;
   updated_at: string;

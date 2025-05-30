@@ -8,18 +8,14 @@ import { getColorMode } from "@/lib/utils/colors";
 import { useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import Chart from "react-apexcharts";
+import { TGroup } from "@/lib/types/group";
 
-type Props = {
-  groupId?: string;
-  currency?: string;
-};
-
-function TotalPerUser({ groupId, currency }: Props) {
+function TotalPerUser({ group }: { group: TGroup }) {
   const { query } = useQs();
   const { mode, systemMode } = useColorScheme();
   const { data: transactions = [] } = useTransactionsStats<TTransactionUserTotal[]>({
     ...query,
-    group_id: groupId,
+    group_id: group?.id,
     view: "per_user",
   });
 
@@ -67,7 +63,7 @@ function TotalPerUser({ groupId, currency }: Props) {
               label: "Total",
               formatter: function (w) {
                 const val = w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0);
-                return formatCurrency(val, currency);
+                return formatCurrency(val, group?.currency);
               },
             },
           },
@@ -78,7 +74,7 @@ function TotalPerUser({ groupId, currency }: Props) {
       labels: {
         show: true,
         formatter: function (val: number) {
-          return formatCurrency(val, currency);
+          return formatCurrency(val, group?.currency);
         },
       },
     },

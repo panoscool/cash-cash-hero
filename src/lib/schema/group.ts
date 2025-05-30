@@ -1,19 +1,21 @@
 import { GROUP_TYPES } from "@/constants";
 import { z } from "zod";
 
+export const GroupFeaturesSchema = z.object({
+  expenses: z.boolean().default(true),
+  incomes: z.boolean().default(false),
+  balance: z.boolean().default(false),
+  budget: z.boolean().default(false),
+});
+
 export const GroupSchema = z.object({
   name: z.string().min(3, { message: "Group name is required" }),
   type: z.enum(GROUP_TYPES),
   currency: z.string().min(1, { message: "Currency is required" }),
   description: z.string().optional(),
   active: z.boolean().default(true),
-  members: z
-    .array(z.object({ user_id: z.string(), expense_split_percentage: z.number() }))
-    .optional()
-    .nullable(),
+  features: GroupFeaturesSchema.optional(),
 });
-
-export type GroupSchemaType = z.infer<typeof GroupSchema>;
 
 export const GroupMemberSchema = z.object({
   user_id: z.string().optional(),
@@ -29,4 +31,6 @@ export const GroupMembersSchema = z.object({
   members: z.array(GroupMemberSchema).nonempty(),
 });
 
+export type GroupSchemaType = z.infer<typeof GroupSchema>;
 export type GroupMemberSchemaType = z.infer<typeof GroupMemberSchema>;
+export type GroupFeaturesSchemaType = z.infer<typeof GroupFeaturesSchema>;

@@ -1,27 +1,37 @@
+"use client";
+
+import { useStatistics } from "@/hooks/use-service";
 import { TPeriod } from "@/lib/types/common";
-import { getTransactionsAverage } from "@/server/services/dashboard";
+import { TGroup } from "@/lib/types/group";
 import AverageLineChart from "./average-area-chart";
 
 type Props = {
-  currency?: string;
+  group?: TGroup;
   filters: {
-    groupId: string;
+    group_id: string;
     from: string;
     to: string;
     period: TPeriod;
   };
 };
 
-export default async function AverageCount({ filters, currency }: Props) {
-  const data = await getTransactionsAverage(
-    filters.groupId,
-    { from: filters.from, to: filters.to },
-    filters.period
+export default function AverageCount({ filters, group }: Props) {
+  const { data } = useStatistics(
+    {
+      group_id: filters.group_id,
+      from: filters.from,
+      to: filters.to,
+      period: filters.period,
+      chart: "average",
+    },
+    {
+      suspense: true,
+    }
   );
 
   return (
     <div>
-      <AverageLineChart data={data} currency={currency} />
+      <AverageLineChart data={data} group={group} />
     </div>
   );
 }

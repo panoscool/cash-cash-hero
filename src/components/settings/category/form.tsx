@@ -5,7 +5,6 @@ import { InputSelect } from "@/components/form-fields/input-select";
 import { ENTRY_TYPES } from "@/constants";
 import { CategorySchema, CategorySchemaType } from "@/lib/schema/category";
 import { TCategory } from "@/lib/types/category";
-import { EntryType } from "@/lib/types/common";
 import { mapCategoryToFormValues } from "@/lib/utils/category";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import data from "@emoji-mart/data";
@@ -43,13 +42,7 @@ const IconButton = styled("button")(({ theme }) => ({
   },
 }));
 
-type InitValues = {
-  type: EntryType;
-  name: string;
-  icon: string;
-};
-
-const INITIAL_VALUES: InitValues = {
+const INITIAL_VALUES: CategorySchemaType = {
   type: "expense",
   name: "",
   icon: "",
@@ -79,7 +72,6 @@ export function CategoryForm({ category }: { category?: TCategory }) {
     <Grid
       container
       spacing={1}
-      sx={{ pt: 2 }}
       component="form"
       autoComplete="off"
       onSubmit={form.handleSubmit(onSubmit)}

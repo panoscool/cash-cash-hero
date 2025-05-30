@@ -68,7 +68,8 @@ export function Categories() {
 
       <Empty
         loading={isLoading}
-        title="No categories found"
+        showIcon={true}
+        emptyState="No categories found"
         hasData={!!categories?.length}
         sx={{ mt: 2 }}
       >

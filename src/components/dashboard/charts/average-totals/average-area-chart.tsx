@@ -7,15 +7,16 @@ import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { ChartTitle } from "../chart-title";
 import { getColorMode } from "@/lib/utils/colors";
+import { TGroup } from "@/lib/types/group";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 type Props = {
   data: TAmountAverageAndCount[];
-  currency?: string;
+  group?: TGroup;
 };
 
-function AverageAreaChart({ data, currency }: Props) {
+function AverageAreaChart({ data, group }: Props) {
   const { mode, systemMode } = useColorScheme();
 
   const options: ApexOptions = {
@@ -66,7 +67,7 @@ function AverageAreaChart({ data, currency }: Props) {
           text: "Average",
         },
         labels: {
-          formatter: (value) => formatCurrency(value, currency),
+          formatter: (value) => formatCurrency(value, group?.currency),
         },
         axisBorder: {
           show: true,

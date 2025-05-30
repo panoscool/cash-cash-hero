@@ -15,15 +15,11 @@ export function Charts({ group }: { group: TGroup }) {
     <Box mb={1}>
       <Grid container spacing={2} mb={3} component={Card}>
         <Grid size={{ md: 9 }} sx={{ display: { xs: "none", md: "block" } }}>
-          <PerDay groupId={group?.id} currency={group?.currency} />
+          <PerDay group={group} />
         </Grid>
 
         <Grid size={{ xs: 12, md: 3 }}>
-          {group?.type === "personal" ? (
-            <PerType groupId={group.id} currency={group?.currency} />
-          ) : (
-            <PerUser groupId={group?.id} currency={group?.currency} />
-          )}
+          {group?.type === "personal" ? <PerType group={group} /> : <PerUser group={group} />}
         </Grid>
       </Grid>
 
@@ -36,7 +32,7 @@ export function Charts({ group }: { group: TGroup }) {
           Categories
         </AccordionSummary>
         <AccordionDetails>
-          <PerCategory groupId={group?.id} currency={group?.currency} />
+          <PerCategory group={group} />
         </AccordionDetails>
       </Accordion>
     </Box>
