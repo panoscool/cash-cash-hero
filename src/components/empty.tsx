@@ -9,6 +9,7 @@ type Props = {
   hasData: boolean;
   sx?: SxProps<Theme>;
   iconSx?: SxProps<Theme>;
+  loadingSize?: number;
   showIcon?: boolean;
   emptyState: React.ReactNode;
   children: React.ReactNode;
@@ -35,11 +36,13 @@ const ErrorIcon = styled(ErrorOutline)(({ theme }) => ({
   }),
 }));
 
-export function Empty({ loading, hasData, emptyState, children, sx, iconSx, showIcon }: Props) {
+export function Empty(props: Props) {
+  const { loading, hasData, emptyState, children, sx, iconSx, showIcon, loadingSize } = props;
+
   if (loading) {
     return (
       <EmptyBox sx={sx}>
-        <CircularProgress />
+        <CircularProgress size={loadingSize} />
       </EmptyBox>
     );
   }

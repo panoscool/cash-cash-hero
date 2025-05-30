@@ -10,7 +10,6 @@ export async function getTotalAmountPerCategory(groupId: string, date: TDateRang
       $match: {
         group_id: { $eq: groupId },
         date: { $gte: date.from, $lte: date.to },
-        type: "expense",
       },
     },
     {
@@ -31,7 +30,10 @@ export async function getTotalAmountPerCategory(groupId: string, date: TDateRang
     },
     {
       $group: {
-        _id: "$category",
+        _id: {
+          category: "$category",
+          type: "$type",
+        },
         total_amount: { $sum: "$amount" },
         group_type: { $first: "$group.type" },
       },
@@ -39,7 +41,8 @@ export async function getTotalAmountPerCategory(groupId: string, date: TDateRang
     {
       $project: {
         _id: 0,
-        category: "$_id",
+        category: "$_id.category",
+        transaction_type: "$_id.type",
         total_amount: { $round: ["$total_amount", 2] },
         group_type: 1,
       },
@@ -307,7 +310,6 @@ export async function getTransactionsAverage(groupId: string, date: TDateRange, 
       $match: {
         group_id: { $eq: groupId },
         date: { $gte: date.from, $lte: date.to },
-        type: "expense",
       },
     },
     {
@@ -317,7 +319,10 @@ export async function getTransactionsAverage(groupId: string, date: TDateRange, 
     },
     {
       $group: {
-        _id: { $dateToString: { format: dateFormat, date: "$date" } },
+        _id: {
+          period: { $dateToString: { format: dateFormat, date: "$date" } },
+          type: "$type",
+        },
         total_amount: { $sum: "$amount" },
         count: { $sum: 1 },
       },
@@ -325,13 +330,14 @@ export async function getTransactionsAverage(groupId: string, date: TDateRange, 
     {
       $project: {
         _id: 0,
-        period: "$_id",
+        period: "$_id.period",
+        type: "$_id.type",
         count: 1,
         average: { $round: [{ $divide: ["$total_amount", "$count"] }, 2] },
       },
     },
     {
-      $sort: { period: 1 },
+      $sort: { period: 1, type: 1 },
     },
   ]);
 
@@ -345,7 +351,6 @@ export async function getTransactionsAverageWeek(groupId: string, date: TDateRan
       $match: {
         group_id: { $eq: groupId },
         date: { $gte: date.from, $lte: date.to },
-        type: "expense",
       },
     },
     {
@@ -363,6 +368,7 @@ export async function getTransactionsAverageWeek(groupId: string, date: TDateRan
       $group: {
         _id: {
           period: { $concat: [{ $toString: "$year" }, "-W", { $toString: "$week" }] },
+          type: "$type",
         },
         total_amount: { $sum: "$amount" },
         count: { $sum: 1 },
@@ -372,12 +378,13 @@ export async function getTransactionsAverageWeek(groupId: string, date: TDateRan
       $project: {
         _id: 0,
         period: "$_id.period",
+        type: "$_id.type",
         count: 1,
         average: { $round: [{ $divide: ["$total_amount", "$count"] }, 2] },
       },
     },
     {
-      $sort: { period: 1 },
+      $sort: { period: 1, type: 1 },
     },
   ]);
 
@@ -391,7 +398,6 @@ export async function getTransactionsAverageQuarter(groupId: string, date: TDate
       $match: {
         group_id: { $eq: groupId },
         date: { $gte: date.from, $lte: date.to },
-        type: "expense",
       },
     },
     {
@@ -409,6 +415,7 @@ export async function getTransactionsAverageQuarter(groupId: string, date: TDate
       $group: {
         _id: {
           period: { $concat: [{ $toString: "$year" }, "-Q", { $toString: "$quarter" }] },
+          type: "$type",
         },
         total_amount: { $sum: "$amount" },
         count: { $sum: 1 },
@@ -418,12 +425,13 @@ export async function getTransactionsAverageQuarter(groupId: string, date: TDate
       $project: {
         _id: 0,
         period: "$_id.period",
+        type: "$_id.type",
         count: 1,
         average: { $round: [{ $divide: ["$total_amount", "$count"] }, 2] },
       },
     },
     {
-      $sort: { period: 1 },
+      $sort: { period: 1, type: 1 },
     },
   ]);
 

@@ -1,5 +1,5 @@
 import { InfoOutlined } from "@mui/icons-material";
-import { Stack, Tooltip, Typography } from "@mui/material";
+import { Box, Stack, Tooltip, Typography } from "@mui/material";
 
 type Props = {
   title: string;
@@ -29,5 +29,15 @@ export function ChartTitle({ title, subtitle, filters }: Props) {
         <InfoOutlined fontSize="small" />
       </Tooltip>
     </Stack>
+  );
+}
+
+export function ChartFilters({ children }: { children?: React.ReactNode }) {
+  return (
+    <Box
+      sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1, mb: 2 }}
+    >
+      {children}
+    </Box>
   );
 }

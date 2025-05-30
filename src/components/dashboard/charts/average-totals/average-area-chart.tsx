@@ -1,13 +1,16 @@
 "use client";
 
+import { InputSelect } from "@/components/form-fields/input-select";
+import { GROUP_FEATURES } from "@/constants";
 import { TAmountAverageAndCount } from "@/lib/types/dashboard";
+import { TGroup } from "@/lib/types/group";
+import { getColorMode } from "@/lib/utils/colors";
 import { formatCurrency } from "@/lib/utils/format-number";
-import { Card, useColorScheme } from "@mui/material";
+import { Card, MenuItem, useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
-import { ChartTitle } from "../chart-title";
-import { getColorMode } from "@/lib/utils/colors";
-import { TGroup } from "@/lib/types/group";
+import { useState } from "react";
+import { ChartFilters, ChartTitle } from "../chart-helpers";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -16,8 +19,13 @@ type Props = {
   group?: TGroup;
 };
 
+type Metric = Exclude<(typeof GROUP_FEATURES)[number], "budget" | "balance">;
+
 function AverageAreaChart({ data, group }: Props) {
   const { mode, systemMode } = useColorScheme();
+  const [metric, setMetric] = useState<Metric>("expenses");
+
+  const filteredData = data.filter((t) => `${t.type}s` === metric);
 
   const options: ApexOptions = {
     theme: {
@@ -104,23 +112,38 @@ function AverageAreaChart({ data, group }: Props) {
       {
         name: "Average",
         type: "column",
-        data: data.map((d) => d.average),
+        data: filteredData.map((d) => d.average),
       },
       {
         name: "Count",
         type: "line",
-        data: data.map((d) => d.count),
+        data: filteredData.map((d) => d.count),
       },
     ],
   };
 
   return (
     <Card sx={{ p: 2, mb: 4 }}>
-      <ChartTitle
-        title="Average expenses"
-        subtitle="Average expenses over transactions count."
-        filters="group, period, date range"
-      />
+      <ChartFilters>
+        <ChartTitle
+          title="Average expenses"
+          subtitle="Average expenses over transactions count."
+          filters="group, period, date range"
+        />
+        <div>
+          <InputSelect
+            value={metric}
+            sx={{ width: 120 }}
+            onChange={(e) => setMetric(e.target.value as Metric)}
+          >
+            {GROUP_FEATURES.filter((opt) => !["budget", "balance"].includes(opt)).map((option) => (
+              <MenuItem key={option} value={option}>
+                {option.charAt(0).toUpperCase() + option.slice(1)}
+              </MenuItem>
+            ))}
+          </InputSelect>
+        </div>
+      </ChartFilters>
       <DynamicChart type="area" height={350} series={options.series} options={options} />
     </Card>
   );

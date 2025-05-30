@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     const { group_id, period, member, category, type } = z
       .object({
         group_id: z.string(),
-        period: z.string(),
+        period: z.string().optional(),
         member: zOptionalStringArray(),
         category: zOptionalStringArray(),
         type: zOptionalEnumArray(["income", "expense"]),

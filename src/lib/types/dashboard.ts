@@ -1,6 +1,7 @@
 export type TAmountAverageAndCount = {
   period: string;
   count: number;
+  type: string;
   average: number;
 };
 
@@ -19,6 +20,7 @@ export type TAmountCategory = {
   category: { name: string; icon: string };
   total_amount: number;
   group_type: string;
+  transaction_type: string;
 };
 
 export type TAmountPerType = {

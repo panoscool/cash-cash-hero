@@ -96,6 +96,7 @@ export function SidebarNav() {
           </ListItemButton>
           <Collapse in={isOpen("groups")} timeout="auto" unmountOnExit>
             <Empty
+              loadingSize={24}
               loading={isLoading}
               hasData={Boolean(groups?.length)}
               emptyState={

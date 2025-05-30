@@ -4,7 +4,7 @@ import { TAmountAndCount } from "@/lib/types/dashboard";
 import { Card, useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
-import { ChartTitle } from "../chart-title";
+import { ChartTitle } from "../chart-helpers";
 import { getColorMode } from "@/lib/utils/colors";
 import { TGroup } from "@/lib/types/group";
 import { generateSeries } from "@/lib/utils/charts";
