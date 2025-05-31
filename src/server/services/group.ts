@@ -45,6 +45,7 @@ export async function createGroup(userId: string, values: GroupSchemaType) {
   const payload = {
     ...values,
     user_id: userId,
+    features: { ...values.features, expenses: true }, // Expenses feature is always enabled
     ...(isShared && {
       members: [{ user_id: userId, expense_split_percentage: 100 }],
     }),
@@ -65,6 +66,7 @@ export async function updateGroup(userId: string, id: string, values: GroupSchem
 
   const payload = {
     ...values,
+    features: { ...values.features, expenses: true }, // Expenses feature is always enabled
     ...(shouldInitializeMembers && {
       members: [{ user_id: userId, expense_split_percentage: 100 }],
     }),

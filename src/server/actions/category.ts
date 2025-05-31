@@ -7,7 +7,6 @@ import { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import * as CategoryServices from "@/server/services/category";
-import { revalidatePath } from "next/cache";
 
 export async function createCategoryAction(
   values: CategorySchemaType
@@ -22,8 +21,6 @@ export async function createCategoryAction(
     const user = await requireUser();
 
     await CategoryServices.createCategory(user.id, data);
-
-    revalidatePath("/settings");
 
     return { status: "SUCCESS", message: "Category created successfully" };
   } catch (err) {
@@ -47,8 +44,6 @@ export async function updateCategoryAction(
 
     await CategoryServices.updateCategory(user.id, id, data);
 
-    revalidatePath("/settings");
-
     return { status: "SUCCESS", message: "Category updated successfully" };
   } catch (err) {
     const { message } = handleError(err);
@@ -69,8 +64,6 @@ export async function deleteCategoryAction(id: string): Promise<ServerActionResp
     }
 
     await CategoryServices.deleteCategory(user.id, id);
-
-    revalidatePath("/settings");
 
     return { status: "SUCCESS", message: "Category deleted successfully" };
   } catch (err) {

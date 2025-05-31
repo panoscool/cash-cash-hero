@@ -69,4 +69,5 @@ export type SplitParams = {
 export type EnrichedReturn = {
   expenses: TExpense[];
   splits: Split[];
+  memberIds: string[];
 };

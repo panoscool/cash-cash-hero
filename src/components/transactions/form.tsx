@@ -7,7 +7,6 @@ import { useCategories, useCurrencyExchange, useGroup, useGroups } from "@/hooks
 import { TransactionSchema, TransactionSchemaType } from "@/lib/schema/transaction";
 import { TTransaction } from "@/lib/types/transaction";
 import { sortedCategories } from "@/lib/utils/category";
-import { getSplitMembers } from "@/lib/utils/group";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { mapTransactionToFormValues } from "@/lib/utils/transaction";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -80,12 +79,15 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
   );
   const { data: exchange } = useCurrencyExchange(formValues?.original_currency, group?.currency);
 
-  const members = getSplitMembers(group?.members);
   const isEditing = !!transaction?.id;
-  const isSplitEnabled = members.length > 1;
+  const isGroupShared = group?.type === "shared";
   const isExpense = formValues.type === "expense";
+
   const filteredCurrencies = CURRENCIES.filter((currency) => currency.value !== group?.currency);
   const filteredTypes = ENTRY_TYPES.filter((type) => group?.features[`${type}s`]);
+  const members = group?.members?.sort(
+    (a, b) => Number(b.expense_split_percentage) - Number(a.expense_split_percentage)
+  );
 
   const onToggleExchangeRate = () => {
     setIsExchangeRateOpen(!isExchangeRateOpen);
@@ -115,8 +117,8 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
         }),
       // Sending the split data from the ui in case later I provide the option to the user to modify
       // the split percentage, otherwise I can get the data inside the server directly from the group
-      ...(isSplitEnabled && {
-        expense_split: members.map((m) => ({
+      ...(isGroupShared && {
+        expense_split: members?.map((m) => ({
           user_id: m.user_id,
           percentage: Number(m.expense_split_percentage),
         })),
@@ -133,8 +135,6 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
       onSubmitCreate(apiData);
     }
   };
-
-  console.log("Transaction Form Values", formValues);
 
   return (
     <Grid
@@ -391,16 +391,21 @@ export function TransactionForm({ transaction }: { transaction?: TTransaction })
         </Grid>
       )}
 
-      {isExpense && isSplitEnabled && (
+      {isExpense && isGroupShared && (
         <Grid size={12}>
           <Controller
             name="user_id"
             control={form.control}
             render={({ field: { onChange, value }, formState }) => (
               <Select value={value} onChange={onChange} error={Boolean(formState.errors.user_id)}>
-                {members.map((member) => (
+                {members?.map((member) => (
                   <MenuItem key={member.user_id} value={member.user_id}>
-                    {member.name}
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      <Typography>{member.name}</Typography>
+                      <Typography variant="caption">
+                        ({member.expense_split_percentage}%)
+                      </Typography>
+                    </Box>
                   </MenuItem>
                 ))}
               </Select>

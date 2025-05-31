@@ -115,5 +115,6 @@ export function getEnrichedSplits({ transactions, members }: SplitParams): Enric
       ...split,
       last_expense: lastExpenseMap.get(split.user_id)?.date ?? "",
     })),
+    memberIds: enrichedBase.filter((s) => s.amount !== 0).map((s) => s.user_id),
   };
 }

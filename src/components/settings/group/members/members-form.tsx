@@ -141,7 +141,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
         </Alert>
       )}
 
-      <Typography color="text.secondary" sx={{ mb: 3 }}>
+      <Typography color="text.secondary" sx={{ mb: 2 }}>
         Manage your group members and define how expenses are split among them. To enable splitting,
         at least two members must participate, and the total percentage must equal 100%.
       </Typography>

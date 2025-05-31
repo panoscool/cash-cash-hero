@@ -13,7 +13,7 @@ export function TransactionFormDialog() {
   const { data: transaction, isLoading } = useTransaction(isTransactionForm ? id : null);
 
   return (
-    <FormDialog form="transaction" title="Add transaction">
+    <FormDialog form="transaction" title={id ? "Edit transaction" : "Add transaction"}>
       {isLoading ? <Loading /> : <TransactionForm transaction={transaction} />}
     </FormDialog>
   );

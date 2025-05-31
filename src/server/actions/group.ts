@@ -5,7 +5,6 @@ import { GroupMemberSchemaType, GroupSchema, GroupSchemaType } from "@/lib/schem
 import { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import * as GroupServices from "@/server/services/group";
-import { revalidatePath } from "next/cache";
 
 export async function createGroupAction(values: GroupSchemaType): Promise<ServerActionResponse> {
   const { success, data } = GroupSchema.safeParse(values);
@@ -17,8 +16,6 @@ export async function createGroupAction(values: GroupSchemaType): Promise<Server
   try {
     const user = await requireUser();
     await GroupServices.createGroup(user.id, data);
-
-    revalidatePath("/settings");
 
     return { status: "SUCCESS", message: "Group created successfully" };
   } catch (err) {
@@ -41,8 +38,6 @@ export async function updateGroupAction(
     const user = await requireUser();
     await GroupServices.updateGroup(user.id, id, data);
 
-    revalidatePath("/settings");
-
     return { status: "SUCCESS", message: "Group updated successfully" };
   } catch (err) {
     const { message } = handleError(err);
@@ -58,8 +53,6 @@ export async function deleteGroupAction(id: string): Promise<ServerActionRespons
   try {
     const user = await requireUser();
     await GroupServices.deleteGroup(user.id, id);
-
-    revalidatePath("/settings");
 
     return { status: "SUCCESS", message: "Group deleted successfully" };
   } catch (err) {
@@ -79,8 +72,6 @@ export async function addOrUpdateGroupMembersAction(
   try {
     const user = await requireUser();
     await GroupServices.addOrUpdateMembers(user.id, groupId, members);
-
-    revalidatePath("/settings");
 
     return { status: "SUCCESS", message: "Members added/updated successfully" };
   } catch (err) {

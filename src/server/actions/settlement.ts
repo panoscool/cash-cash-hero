@@ -5,7 +5,6 @@ import { ServerActionResponse } from "@/lib/types/common";
 import { TSettle } from "@/lib/types/settlements";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import * as SettlementService from "@/server/services/settlement";
-import { revalidatePath } from "next/cache";
 
 export async function updateSettlementAction(
   groupId: string,
@@ -22,8 +21,6 @@ export async function updateSettlementAction(
       settledUserId,
       unsettle
     );
-
-    revalidatePath("/settings");
 
     return { status: "SUCCESS", message: "Settlement updated successfully" };
   } catch (err) {
@@ -46,8 +43,6 @@ export async function updateSettlementsAction(
       settledUserIds,
       unsettle,
     });
-
-    revalidatePath("/settings");
 
     return { status: "SUCCESS", message: "Settlement updated successfully" };
   } catch (err) {

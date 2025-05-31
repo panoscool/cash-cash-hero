@@ -5,7 +5,6 @@ import { TransactionSchema, TransactionSchemaType } from "@/lib/schema/transacti
 import { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import * as TransactionServices from "@/server/services/transaction";
-import { revalidatePath } from "next/cache";
 
 export async function createTransactionAction(
   values: TransactionSchemaType
@@ -19,8 +18,6 @@ export async function createTransactionAction(
   try {
     const user = await requireUser();
     await TransactionServices.createTransaction(user.id, data);
-
-    revalidatePath("/groups");
 
     return { status: "SUCCESS", message: "Transaction created successfully" };
   } catch (err) {
@@ -43,8 +40,6 @@ export async function updateTransactionAction(
     const user = await requireUser();
     await TransactionServices.updateTransaction(user.id, id, data);
 
-    revalidatePath("/groups");
-
     return { status: "SUCCESS", message: "Transaction updated successfully" };
   } catch (err) {
     const { message } = handleError(err);
@@ -60,8 +55,6 @@ export async function deleteTransactionAction(id: string): Promise<ServerActionR
   try {
     const user = await requireUser();
     await TransactionServices.deleteTransaction(user.id, id);
-
-    revalidatePath("/groups");
 
     return { status: "SUCCESS", message: "Transaction deleted successfully" };
   } catch (err) {

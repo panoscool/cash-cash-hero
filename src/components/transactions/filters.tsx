@@ -5,7 +5,7 @@ import { useQs } from "@/hooks/use-qs";
 import { TCategory } from "@/lib/types/category";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { getGroupedCategories, sortedCategories } from "@/lib/utils/category";
-import { getSplitMembers, hasSplits, isGroupExtended } from "@/lib/utils/group";
+import { hasSplits, isGroupExtended } from "@/lib/utils/group";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { FilterListRounded, SearchRounded } from "@mui/icons-material";
 import { Drawer } from "@mui/material";
@@ -98,8 +98,7 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
   };
 
   const groupedCategories = getGroupedCategories(categories);
-  const members = isGroupExtended(group) ? getSplitMembers(group.members) : [];
-  const shouldShowMembers = isGroupExtended(group) && hasSplits(group.members);
+  const shouldShowMembers = isGroupExtended(group) && hasSplits(group?.members);
 
   return (
     <Box mt={3} mb={2}>
@@ -151,7 +150,7 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
               <>
                 <Typography pt={3}>Members</Typography>
                 <FormGroup>
-                  {members?.map((member) => (
+                  {group?.members?.map((member) => (
                     <FormControlLabel
                       key={`member-${member.user_id}`}
                       control={<Checkbox />}
@@ -164,7 +163,7 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
               </>
             )}
 
-            <Typography pt={members?.length ? 2 : 3}>Type</Typography>
+            <Typography pt={group?.members?.length ? 2 : 3}>Type</Typography>
             <FormGroup>
               {ENTRY_TYPES.map((type) => (
                 <FormControlLabel

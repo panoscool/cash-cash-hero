@@ -7,7 +7,6 @@ import { TTransactionGrouped } from "@/lib/types/transaction";
 import { getEnrichedSplits } from "@/lib/utils/calculations/calculate-expenses-split";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { formatCurrency } from "@/lib/utils/format-number";
-import { getSplitMembers } from "@/lib/utils/group";
 import { getSplitShares, isPeriodSettled } from "@/lib/utils/settlement";
 import { getInitials } from "@/lib/utils/text-transform";
 import { updateSettlementsAction } from "@/server/actions/settlement";
@@ -82,9 +81,9 @@ function SplitComp({ splits, label, color }: SplitProps) {
           </ListItemAvatar>
           <ListItemText
             primary={split.name}
-            secondary={`Last expense: ${dayjs(split.last_expense).format("MMMM D")}`}
+            secondary={`Last exp.: ${split.last_expense ? dayjs(split.last_expense).format("MMMM D") : "-"}`}
           />
-          <Typography fontWeight="bold">{formatCurrency(split.amount)}</Typography>
+          <Typography fontWeight="bold">{formatCurrency(Math.abs(split.amount))}</Typography>
         </ListItem>
       ))}
     </List>
@@ -112,6 +111,12 @@ export function ExpensesSplits({ group, transactions }: Props) {
   });
 
   const isSettled = isPeriodSettled(settlements, currentPeriod);
+  const { expenses, splits, memberIds } = getEnrichedSplits({
+    transactions,
+    members: group?.members || [],
+  });
+
+  const { receivers, payers } = getSplitShares(splits);
 
   const handleSettle = () => {
     if (!group) return;
@@ -127,7 +132,7 @@ export function ExpensesSplits({ group, transactions }: Props) {
     const payload = {
       groupId: group?.id,
       period: currentPeriod,
-      settledUserIds: getSplitMembers(group?.members).map((member) => member.user_id),
+      settledUserIds: memberIds,
       unsettle: isSettled,
     };
 
@@ -148,13 +153,6 @@ export function ExpensesSplits({ group, transactions }: Props) {
         });
     });
   };
-
-  const { expenses, splits } = getEnrichedSplits({
-    transactions,
-    members: group?.members || [],
-  });
-
-  const { receivers, payers } = getSplitShares(splits);
 
   return (
     <Accordion>

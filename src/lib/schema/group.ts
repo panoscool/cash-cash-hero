@@ -14,7 +14,7 @@ export const GroupSchema = z.object({
   currency: z.string().min(1, { message: "Currency is required" }),
   description: z.string().optional(),
   active: z.boolean().default(true),
-  features: GroupFeaturesSchema.optional(),
+  features: GroupFeaturesSchema,
 });
 
 export const GroupMemberSchema = z.object({

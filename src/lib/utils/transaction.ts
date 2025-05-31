@@ -3,6 +3,7 @@ import { TMemberExtended } from "@/lib/types/group";
 import { TSplitResult, TTransaction } from "@/lib/types/transaction";
 import { TUser } from "@/lib/types/user";
 import { ITransaction } from "@/server/models/transaction";
+import { PercentageSplit } from "../types/settlements";
 
 export const mapTransactionToFormValues = (transaction: TTransaction): TransactionSchemaType => ({
   user_id: transaction.user_id,
@@ -65,3 +66,24 @@ export const mapUserNameToSplits = (members: TMemberExtended[], splits: TSplitRe
     amount,
   }));
 };
+
+export function getExpenseMembers(payerId: string, splits?: PercentageSplit[] | null) {
+  const result: PercentageSplit[] = [];
+
+  if (!splits || splits.length === 0) {
+    return []; // No split = no participants
+  }
+
+  for (const entry of splits) {
+    if (entry.percentage > 0 || entry.user_id === payerId) {
+      result.push(entry);
+    }
+  }
+
+  const payerIncluded = result.some((entry) => entry.user_id === payerId);
+  if (!payerIncluded) {
+    result.push({ user_id: payerId, percentage: 0 });
+  }
+
+  return result;
+}

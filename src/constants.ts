@@ -26,6 +26,14 @@ export const DEFAULT_CATEGORIES = [
   { type: "expense", name: "health", icon: "🩺" },
   { type: "expense", name: "gift", icon: "🎁" },
   { type: "expense", name: "other", icon: "🔍" },
+
+  // Income categories
+  { type: "income", name: "freelance", icon: "🧑‍💻" },
+  { type: "income", name: "rental income", icon: "🏠" },
+  { type: "income", name: "gifts", icon: "🎁" },
+  { type: "income", name: "cashback", icon: "💳" },
+  { type: "income", name: "side hustle", icon: "🌙" },
+  { type: "income", name: "other", icon: "📦" },
 ];
 
 export const DEFAULT_GROUP: Partial<IGroup> = {

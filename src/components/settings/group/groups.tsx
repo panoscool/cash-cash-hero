@@ -52,7 +52,7 @@ export function Groups() {
         <GroupsTable groups={groups} />
       </Empty>
 
-      <FormDialog form="group" title="Create group">
+      <FormDialog form="group" title={groupId ? "Edit group" : "Create group"}>
         {loadingGroup ? <Loading /> : <GroupForm group={group} />}
       </FormDialog>
 

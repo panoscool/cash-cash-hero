@@ -5,16 +5,20 @@ type ValidationResult = {
   difference: number;
 };
 
-export const validateTotalPercentage = (members: GroupMemberSchemaType[]): ValidationResult => {
+export const validateTotalPercentage = (
+  members: GroupMemberSchemaType[],
+  tolerance = 0.01
+): ValidationResult => {
   const totalPercentage = members.reduce(
-    (acc, member) => acc + (Number(member.expense_split_percentage) || 0),
+    (acc, { expense_split_percentage }) => acc + (Number(expense_split_percentage) || 0),
     0
   );
 
   const difference = totalPercentage - 100;
+  const absDiff = +Math.abs(difference).toFixed(2);
 
   return {
-    isValid: difference === 0,
-    difference: +Math.abs(difference).toFixed(2),
+    isValid: Math.abs(difference) <= tolerance,
+    difference: absDiff,
   };
 };

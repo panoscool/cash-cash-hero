@@ -1,10 +1,10 @@
 import "server-only";
 
 import { TransactionSchemaType } from "@/lib/schema/transaction";
-import { EntryType, TQuery, TWithUserId } from "@/lib/types/common";
+import { EntryType, TQuery } from "@/lib/types/common";
 import { getMonthStartEnd } from "@/lib/utils/date";
 import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
-import { mapTransactionForResponse } from "@/lib/utils/transaction";
+import { getExpenseMembers, mapTransactionForResponse } from "@/lib/utils/transaction";
 import { hasAccess } from "@/lib/utils/user";
 import * as CategoryServices from "@/server/services/category";
 import * as GroupServices from "@/server/services/group";
@@ -12,19 +12,18 @@ import * as SettlementService from "@/server/services/settlement";
 import * as UserService from "@/server/services/user";
 import * as Repository from "../repository/transaction";
 
-export async function createTransaction(userId: string, data: TWithUserId<TransactionSchemaType>) {
+export async function createTransaction(userId: string, data: TransactionSchemaType) {
   const group = await GroupServices.getGroup(userId, data.group_id);
-  const isGroupShared = group.type === "shared";
-  const isExpense = data.type === "expense";
+  const shouldAddSplits = group.type === "shared" && data.type === "expense";
+  const payerId = data?.user_id || userId;
 
   const payload = {
     ...data,
-    user_id: data?.user_id || userId,
+    user_id: payerId,
     created_by: userId,
-    ...(isExpense &&
-      isGroupShared && {
-        expense_split: data.expense_split,
-      }),
+    ...(shouldAddSplits && {
+      expense_split: getExpenseMembers(payerId, data.expense_split),
+    }),
   };
 
   await Repository.create(payload);
@@ -33,11 +32,7 @@ export async function createTransaction(userId: string, data: TWithUserId<Transa
   await SettlementService.syncSettlementMembers(group.id, data.date);
 }
 
-export async function updateTransaction(
-  userId: string,
-  id: string,
-  data: TWithUserId<TransactionSchemaType>
-) {
+export async function updateTransaction(userId: string, id: string, data: TransactionSchemaType) {
   const transaction = await Repository.getById(id);
 
   if (!transaction) {
@@ -49,17 +44,16 @@ export async function updateTransaction(
   }
 
   const group = await GroupServices.getGroup(userId, data.group_id);
-  const isGroupShared = group.type === "shared";
-  const isExpense = data.type === "expense";
+  const shouldAddSplits = group.type === "shared" && data.type === "expense";
+  const payerId = data?.user_id || userId;
 
   const payload = {
     ...data,
-    user_id: data?.user_id || userId,
+    user_id: payerId,
     updated_by: userId,
-    ...(isExpense &&
-      isGroupShared && {
-        expense_split: data.expense_split,
-      }),
+    ...(shouldAddSplits && {
+      expense_split: getExpenseMembers(payerId, data.expense_split),
+    }),
   };
 
   await Repository.updateById(id, payload);

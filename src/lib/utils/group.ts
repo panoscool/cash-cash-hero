@@ -57,11 +57,6 @@ export function areMembersExtended(members: TMember[]): members is TMemberExtend
   return members.length > 0 && members.every(isMemberExtended);
 }
 
-export function getSplitMembers(members?: TMemberExtended[] | null): TMemberExtended[] {
-  if (!members) return [];
-  return members.filter((member) => Number(member.expense_split_percentage) > 0);
-}
-
 export function hasSplits(members?: TMember[] | TMemberExtended[] | null): boolean {
   if (!Array.isArray(members)) return false;
 

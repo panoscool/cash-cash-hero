@@ -38,11 +38,14 @@ export function ProfileImageUpload({ user, file, setFile, onUpload, onDelete, is
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const showBadge = Boolean(file) || Boolean(user.picture);
-  const imageSrc = user.picture || (file ? URL.createObjectURL(file) : undefined);
+  const imageSrc = (file ? URL.createObjectURL(file) : user.picture) || undefined;
 
   const handleClear = () => {
     if (!file) {
-      onDelete();
+      // Delete the existing picture
+      if (confirm("Are you sure you want to delete your profile picture?")) {
+        onDelete();
+      }
       return;
     }
 

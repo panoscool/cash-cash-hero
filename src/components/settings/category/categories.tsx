@@ -76,7 +76,7 @@ export function Categories() {
         <CategoriesList categories={sortedCategories(categories)} />
       </Empty>
 
-      <FormDialog form="category" title="Create category">
+      <FormDialog form="category" title={categoryId ? "Edit category" : "Create category"}>
         {loadingCategory ? <Loading /> : <CategoryForm category={category} />}
       </FormDialog>
     </Card>
