@@ -17,11 +17,11 @@ import FormGroup from "@mui/material/FormGroup";
 import InputAdornment from "@mui/material/InputAdornment";
 import { styled } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import { DatePicker } from "@mui/x-date-pickers";
 import dayjs from "dayjs";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Emoji } from "../emoji";
+import { InputDate } from "../form-fields/input-date";
 import { InputField } from "../form-fields/input-field";
 
 const DrawerContent = styled(Box)(({ theme }) => ({
@@ -137,7 +137,7 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
 
           <Box sx={{ overflowY: "auto", overflowX: "hidden", flex: 1, mb: 3 }}>
             <Typography pb={1}>Period</Typography>
-            <DatePicker
+            <InputDate
               openTo="month"
               yearsOrder="desc"
               maxDate={dayjs()}

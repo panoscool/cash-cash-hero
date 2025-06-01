@@ -24,8 +24,8 @@ export const DEFAULT_TO = dayjs().endOf("month").format(DATE_FORMAT);
 
 export const PERIODS = ["day", "week", "month", "quarter", "year"] as const;
 
-export const formatDate = (date: string | Date | dayjs.Dayjs | null, fmt = DATE_FORMAT): string => {
-  return dayjs(date).format(fmt);
+export const formatDate = (date?: string | Date | dayjs.Dayjs | null, fmt?: string): string => {
+  return dayjs(date).format(fmt || DATE_FORMAT);
 };
 
 export const getMonthStartEnd = (period?: string) => {

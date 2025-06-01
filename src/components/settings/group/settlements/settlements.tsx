@@ -6,10 +6,10 @@ import { TGroupExtended } from "@/lib/types/group";
 import { TSettlementExtended } from "@/lib/types/settlements";
 import { Box, Card, Chip, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import { DatePicker } from "@mui/x-date-pickers";
 import dayjs from "dayjs";
 import { Fragment, useState } from "react";
 import { SettlementsList } from "./settlements-list";
+import { InputDate } from "@/components/form-fields/input-date";
 
 const currentYear = dayjs();
 
@@ -43,16 +43,28 @@ export function Settlements({ group }: { group: TGroupExtended }) {
 
       <Filters>
         <Chip label={unsettledCount > 0 ? `Unsettled (${unsettledCount})` : "All settled"} />
-
-        <DatePicker
-          maxDate={currentYear}
-          value={year}
-          openTo="year"
-          views={["year"]}
-          yearsOrder="desc"
-          onChange={setYear}
-          sx={{ width: 180 }}
-        />
+        <div>
+          <InputDate
+            maxDate={currentYear}
+            value={year}
+            openTo="year"
+            views={["year"]}
+            yearsOrder="desc"
+            onChange={setYear}
+            sx={{ width: 120 }}
+            slotProps={{
+              popper: {
+                sx: {
+                  "& .MuiPaper-root": {
+                    paddingTop: "24px",
+                    paddingBottom: "16px",
+                    height: "auto",
+                  },
+                },
+              },
+            }}
+          />
+        </div>
       </Filters>
 
       <Box sx={{ width: { md: 520 } }}>

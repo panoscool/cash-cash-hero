@@ -6,7 +6,7 @@ import { handleError } from "@/lib/utils/errors/handle-error";
 import { formatCurrency } from "@/lib/utils/format-number";
 import { getInitials } from "@/lib/utils/text-transform";
 import { updateSettlementAction } from "@/server/actions/settlement";
-import { ArrowForwardRounded, ExpandLessRounded, ExpandMoreRounded } from "@mui/icons-material";
+import { ExpandLessRounded, ExpandMoreRounded } from "@mui/icons-material";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
 import HighlightOffRoundedIcon from "@mui/icons-material/HighlightOffRounded";
@@ -21,6 +21,10 @@ import {
   Collapse,
   Divider,
   IconButton,
+  List,
+  ListItem,
+  ListItemAvatar,
+  ListItemText,
   Typography,
 } from "@mui/material";
 import dayjs from "dayjs";
@@ -126,74 +130,40 @@ export function SettlementsList({
               sx={{ mt: 4, mb: 4 }}
               iconSx={{ fontSize: 52 }}
             >
-              <CardContent>
+              <CardContent component={List} disablePadding>
                 {item.members.map(
                   ({ from, to, from_user, to_user, amount, settled }, idx, self) => (
-                    <Box key={`${from}-${to}`}>
+                    <ListItem key={`${from}-${to}`} disableGutters>
+                      <ListItemAvatar>
+                        <Avatar src={from_user?.picture || undefined}>
+                          {getInitials(from_user?.name)}
+                        </Avatar>
+                      </ListItemAvatar>
+                      <ListItemText primary={from_user?.name} secondary={`Owes ${to_user?.name}`} />
                       <Box
                         sx={{
                           display: "flex",
-                          justifyContent: "space-between",
+                          flexDirection: "column",
                           alignItems: "center",
-                          flexWrap: "wrap",
-                          gap: 1,
-                          flexGrow: 1,
                         }}
                       >
-                        <Box>
-                          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                            <Avatar src={from_user?.picture || ""} sx={{ width: 28, height: 28 }}>
-                              {getInitials(from_user?.name)}
-                            </Avatar>
-                            <ArrowForwardRounded fontSize="small" />
-                            <Avatar src={to_user?.picture || ""} sx={{ width: 28, height: 28 }}>
-                              {getInitials(to_user?.name)}
-                            </Avatar>
-                            <Chip
-                              size="small"
-                              onClick={() =>
-                                settleMember(item.group_id, item.period, from, settled)
-                              }
-                              color={settled ? "success" : "error"}
-                              label={settled ? "Settled" : "Unsettled"}
-                              sx={{
-                                display: { xs: "flex", sm: "none" },
-                                "&:hover": { cursor: "pointer" },
-                              }}
-                            />
-                          </Box>
-                          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1 }}>
-                            <Typography>{from_user?.name}</Typography>
-                            <Typography color="text.secondary">owes</Typography>
-                            <Typography>{to_user?.name}</Typography>
-                          </Box>
-                        </Box>
-                        <Box
-                          sx={{
-                            display: "flex",
-                            flexDirection: "column",
-                            alignItems: "flex-end",
-                            gap: 1,
-                          }}
-                        >
-                          <Chip
-                            clickable
-                            size="small"
-                            variant="outlined"
-                            disabled={isPending}
-                            onClick={() => settleMember(item.group_id, item.period, from, settled)}
-                            color={settled ? "success" : "error"}
-                            label={settled ? "Settled" : "Unsettled"}
-                            sx={{ display: { xs: "none", sm: "flex" } }}
-                          />
+                        <Typography fontWeight="bold">
                           {formatCurrency(amount, currency)}
-                        </Box>
+                        </Typography>
+                        <Chip
+                          clickable
+                          size="small"
+                          disabled={isPending}
+                          onClick={() => settleMember(item.group_id, item.period, from, settled)}
+                          color={settled ? "success" : "error"}
+                          label={settled ? "Settled" : "Unsettled"}
+                        />
                       </Box>
 
                       {idx < self.length - 1 && (
                         <Divider sx={{ my: idx < self.length - 1 ? 2 : 0 }} />
                       )}
-                    </Box>
+                    </ListItem>
                   )
                 )}
               </CardContent>

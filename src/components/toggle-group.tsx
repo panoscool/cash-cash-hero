@@ -2,7 +2,7 @@ import { ToggleButtonGroup, ToggleButton, ToggleButtonGroupProps } from "@mui/ma
 
 type Props = ToggleButtonGroupProps & {
   onChange: (value: string) => void;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string | React.ReactNode }[];
 };
 
 export function ToggleGroup({ value, onChange, options, ...props }: Props) {
