@@ -61,5 +61,6 @@ export async function createDefaultGroup(group: Partial<IGroup>) {
 }
 
 export async function deleteAllByUserId(userId: string, session: ClientSession) {
+  await dbConnect();
   return await GroupModel.deleteMany({ user_id: { $eq: userId } }, { session });
 }

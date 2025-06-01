@@ -31,6 +31,11 @@ export async function linkOrRegisterUserWithProvider(provider: string, oAuthUser
       throw conflictError("This account is already linked to a different user.");
     }
 
+    // Update user picture if it is not set
+    if (!user.picture) {
+      UserService.updateUser(user._id, { picture });
+    }
+
     await Repository.createOrUpdate({
       provider,
       provider_account_id: id,

@@ -45,5 +45,6 @@ export async function deleteByProviderId(provider: string, providerAccountId: st
 }
 
 export async function deleteAllByUserId(userId: string, session: ClientSession) {
+  await dbConnect();
   return await AccountModel.deleteMany({ user_id: { $eq: userId } }, { session });
 }

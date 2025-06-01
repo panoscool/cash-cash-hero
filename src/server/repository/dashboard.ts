@@ -618,7 +618,6 @@ export async function getTransactionsForGroups(userId: string, date: TDateRange,
 
 export async function getTransactionsForGroupsWeek(userId: string, date: TDateRange) {
   await dbConnect();
-
   const results = await TransactionModel.aggregate([
     {
       $match: {

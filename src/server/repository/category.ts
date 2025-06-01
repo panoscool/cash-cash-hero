@@ -45,9 +45,11 @@ export async function getAllByUserId(userId: string, type?: string) {
 }
 
 export async function createDefaultCategories(categories: { name: string; icon: string }[]) {
+  await dbConnect();
   return await CategoryModel.insertMany(categories);
 }
 
 export async function deleteAllByUserId(userId: string, session: ClientSession) {
+  await dbConnect();
   return await CategoryModel.deleteMany({ user_id: userId }, { session });
 }

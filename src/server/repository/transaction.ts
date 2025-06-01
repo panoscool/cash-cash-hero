@@ -130,6 +130,7 @@ export async function getExpensesByGroupIdAndPeriod(
   groupId: string,
   period: string // format: "YYYY-MM"
 ) {
+  await dbConnect();
   return await TransactionModel.find(
     {
       group_id: groupId,
@@ -195,7 +196,6 @@ export async function getTotalAmountPerCategoryAndPeriod(
   date: TDateRange
 ) {
   await dbConnect();
-
   return await TransactionModel.aggregate([
     {
       $match: {
@@ -270,7 +270,6 @@ export async function getTotalAmountPerTypeAndPeriod(groupId: string, date: TDat
 
 export async function getTotalAmountPerUserAndPeriod(groupId: string, date: TDateRange) {
   await dbConnect();
-
   return await TransactionModel.aggregate([
     {
       $match: {

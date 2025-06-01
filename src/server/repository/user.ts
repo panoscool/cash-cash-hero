@@ -46,7 +46,10 @@ export async function getAllByEmails(emails: string[]) {
 
 export async function getMinimalUserByEmail(email: string) {
   await dbConnect();
-  return await UserModel.findOne({ email: { $eq: email } }, { _id: 1, role: 1, email: 1 });
+  return await UserModel.findOne(
+    { email: { $eq: email } },
+    { _id: 1, role: 1, email: 1, picture: 1 }
+  );
 }
 
 export async function completeUserSetup(userId: string): Promise<void> {
