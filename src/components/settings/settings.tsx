@@ -74,7 +74,7 @@ export default function Settings() {
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     const newTab = tabs.find((tab) => tab.value === newValue)?.key;
-    router.push(qs({ tab: newTab }));
+    router.replace(qs({ tab: newTab }));
   };
 
   return (

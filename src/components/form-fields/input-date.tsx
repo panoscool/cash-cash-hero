@@ -2,10 +2,9 @@ import { FormHelperText } from "@mui/material";
 import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
 import { DatePicker, DatePickerProps } from "@mui/x-date-pickers";
-import { Dayjs } from "dayjs";
 import { useId } from "react";
 
-type Props = DatePickerProps<Dayjs> & {
+type Props = DatePickerProps & {
   label?: string;
   required?: boolean;
   error?: boolean;
@@ -21,7 +20,7 @@ export function InputDate({ label, helperText, required, error, ...props }: Prop
       <FormLabel error={error} htmlFor={labelId}>
         {label}
       </FormLabel>
-      <DatePicker {...props} />
+      <DatePicker {...props} slotProps={{ textField: { size: "small" }, ...props.slotProps }} />
       <FormHelperText error={error}>{helperText}</FormHelperText>
     </FormControl>
   );

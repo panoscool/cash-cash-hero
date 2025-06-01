@@ -19,8 +19,8 @@ const thresholds: Partial<Record<TPeriod, number>> = {
 
 export const DATE_FORMAT = "YYYY-MM-DD";
 export const DEFAULT_PERIOD = "day";
-export const DEFAULT_FROM = dayjs().subtract(30, "day").format(DATE_FORMAT);
-export const DEFAULT_TO = dayjs().format(DATE_FORMAT);
+export const DEFAULT_FROM = dayjs().startOf("month").format(DATE_FORMAT);
+export const DEFAULT_TO = dayjs().endOf("month").format(DATE_FORMAT);
 
 export const PERIODS = ["day", "week", "month", "quarter", "year"] as const;
 

@@ -33,13 +33,13 @@ export function Filters({ groups }: { groups: TGroup[] }) {
   });
 
   const handleSelectChange = (input: "period" | "group_id", value: string) => {
-    router.push(qs({ [input]: value }), { scroll: false });
+    router.replace(qs({ [input]: value }), { scroll: false });
   };
 
   const updateQuery = (from: string, to: string, period: TPeriod) => {
     const availablePeriods = getAvailablePeriods(from, to);
     const newPeriod = adjustCurrentPeriod(period, availablePeriods);
-    router.push(qs({ from, to, period: newPeriod }));
+    router.replace(qs({ from, to, period: newPeriod }));
   };
 
   const handleDateChange = (input: "from" | "to", date: dayjs.Dayjs | null) => {
@@ -92,7 +92,7 @@ export function Filters({ groups }: { groups: TGroup[] }) {
             label="Date from"
             yearsOrder="desc"
             format="DD/MM/YYYY"
-            maxDate={dayjs(to).subtract(1, "day")}
+            maxDate={dayjs(to)}
             value={dayjs(from)}
             onChange={(date) => handleDateChange("from", date)}
           />

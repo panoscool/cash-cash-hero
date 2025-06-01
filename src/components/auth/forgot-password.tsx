@@ -30,7 +30,7 @@ export function ForgotPassword() {
       forgotPasswordAction(values)
         .then((data) => {
           if (data.status === "SUCCESS") {
-            router.push(qs({ email_sent: true }));
+            router.replace(qs({ email_sent: true }));
           }
           if (data.status === "ERROR") {
             enqueueSnackbar(data.message, { variant: "error" });

@@ -36,7 +36,7 @@ export default function SignUp() {
       signupAction(values)
         .then((data) => {
           if (data && data.reason === "otp_sent") {
-            router.push(qs({ otp_sent: true }));
+            router.replace(qs({ otp_sent: true }));
           }
           if (data && data.redirect) {
             router.push(data.redirect);

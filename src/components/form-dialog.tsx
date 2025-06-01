@@ -34,7 +34,7 @@ export function FormDialog({ children, form, title, onClose, ...rest }: Props) {
   const { qs, query } = useQs<{ form?: string }>();
 
   const handleClose = () => {
-    router.push(qs({ form: undefined }), { scroll: false });
+    router.replace(qs({ form: undefined }), { scroll: false });
     onClose?.(new MouseEvent("click"), "backdropClick");
   };
 

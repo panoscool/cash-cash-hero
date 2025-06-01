@@ -108,7 +108,7 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
             mutate((key) => {
               return Array.isArray(key) && key.every((k) => ["groups", "group"].includes(k));
             });
-            router.push(qs({ form: undefined }), { scroll: false });
+            router.replace(qs({ form: undefined }), { scroll: false });
             enqueueSnackbar(res.message, { variant: "success" });
           }
           if (res.status === "ERROR") {

@@ -65,7 +65,7 @@ export const ListItemCard = ({ transactionGroup, group }: Props) => {
   const { date, transactions, incomes, expenses, currency } = transactionGroup;
 
   const handleClick = (id: string) => {
-    router.push(qs({ form: `transaction-${id}` }), { scroll: false });
+    router.replace(qs({ form: `transaction-${id}` }), { scroll: false });
   };
 
   const avatarColor = (dayString: string) => {

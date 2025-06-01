@@ -21,7 +21,7 @@ export function useActions() {
 
   const handleResponse = (data: ServerActionResponse) => {
     if (data.status === "SUCCESS") {
-      router.push(qs({ form: undefined }), { scroll: false });
+      router.replace(qs({ form: undefined }), { scroll: false });
       mutate((key) => Array.isArray(key) && key.includes("categories"));
       enqueueSnackbar(data.message, { variant: "success" });
     }

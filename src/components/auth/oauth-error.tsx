@@ -15,7 +15,7 @@ export const OAuthErrorAlert = () => {
       severity="error"
       sx={{ mb: 4 }}
       onClose={() => {
-        router.push(qs({ OAuthError: undefined }));
+        router.replace(qs({ OAuthError: undefined }));
       }}
     >
       {OAuthError}
