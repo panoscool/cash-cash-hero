@@ -1,6 +1,7 @@
 "use client";
 
 import { Empty } from "@/components/empty";
+import { InputDate } from "@/components/form-fields/input-date";
 import { useSettlement } from "@/hooks/use-service";
 import { TGroupExtended } from "@/lib/types/group";
 import { TSettlementExtended } from "@/lib/types/settlements";
@@ -8,8 +9,7 @@ import { Box, Card, Chip, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import dayjs from "dayjs";
 import { Fragment, useState } from "react";
-import { SettlementsList } from "./settlements-list";
-import { InputDate } from "@/components/form-fields/input-date";
+import { SettlementsCard } from "./settlements-card";
 
 const currentYear = dayjs();
 
@@ -58,7 +58,10 @@ export function Settlements({ group }: { group: TGroupExtended }) {
                   "& .MuiPaper-root": {
                     paddingTop: "24px",
                     paddingBottom: "16px",
-                    height: "auto",
+
+                    "& .MuiDateCalendar-root": {
+                      height: "auto",
+                    },
                   },
                 },
               },
@@ -83,7 +86,7 @@ export function Settlements({ group }: { group: TGroupExtended }) {
             </Fragment>
           }
         >
-          <SettlementsList data={settlements} currency={group?.currency} />
+          <SettlementsCard data={settlements} currency={group?.currency} />
         </Empty>
       </Box>
     </Box>

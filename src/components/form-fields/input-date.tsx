@@ -20,7 +20,13 @@ export function InputDate({ label, helperText, required, error, ...props }: Prop
       <FormLabel error={error} htmlFor={labelId}>
         {label}
       </FormLabel>
-      <DatePicker {...props} slotProps={{ textField: { size: "small" }, ...props.slotProps }} />
+      <DatePicker
+        {...props}
+        slotProps={{
+          ...props.slotProps,
+          textField: { size: "small", ...props.slotProps?.textField },
+        }}
+      />
       <FormHelperText error={error}>{helperText}</FormHelperText>
     </FormControl>
   );
