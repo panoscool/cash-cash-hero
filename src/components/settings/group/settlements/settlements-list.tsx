@@ -17,7 +17,7 @@ import {
 
 type Props = {
   data: TSettlementExtended;
-  currency: string;
+  currency?: string;
   isPending: boolean;
   onSettle: (groupId: string, period: string, from: string, settled: boolean) => void;
 };

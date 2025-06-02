@@ -8,7 +8,7 @@ export function handleError(err: unknown) {
 
     return {
       type: "VALIDATION_ERROR",
-      message: err.errors.map((e) => e.message).join(", "),
+      message: err.errors.map((e) => `${e.message} [${e.path.join(".")}]`).join(", "),
       status: 400,
     };
   }

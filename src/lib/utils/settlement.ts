@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
-import { Split, TSettlement, TSettlementExtended } from "../types/settlements";
 import { FullUser } from "../auth/current-user";
+import { TSettlement, TSettlementExtended } from "../types/settlements";
 
 export function isPeriodSettled(settlements: TSettlement[] = [], period: string | null): boolean {
   const found = settlements.find((s) => dayjs(s.period).isSame(period, "month"));
@@ -37,10 +37,3 @@ export function mapUserNameToSettlements(
     }),
   }));
 }
-
-export const getSplitShares = (splits: Split[]) => {
-  const receivers = splits.filter((split) => split.amount > 0); // The users should receive money
-  const payers = splits.filter((split) => split.amount < 0); // The users should pay money
-
-  return { receivers, payers };
-};

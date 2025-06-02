@@ -87,7 +87,7 @@ export async function getGroupedTransactions(groupId: string, params: TQuery) {
   }
 
   if (category) {
-    query.category = Array.isArray(category) ? { $in: category } : { $eq: category };
+    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
   }
 
   if (type) {

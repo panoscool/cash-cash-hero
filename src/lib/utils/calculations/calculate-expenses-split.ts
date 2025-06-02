@@ -1,7 +1,6 @@
-import { EnrichedReturn, SplitParams, TSettlementMember } from "@/lib/types/settlements";
+import { TSettlementMember } from "@/lib/types/settlements";
 import { TExpense } from "@/lib/types/transaction";
 import { round2 } from "../format-number";
-import { mapUserNameToSplits } from "../transaction";
 
 function getUsersByBalanceType(
   balance: Record<string, number>,
@@ -79,42 +78,4 @@ export function buildSettlementMembers(
     ...m,
     settled: unsettle ? !settledUserIds.includes(m.from) : settledUserIds.includes(m.from),
   }));
-}
-
-function getSplitNetResult(members: TSettlementMember[]): Record<string, number> {
-  const result: Record<string, number> = {};
-
-  for (const { from, to, amount } of members) {
-    result[from] = round2((result[from] ?? 0) - amount);
-    result[to] = round2((result[to] ?? 0) + amount);
-  }
-
-  return result;
-}
-
-export function getEnrichedSplits({ transactions, members }: SplitParams): EnrichedReturn {
-  const expenses = transactions
-    .flatMap((t) => t.transactions)
-    .filter((t) => t.type === "expense") as TExpense[];
-
-  const rawMembers = calculateSettlementMembers(expenses);
-  const netSplit = getSplitNetResult(rawMembers);
-  const enrichedBase = mapUserNameToSplits(members, netSplit);
-
-  const lastExpenseMap = new Map<string, TExpense>();
-  expenses.forEach((expense) => {
-    const existing = lastExpenseMap.get(expense.user_id);
-    if (!existing || new Date(expense.date) > new Date(existing.date)) {
-      lastExpenseMap.set(expense.user_id, expense);
-    }
-  });
-
-  return {
-    expenses,
-    splits: enrichedBase.map((split) => ({
-      ...split,
-      last_expense: lastExpenseMap.get(split.user_id)?.date ?? "",
-    })),
-    memberIds: enrichedBase.filter((s) => s.amount !== 0).map((s) => s.user_id),
-  };
 }

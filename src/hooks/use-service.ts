@@ -94,7 +94,7 @@ export function useCategory(categoryId: string | null): TReturn<TCategory> {
 
 export function useTransactions(query: TQuery): TReturn<TTransactionGrouped[]> {
   const { data, error, isLoading, isValidating, mutate } = useSWR(
-    ["transactions", query],
+    query.group_id ? ["transactions", query] : null,
     ([, q]) => fetchTransactions(q)
   );
 
@@ -124,7 +124,7 @@ export function useTransaction(transactionId: string | null): TReturn<TTransacti
 
 export function useTransactionsStats<T>(query: TQuery): TReturn<T> {
   const { data, error, isLoading, isValidating, mutate } = useSWR(
-    ["transactions/statistics", query],
+    query.group_id ? ["transactions/statistics", query] : null,
     ([, q]) => fetchTransactionsStats(q)
   );
 
