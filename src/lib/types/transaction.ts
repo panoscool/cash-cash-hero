@@ -40,6 +40,7 @@ export type TTransactionDailyTotal = {
 export type TTransactionCategoryTotal = {
   category: { name: string; icon: string };
   total: number;
+  type: EntryType;
 };
 
 export type TTransactionUserTotal = {

@@ -20,12 +20,16 @@ function TotalPerCategory({ group }: { group: TGroup }) {
     view: "per_category",
   });
 
-  const series = [
-    {
-      name: "Amount",
-      data: transactions.map((transaction) => transaction.total),
-    },
-  ];
+  const types = [...new Set(transactions.map((t) => t.type))];
+  const categories = [...new Set(transactions.map((t) => t.category.name))];
+
+  const series = types.map((type) => ({
+    name: type,
+    data: categories.map((cat) => {
+      const match = transactions.find((t) => t.type === type && t.category.name === cat);
+      return match ? match.total : 0;
+    }),
+  }));
 
   const options: ApexOptions = {
     labels: transactions.map((transaction) => capitalizeFirstLetter(transaction.category.name)),

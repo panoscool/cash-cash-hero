@@ -1,20 +1,24 @@
 import { requireUser } from "@/lib/data/require-user";
+import { zOptionalEnumArray, zOptionalStringArray } from "@/lib/schema/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
+import { parseSearchParams } from "@/lib/utils/query-params";
 import * as Services from "@/server/services/transaction";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 export async function GET(request: NextRequest) {
-  const query = Object.fromEntries(request.nextUrl.searchParams);
+  const query = parseSearchParams(request.nextUrl.searchParams);
 
   try {
     await requireUser();
 
-    const { group_id, period, type, view } = z
+    const { group_id, period, member, category, type, view } = z
       .object({
         group_id: z.string(),
         period: z.string().optional(),
-        type: z.enum(["income", "expense"]).optional().default("expense"),
+        member: zOptionalStringArray(),
+        category: zOptionalStringArray(),
+        type: zOptionalEnumArray(["income", "expense"]).default("expense"),
         view: z.enum(["per_user", "per_day", "per_category", "per_type"]),
       })
       .parse(query);
@@ -23,15 +27,27 @@ export async function GET(request: NextRequest) {
 
     switch (view) {
       case "per_user":
-        data = await Services.getTotalAmountPerUserAndPeriod(group_id, period);
+        data = await Services.getTotalAmountPerUserAndPeriod(group_id, {
+          type,
+          period,
+          member,
+          category,
+        });
         break;
       case "per_day":
-        data = await Services.getTotalAmountPerDayAndPeriod(group_id, period);
+        data = await Services.getTotalAmountPerDayAndPeriod(group_id, {
+          type,
+          period,
+          member,
+          category,
+        });
         break;
       case "per_category":
         data = await Services.getTotalAmountPerCategoryAndPeriod(group_id, {
           type,
           period,
+          member,
+          category,
         });
         break;
       case "per_type":

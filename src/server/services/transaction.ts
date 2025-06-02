@@ -1,7 +1,7 @@
 import "server-only";
 
 import { TransactionSchemaType } from "@/lib/schema/transaction";
-import { EntryType, TQuery } from "@/lib/types/common";
+import { TQuery } from "@/lib/types/common";
 import { getMonthStartEnd } from "@/lib/utils/date";
 import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
 import { getExpenseMembers, mapTransactionForResponse } from "@/lib/utils/transaction";
@@ -115,7 +115,6 @@ export async function getTransactionsByUserId(userId: string, groupId: string) {
 
 export async function getTransactionsGrouped(userId: string, groupId: string, params?: TQuery) {
   const { member, category, type, period } = params ?? {};
-
   const { from, to } = getMonthStartEnd(period);
 
   const foundGroup = await GroupServices.getGroup(userId, groupId);
@@ -140,24 +139,29 @@ export async function getTransactionsGrouped(userId: string, groupId: string, pa
   });
 }
 
-export async function getTotalAmountPerDayAndPeriod(groupId: string, period?: string) {
+export async function getTotalAmountPerDayAndPeriod(groupId: string, params?: TQuery) {
+  const { member, category, type, period } = params ?? {};
   const { from, to } = getMonthStartEnd(period);
 
   return await Repository.getTotalAmountPerDayAndPeriod(groupId, {
     from,
     to,
+    member,
+    category,
+    type,
   });
 }
 
-export async function getTotalAmountPerCategoryAndPeriod(
-  groupId: string,
-  params: { type: EntryType; period?: string }
-) {
-  const { from, to } = getMonthStartEnd(params.period);
+export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params?: TQuery) {
+  const { member, category, type, period } = params ?? {};
+  const { from, to } = getMonthStartEnd(period);
 
-  return await Repository.getTotalAmountPerCategoryAndPeriod(groupId, params.type, {
+  return await Repository.getTotalAmountPerCategoryAndPeriod(groupId, {
     from,
     to,
+    member,
+    category,
+    type,
   });
 }
 
@@ -170,12 +174,16 @@ export async function getTotalAmountPerTypeAndPeriod(groupId: string, period?: s
   });
 }
 
-export async function getTotalAmountPerUserAndPeriod(groupId: string, period?: string) {
+export async function getTotalAmountPerUserAndPeriod(groupId: string, params?: TQuery) {
+  const { member, category, type, period } = params ?? {};
   const { from, to } = getMonthStartEnd(period);
 
   const transactions = await Repository.getTotalAmountPerUserAndPeriod(groupId, {
     from,
     to,
+    member,
+    category,
+    type,
   });
 
   const members = transactions.map((item) => item.user_id);

@@ -1,6 +1,6 @@
 import dbConnect from "@/config/db-connect";
 import { TransactionSchemaType } from "@/lib/schema/transaction";
-import { EntryType, TDateRange, TQuery, TWithUserId } from "@/lib/types/common";
+import { TDateRange, TQuery, TWithUserId } from "@/lib/types/common";
 import TransactionModel, { ITransaction } from "@/server/models/transaction";
 import { ClientSession, FilterQuery } from "mongoose";
 
@@ -147,14 +147,34 @@ export async function getExpensesByGroupIdAndPeriod(
 
 // Aggregations
 
-export async function getTotalAmountPerDayAndPeriod(groupId: string, date: TDateRange) {
+export async function getTotalAmountPerDayAndPeriod(groupId: string, params: TQuery) {
   await dbConnect();
+  const { member, category, type, from, to } = params;
+
+  const query: FilterQuery<ITransaction> = {
+    group_id: { $eq: groupId },
+    date: { $gte: from, $lte: to },
+  };
+
+  if (member) {
+    if (Array.isArray(member)) {
+      query.user_id = { $in: member };
+    } else {
+      query.user_id = { $eq: member };
+    }
+  }
+
+  if (category) {
+    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+  }
+
+  if (type) {
+    query.type = Array.isArray(type) ? { $in: type } : { $eq: type };
+  }
+
   return await TransactionModel.aggregate([
     {
-      $match: {
-        group_id: { $eq: groupId },
-        date: { $gte: date.from, $lte: date.to },
-      },
+      $match: query,
     },
     {
       $addFields: {
@@ -190,40 +210,81 @@ export async function getTotalAmountPerDayAndPeriod(groupId: string, date: TDate
   ]);
 }
 
-export async function getTotalAmountPerCategoryAndPeriod(
-  groupId: string,
-  type: EntryType,
-  date: TDateRange
-) {
+export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params: TQuery) {
   await dbConnect();
+  const { member, category, type, from, to } = params;
+  console.log("getTotalAmountPerCategoryAndPeriod", { groupId, from, to, member, category, type });
+
+  const query: FilterQuery<ITransaction> = {
+    group_id: { $eq: groupId },
+    date: { $gte: from, $lte: to },
+  };
+
+  if (member) {
+    if (Array.isArray(member)) {
+      query.user_id = { $in: member };
+    } else {
+      query.user_id = { $eq: member };
+    }
+  }
+
+  if (category) {
+    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+  }
+
+  if (type) {
+    query.type = Array.isArray(type) ? { $in: type } : { $eq: type };
+  }
+
   return await TransactionModel.aggregate([
+    { $match: query },
+    { $addFields: { date: { $toDate: "$date" } } },
     {
-      $match: {
-        group_id: { $eq: groupId },
-        date: { $gte: date.from, $lte: date.to },
-        type: { $eq: type },
-      },
-    },
-    {
-      $addFields: {
-        date: { $toDate: "$date" },
-      },
-    },
-    {
-      $group: {
-        _id: "$category",
-        total: { $sum: { $round: ["$amount", 2] } },
+      $facet: {
+        expenses: [
+          { $match: { type: "expense" } },
+          {
+            $group: {
+              _id: "$category",
+              total: { $sum: { $round: ["$amount", 2] } },
+            },
+          },
+          {
+            $project: {
+              _id: 0,
+              category: "$_id",
+              total: 1,
+              type: { $literal: "expense" },
+            },
+          },
+        ],
+        incomes: [
+          { $match: { type: "income" } },
+          {
+            $group: {
+              _id: "$category",
+              total: { $sum: { $round: ["$amount", 2] } },
+            },
+          },
+          {
+            $project: {
+              _id: 0,
+              category: "$_id",
+              total: 1,
+              type: { $literal: "income" },
+            },
+          },
+        ],
       },
     },
     {
       $project: {
-        _id: 0,
-        category: "$_id",
-        total: 1,
+        data: { $concatArrays: ["$expenses", "$incomes"] },
       },
     },
+    { $unwind: "$data" },
     {
-      $sort: { category: 1 },
+      $replaceRoot: { newRoot: "$data" },
     },
   ]);
 }
@@ -268,14 +329,34 @@ export async function getTotalAmountPerTypeAndPeriod(groupId: string, date: TDat
   ]);
 }
 
-export async function getTotalAmountPerUserAndPeriod(groupId: string, date: TDateRange) {
+export async function getTotalAmountPerUserAndPeriod(groupId: string, params: TQuery) {
   await dbConnect();
+  const { member, category, type, from, to } = params;
+
+  const query: FilterQuery<ITransaction> = {
+    group_id: { $eq: groupId },
+    date: { $gte: from, $lte: to },
+  };
+
+  if (member) {
+    if (Array.isArray(member)) {
+      query.user_id = { $in: member };
+    } else {
+      query.user_id = { $eq: member };
+    }
+  }
+
+  if (category) {
+    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+  }
+
+  if (type) {
+    query.type = Array.isArray(type) ? { $in: type } : { $eq: type };
+  }
+
   return await TransactionModel.aggregate([
     {
-      $match: {
-        group_id: { $eq: groupId },
-        date: { $gte: date.from, $lte: date.to },
-      },
+      $match: query,
     },
     {
       $addFields: {
