@@ -3,6 +3,7 @@
 import { Empty } from "@/components/empty";
 import { TSettlementExtended } from "@/lib/types/settlements";
 import { handleError } from "@/lib/utils/errors/handle-error";
+import { areMembersSettled } from "@/lib/utils/settlement";
 import { updateSettlementAction } from "@/server/actions/settlement";
 import { ExpandLessRounded, ExpandMoreRounded } from "@mui/icons-material";
 import {
@@ -13,24 +14,22 @@ import {
   CardContent,
   CardHeader,
   Collapse,
-  Divider,
   IconButton,
 } from "@mui/material";
 import dayjs from "dayjs";
 import Link from "next/link";
 import { enqueueSnackbar } from "notistack";
-import { useState, useTransition } from "react";
+import { Fragment, useState, useTransition } from "react";
 import { mutate } from "swr";
-import { SettlementsList } from "./settlements-list";
 import { FeedbackIcon } from "./feedback-icon";
+import { SettlementsList } from "./settlements-list";
 
 type Props = {
   data: TSettlementExtended[] | undefined;
   currency: string;
-  subheader?: string;
 };
 
-export function SettlementsCard({ data, currency, subheader }: Props) {
+export function SettlementsCard({ data, currency }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -65,40 +64,41 @@ export function SettlementsCard({ data, currency, subheader }: Props) {
 
   return (
     <Box>
-      {data?.map((item, index, self) => (
-        <Card key={`${index}-${item.period}`} sx={{ mb: 1 }}>
-          <CardHeader
-            title={dayjs(item.period).format("MMMM")}
-            subheader={subheader}
-            avatar={
-              <Avatar
-                aria-label="feedback icon"
-                sx={(theme) => ({
-                  bgcolor: theme.palette.grey[100],
-                  ...theme.applyStyles("dark", {
-                    bgcolor: theme.palette.grey[800],
-                  }),
-                })}
-              >
-                <FeedbackIcon settlement={item} />
-              </Avatar>
-            }
-            action={
-              <>
-                <Button
-                  color="inherit"
-                  component={Link}
-                  href={`/groups/${item.group_id}?period=${item.period}`}
+      {data?.map((item) => (
+        <Fragment key={`${item.group_id}-${item.period}`}>
+          <Card sx={{ mb: 1 }}>
+            <CardHeader
+              title={dayjs(item.period).format("MMMM")}
+              subheader={<span>{areMembersSettled(item.members) ? "Settled" : "Unsettled"}</span>}
+              avatar={
+                <Avatar
+                  aria-label="feedback icon"
+                  sx={(theme) => ({
+                    bgcolor: theme.palette.grey[100],
+                    ...theme.applyStyles("dark", {
+                      bgcolor: theme.palette.grey[800],
+                    }),
+                  })}
                 >
-                  View
-                </Button>
-                <IconButton onClick={() => handleClick(item.period)} aria-label="expand">
-                  {isOpen(item.period) ? <ExpandLessRounded /> : <ExpandMoreRounded />}
-                </IconButton>
-              </>
-            }
-          />
-          {(index !== self.length - 1 || isOpen(item.period)) && <Divider />}
+                  <FeedbackIcon settlement={item} />
+                </Avatar>
+              }
+              action={
+                <>
+                  <Button
+                    color="inherit"
+                    component={Link}
+                    href={`/groups/${item.group_id}?period=${item.period}`}
+                  >
+                    View
+                  </Button>
+                  <IconButton onClick={() => handleClick(item.period)} aria-label="expand">
+                    {isOpen(item.period) ? <ExpandLessRounded /> : <ExpandMoreRounded />}
+                  </IconButton>
+                </>
+              }
+            />
+          </Card>
           <Collapse in={isOpen(item.period)} timeout="auto" unmountOnExit>
             <Empty
               showIcon
@@ -118,7 +118,7 @@ export function SettlementsCard({ data, currency, subheader }: Props) {
               </CardContent>
             </Empty>
           </Collapse>
-        </Card>
+        </Fragment>
       ))}
     </Box>
   );

@@ -213,7 +213,6 @@ export async function getTotalAmountPerDayAndPeriod(groupId: string, params: TQu
 export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params: TQuery) {
   await dbConnect();
   const { member, category, type, from, to } = params;
-  console.log("getTotalAmountPerCategoryAndPeriod", { groupId, from, to, member, category, type });
 
   const query: FilterQuery<ITransaction> = {
     group_id: { $eq: groupId },

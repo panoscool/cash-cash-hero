@@ -7,7 +7,6 @@ import {
   Avatar,
   Box,
   Chip,
-  Divider,
   List,
   ListItem,
   ListItemAvatar,
@@ -27,12 +26,12 @@ export function SettlementsList({ data, currency, isPending, onSettle }: Props) 
 
   return (
     <List disablePadding>
-      {members.map(({ from, to, from_user, to_user, amount, settled }, idx, self) => (
+      {members.map(({ from, to, from_user, to_user, amount, settled }) => (
         <ListItem key={`${from}-${to}`} disableGutters>
           <ListItemAvatar>
             <Avatar src={from_user?.picture || undefined}>{getInitials(from_user?.name)}</Avatar>
           </ListItemAvatar>
-          <ListItemText primary={from_user?.name} secondary={`Owes ${to_user?.name}`} />
+          <ListItemText primary={from_user?.name} secondary={`owes ${to_user?.name}`} />
           <Box
             sx={{
               display: "flex",
@@ -50,8 +49,6 @@ export function SettlementsList({ data, currency, isPending, onSettle }: Props) 
               label={settled ? "Settled" : "Unsettled"}
             />
           </Box>
-
-          {idx < self.length - 1 && <Divider sx={{ my: idx < self.length - 1 ? 2 : 0 }} />}
         </ListItem>
       ))}
     </List>

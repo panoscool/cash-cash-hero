@@ -7,6 +7,10 @@ export function isPeriodSettled(settlements: TSettlement[] = [], period: string 
   return found ? found.members.every((member) => member.settled) : false;
 }
 
+export function areMembersSettled(members: TSettlementExtended["members"]) {
+  return members.every((member) => member.settled);
+}
+
 export function mapUserNameToSettlements(
   settlements: TSettlement[],
   users: FullUser[]
