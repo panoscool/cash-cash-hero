@@ -16,11 +16,11 @@ export function createGoogleOAuthClient() {
     userInfo: {
       schema: z.object({
         id: z.string(),
-        name: z.string().nullable(),
-        given_name: z.string(),
-        family_name: z.string(),
         email: z.string().email(),
-        picture: z.string().url(),
+        name: z.string().nullable().optional(),
+        given_name: z.string().nullable().optional().default("New"),
+        family_name: z.string().nullable().optional().default("User"),
+        picture: z.string().url().optional(),
       }),
       parser: (user) => ({
         id: user.id.toString(),

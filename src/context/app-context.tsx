@@ -22,12 +22,16 @@ type TAppContext = {
   user: FullUser;
   drawerOpen: boolean;
   toggleDrawer: (event: React.KeyboardEvent | React.MouseEvent, open?: boolean) => void;
+  dialogOpen: boolean;
+  setDialogOpen: (open: boolean) => void;
 };
 
 const INIT_STATE = {
   user: { id: "", name: "", email: "", picture: "", role: "", created_at: "" },
   drawerOpen: false,
   toggleDrawer: () => {},
+  dialogOpen: false,
+  setDialogOpen: () => {},
 };
 
 export const AppContext = createContext<TAppContext>(INIT_STATE);
@@ -46,6 +50,7 @@ const drawerState = localGet("drawer-state");
 
 export const AppContextProvider = ({ children, user }: TAppProvider) => {
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
+  const [dialogOpen, setDialogOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (typeof drawerState === "boolean") {
@@ -72,6 +77,8 @@ export const AppContextProvider = ({ children, user }: TAppProvider) => {
     user,
     drawerOpen,
     toggleDrawer,
+    dialogOpen,
+    setDialogOpen,
   };
 
   return (

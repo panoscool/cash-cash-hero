@@ -7,7 +7,7 @@ import { SideDrawer } from "./sidebar/drawer";
 import { SidebarNav } from "./sidebar/sidebar-nav";
 import { TopBar } from "./top-bar";
 
-const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
     <Box sx={{ pt: 2, mb: 3 }}>
       <TopBar />

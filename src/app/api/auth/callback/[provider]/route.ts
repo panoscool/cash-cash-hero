@@ -6,6 +6,7 @@ import { linkOrRegisterUserWithProvider } from "@/server/services/account";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextRequest } from "next/server";
+import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 
 export async function GET(
@@ -28,6 +29,7 @@ export async function GET(
     await createUserSession({ id: user.id, role: "user" }, await cookies());
   } catch (error) {
     console.error(error);
+    Sentry.captureException(error);
     redirect(`/sign-in?OAuthError=${encodeURIComponent("Failed to connect, please try again.")}`);
   }
 
