@@ -1,4 +1,5 @@
 import Layout from "@/components/layout";
+import NavigationLoading from "@/components/nav-loading";
 import { AppContextProvider } from "@/context/app-context";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { redirect } from "next/navigation";
@@ -12,6 +13,7 @@ export default async function AppLayout({ children }: Readonly<{ children: React
 
   return (
     <AppContextProvider user={user}>
+      <NavigationLoading />
       <Layout>{children}</Layout>
     </AppContextProvider>
   );
