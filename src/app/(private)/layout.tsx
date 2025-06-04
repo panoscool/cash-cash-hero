@@ -1,11 +1,18 @@
-import AuthLayout from "@/components/layout/auth-layout";
-import Loading from "@/components/loading";
-import { Suspense } from "react";
+import Layout from "@/components/layout";
+import { AppContextProvider } from "@/context/app-context";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { redirect } from "next/navigation";
 
-export default function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const user = await getCurrentUser({ withFullUser: true, withRedirect: true });
+
+  if (!user) {
+    redirect("/sign-in");
+  }
+
   return (
-    <Suspense fallback={<Loading withBackdrop loading />}>
-      <AuthLayout>{children}</AuthLayout>
-    </Suspense>
+    <AppContextProvider user={user}>
+      <Layout>{children}</Layout>
+    </AppContextProvider>
   );
 }

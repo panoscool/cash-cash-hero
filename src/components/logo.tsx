@@ -11,7 +11,13 @@ export function Logo({ href }: { href?: string }) {
       href={href ?? "/"}
       sx={{ position: "relative", display: "inline-block", width: 54, height: 64 }}
     >
-      <Image alt="Logo" src="/logo.png" fill style={{ objectFit: "contain", paddingBlock: 8 }} />
+      <Image
+        alt="Logo"
+        src="/logo.png"
+        priority={true}
+        fill
+        style={{ objectFit: "contain", paddingBlock: 8 }}
+      />
     </Box>
   );
 }
