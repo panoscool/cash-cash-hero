@@ -1,6 +1,6 @@
 "use client";
 
-import { FullUser } from "@/lib/auth/current-user";
+import { FullUser } from "@/lib/types/user";
 import { localGet, localSet } from "@/lib/utils/browser/local-storage";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";

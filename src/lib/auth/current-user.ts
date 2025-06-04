@@ -2,10 +2,9 @@ import { getUserById } from "@/server/services/user";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { TUser } from "../types/user";
 import { getUserFromSession } from "./core/session/getters-and-setters";
+import { FullUser } from "../types/user";
 
-export type FullUser = Omit<TUser, "preferences">;
 type User = Exclude<Awaited<ReturnType<typeof getUserFromSession>>, undefined | null>;
 
 function _getCurrentUser(options: { withFullUser: true; withRedirect: true }): Promise<FullUser>;
@@ -42,8 +41,8 @@ async function _getCurrentUser({ withFullUser = false, withRedirect = false } = 
 
     return {
       id: fullUser._id,
-      email: fullUser.email,
       name: fullUser.name,
+      email: fullUser.email,
       picture: fullUser.picture,
     };
   }

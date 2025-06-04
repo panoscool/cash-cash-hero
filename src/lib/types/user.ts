@@ -4,7 +4,7 @@ export type TPreferences = {
   currency: string | undefined;
 };
 
-export type TUser = {
+export type FullUser = {
   id: string;
   name: string;
   email: string;

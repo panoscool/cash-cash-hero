@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { FullUser } from "../auth/current-user";
+import { FullUser } from "@/lib/types/user";
 import { TSettlement, TSettlementExtended } from "../types/settlements";
 import { ISettlement } from "@/server/models/settlement";
 

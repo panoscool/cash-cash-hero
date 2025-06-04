@@ -1,7 +1,7 @@
 "use client";
 
 import ThemeModeSwitcher from "@/components/theme-mode/theme-mode-switcher";
-import { FullUser } from "@/lib/auth/current-user";
+import { FullUser } from "@/lib/types/user";
 import { getInitials } from "@/lib/utils/text-transform";
 import { signoutAction } from "@/server/actions/auth";
 import { ExitToAppOutlined, PersonOutline, SettingsOutlined } from "@mui/icons-material";

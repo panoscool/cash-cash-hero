@@ -1,6 +1,6 @@
 "use client";
 
-import { FullUser } from "@/lib/auth/current-user";
+import { FullUser } from "@/lib/types/user";
 import {
   ClearRounded,
   CloudUploadRounded,

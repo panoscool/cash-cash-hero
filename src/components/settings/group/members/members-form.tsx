@@ -3,7 +3,7 @@
 import { InputField } from "@/components/form-fields/input-field";
 import { useAppContext } from "@/context/app-context";
 import { update } from "@/hooks/use-service";
-import { FullUser } from "@/lib/auth/current-user";
+import { FullUser } from "@/lib/types/user";
 import { GroupMemberSchemaType, GroupMembersSchema } from "@/lib/schema/group";
 import { TGroupExtended } from "@/lib/types/group";
 import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
