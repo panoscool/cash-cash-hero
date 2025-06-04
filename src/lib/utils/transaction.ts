@@ -67,7 +67,7 @@ export const mapUserNameToSplits = (members: TMemberExtended[], splits: TSplitRe
   }));
 };
 
-export function getExpenseMembers(payerId: string, splits?: PercentageSplit[] | null) {
+export const getExpenseMembers = (payerId: string, splits?: PercentageSplit[] | null) => {
   const result: PercentageSplit[] = [];
 
   if (!splits || splits.length === 0) {
@@ -86,4 +86,4 @@ export function getExpenseMembers(payerId: string, splits?: PercentageSplit[] | 
   }
 
   return result;
-}
+};

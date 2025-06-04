@@ -54,12 +54,15 @@ const INITIAL_VALUES: TransactionSchemaType = {
   description: "",
 };
 
-export function TransactionForm({ transaction }: { transaction?: TTransaction }) {
+type Props = { transaction?: TTransaction; onClose?: () => void };
+
+export function TransactionForm({ transaction, onClose }: Props) {
   const { user: currentUser } = useAppContext();
   const [isCalcOpen, setIsCalcOpen] = useState(false);
   const [isExchangeRateOpen, setIsExchangeRateOpen] = useState(false);
   const { isPending, onSubmitCreate, onSubmitUpdate, onDeleteTransaction } = useActions(
-    transaction?.id
+    transaction?.id,
+    onClose
   );
 
   const form = useForm({

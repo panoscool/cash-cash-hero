@@ -2,7 +2,7 @@
 
 import { useSettlement } from "@/hooks/use-service";
 import { TGroupExtended } from "@/lib/types/group";
-import { TSettlementExtended } from "@/lib/types/settlements";
+import { TSettle, TSettlementExtended } from "@/lib/types/settlements";
 import { TTransactionGrouped } from "@/lib/types/transaction";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { isPeriodSettled } from "@/lib/utils/settlement";
@@ -50,8 +50,8 @@ export function ExpensesSplits({ group }: Props) {
 
   const isSettled = isPeriodSettled(settlements, currentPeriod);
 
-  const handleSettle = () => {
-    if (!group) return;
+  const handleSettle = (memberId?: string, settle?: boolean) => {
+    if (!settlements?.length) return;
 
     if (
       !confirm(
@@ -61,11 +61,12 @@ export function ExpensesSplits({ group }: Props) {
       return;
     }
 
-    const payload = {
-      groupId: group?.id,
-      period: currentPeriod,
-      settledUserIds: settlements.flatMap(({ members }) => members.map((m) => m.from)),
-      unsettle: isSettled,
+    const membersIds = settlements.flatMap(({ members }) => members.map((m) => m.id));
+
+    const payload: TSettle = {
+      settlement_id: settlements[0].id,
+      member_ids: memberId ? [memberId] : membersIds,
+      settle: typeof settle !== "undefined" ? settle : !isSettled,
     };
 
     startTransition(() => {
@@ -100,7 +101,12 @@ export function ExpensesSplits({ group }: Props) {
           sx={{ mb: 2 }}
           severity={isSettled ? "success" : "info"}
           action={
-            <Button size="small" variant="outlined" disabled={isPending} onClick={handleSettle}>
+            <Button
+              size="small"
+              variant="outlined"
+              disabled={isPending}
+              onClick={() => handleSettle()}
+            >
               {isSettled ? "Unsettle" : "Settle"}
             </Button>
           }
@@ -114,7 +120,7 @@ export function ExpensesSplits({ group }: Props) {
             {settlements?.map((item, index) => (
               <SettlementsList
                 key={`${index}-${item.period}`}
-                data={item}
+                members={item.members}
                 currency={group?.currency}
                 isPending={isPending}
                 onSettle={handleSettle}

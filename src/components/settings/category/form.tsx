@@ -48,10 +48,12 @@ const INITIAL_VALUES: CategorySchemaType = {
   icon: "",
 };
 
-export function CategoryForm({ category }: { category?: TCategory }) {
+type Props = { category?: TCategory; onClose?: () => void };
+
+export function CategoryForm({ category, onClose }: Props) {
   const { mode } = useColorScheme();
   const popupState = usePopupState({ variant: "popover", popupId: "emoji-menu" });
-  const { isPending, onSubmitCreate, onSubmitUpdate } = useActions();
+  const { isPending, onSubmitCreate, onSubmitUpdate } = useActions(onClose);
 
   const form = useForm<CategorySchemaType>({
     resolver: zodResolver(CategorySchema),

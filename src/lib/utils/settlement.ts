@@ -1,6 +1,24 @@
 import dayjs from "dayjs";
 import { FullUser } from "../auth/current-user";
 import { TSettlement, TSettlementExtended } from "../types/settlements";
+import { ISettlement } from "@/server/models/settlement";
+
+export const mapSettlementsForResponse = (settlement: ISettlement): TSettlement => ({
+  id: settlement._id,
+  group_id: settlement.group_id,
+  period: settlement.period,
+  created_at: settlement.created_at.toISOString(),
+  updated_at: settlement.updated_at?.toISOString(),
+  created_by: settlement.created_by,
+  updated_by: settlement.updated_by,
+  members: settlement.members.map((member) => ({
+    id: member._id,
+    from: member.from,
+    to: member.to,
+    amount: member.amount,
+    settled: member.settled,
+  })),
+});
 
 export function isPeriodSettled(settlements: TSettlement[] = [], period: string | null): boolean {
   const found = settlements.find((s) => dayjs(s.period).isSame(period, "month"));

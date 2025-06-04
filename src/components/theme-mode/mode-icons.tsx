@@ -28,18 +28,21 @@ function ModeIcons({ mode, setMode, size }: Props) {
   return (
     <IconGroup>
       <IconButton
+        aria-label="light mode"
         onClick={() => setMode("light")}
         sx={{ bgcolor: (theme) => isActive(theme, "light") }}
       >
         <LightModeIcon fontSize={size} />
       </IconButton>
       <IconButton
+        aria-label="system mode"
         onClick={() => setMode("system")}
         sx={{ bgcolor: (theme) => isActive(theme, "system") }}
       >
         <ComputerIcon fontSize={size} />
       </IconButton>
       <IconButton
+        aria-label="dark mode"
         onClick={() => setMode("dark")}
         sx={{ bgcolor: (theme) => isActive(theme, "dark") }}
       >

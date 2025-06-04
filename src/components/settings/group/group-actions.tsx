@@ -1,6 +1,7 @@
 "use client";
 
-import { useQs } from "@/hooks/use-qs";
+import { useAppContext } from "@/context/app-context";
+import { TGroup } from "@/lib/types/group";
 import {
   DeleteRounded,
   EditRounded,
@@ -10,15 +11,16 @@ import {
 } from "@mui/icons-material";
 import { Box, IconButton, Menu, MenuItem, Tooltip } from "@mui/material";
 import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
-import Link from "next/link";
 import { useActions } from "./use-actions";
-import { TGroup } from "@/lib/types/group";
-import { useAppContext } from "@/context/app-context";
 
-export function GroupActions({ group }: { group: TGroup }) {
-  const { qs } = useQs();
+type Props = {
+  group: TGroup;
+  setDialogOpen: (dialog: { id: string | null; form: string | null }) => void;
+};
+
+export function GroupActions({ group, setDialogOpen }: Props) {
   const { user } = useAppContext();
-  const { onDeleteGroup } = useActions();
+  const { onDeleteGroup } = useActions(() => setDialogOpen({ id: null, form: null }));
   const popupState = usePopupState({ variant: "popover", popupId: "group-menu-options" });
   const isShared = group.type === "shared";
   const isOwner = group.user_id === user?.id;
@@ -29,12 +31,12 @@ export function GroupActions({ group }: { group: TGroup }) {
       {isShared && (
         <Box sx={{ whiteSpace: "nowrap" }}>
           <Tooltip title="Members">
-            <IconButton component={Link} href={qs({ form: `members-${groupId}` })}>
+            <IconButton onClick={() => setDialogOpen({ id: groupId, form: "members" })}>
               <PeopleRounded />
             </IconButton>
           </Tooltip>
           <Tooltip title="Settlements">
-            <IconButton component={Link} href={qs({ form: `settlements-${groupId}` })}>
+            <IconButton onClick={() => setDialogOpen({ id: groupId, form: "settlements" })}>
               <RequestPageRounded />
             </IconButton>
           </Tooltip>
@@ -61,9 +63,10 @@ export function GroupActions({ group }: { group: TGroup }) {
         }}
       >
         <MenuItem
-          component={Link}
-          href={qs({ form: `group-${groupId}` })}
-          onClick={() => popupState.close()}
+          onClick={() => {
+            popupState.close();
+            setDialogOpen({ id: groupId, form: "group" });
+          }}
           disabled={!isOwner}
           sx={{ display: "flex", alignItems: "center", gap: 1 }}
         >

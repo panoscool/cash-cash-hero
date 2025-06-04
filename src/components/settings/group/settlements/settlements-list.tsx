@@ -15,18 +15,16 @@ import {
 } from "@mui/material";
 
 type Props = {
-  data: TSettlementExtended;
+  members: TSettlementExtended["members"];
   currency?: string;
   isPending: boolean;
-  onSettle: (groupId: string, period: string, from: string, settled: boolean) => void;
+  onSettle: (userId: string, settled: boolean) => void;
 };
 
-export function SettlementsList({ data, currency, isPending, onSettle }: Props) {
-  const { group_id, period, members } = data;
-
+export function SettlementsList({ members, currency, isPending, onSettle }: Props) {
   return (
     <List disablePadding>
-      {members.map(({ from, to, from_user, to_user, amount, settled }) => (
+      {members.map(({ id, from, to, from_user, to_user, amount, settled }) => (
         <ListItem key={`${from}-${to}`} disableGutters>
           <ListItemAvatar>
             <Avatar src={from_user?.picture || undefined}>{getInitials(from_user?.name)}</Avatar>
@@ -44,7 +42,7 @@ export function SettlementsList({ data, currency, isPending, onSettle }: Props) 
               clickable
               size="small"
               disabled={isPending}
-              onClick={() => onSettle(group_id, period, from, settled)}
+              onClick={() => onSettle(id, !settled)}
               color={settled ? "success" : "error"}
               label={settled ? "Settled" : "Unsettled"}
             />

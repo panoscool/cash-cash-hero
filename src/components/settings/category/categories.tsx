@@ -1,27 +1,30 @@
+import { Empty } from "@/components/empty";
 import { FormDialog } from "@/components/form-dialog";
 import { InputSelect } from "@/components/form-fields/input-select";
 import Loading from "@/components/loading";
-import { useQs } from "@/hooks/use-qs";
 import { useCategories, useCategory } from "@/hooks/use-service";
+import { EntryType } from "@/lib/types/common";
 import { sortedCategories } from "@/lib/utils/category";
-import { parseFormQuery } from "@/lib/utils/query-params";
+import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { AddRounded } from "@mui/icons-material";
 import { Box, Button, Card, MenuItem, Stack, Typography } from "@mui/material";
-import Link from "next/link";
+import { useState } from "react";
 import { CategoriesList } from "./categories-list";
 import { CategoryForm } from "./form";
-import { useState } from "react";
-import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
-import { EntryType } from "@/lib/types/common";
-import { Empty } from "@/components/empty";
 
 export function Categories() {
-  const { qs, query } = useQs<{ form?: string }>();
   const [type, setType] = useState<EntryType>("expense");
-  const categoryId = parseFormQuery(query).id;
+  const [dialogOpen, setDialogOpen] = useState<{ id: string | null; form: string | null }>({
+    id: null,
+    form: null,
+  });
 
   const { data: categories, isLoading } = useCategories(type);
-  const { data: category, isLoading: loadingCategory } = useCategory(categoryId);
+  const { data: category, isLoading: loadingCategory } = useCategory(dialogOpen.id);
+
+  const handleClose = () => {
+    setDialogOpen({ id: null, form: null });
+  };
 
   return (
     <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
@@ -56,9 +59,8 @@ export function Categories() {
           </Box>
           <Button
             variant="outlined"
-            component={Link}
-            href={qs({ form: "category" })}
             startIcon={<AddRounded />}
+            onClick={() => setDialogOpen({ id: null, form: "category" })}
             sx={{ paddingBlock: "7px" }}
           >
             New
@@ -73,11 +75,15 @@ export function Categories() {
         hasData={!!categories?.length}
         sx={{ mt: 2 }}
       >
-        <CategoriesList categories={sortedCategories(categories)} />
+        <CategoriesList categories={sortedCategories(categories)} setDialogOpen={setDialogOpen} />
       </Empty>
 
-      <FormDialog form="category" title={categoryId ? "Edit category" : "Create category"}>
-        {loadingCategory ? <Loading /> : <CategoryForm category={category} />}
+      <FormDialog
+        onClose={handleClose}
+        open={dialogOpen.form === "category"}
+        title={dialogOpen.id ? "Edit category" : "Create category"}
+      >
+        {loadingCategory ? <Loading /> : <CategoryForm category={category} onClose={handleClose} />}
       </FormDialog>
     </Card>
   );

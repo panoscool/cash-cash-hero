@@ -6,43 +6,10 @@ import { TSettle } from "@/lib/types/settlements";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import * as SettlementService from "@/server/services/settlement";
 
-export async function updateSettlementAction(
-  groupId: string,
-  period: string,
-  settledUserId: string,
-  unsettle?: boolean
-): Promise<ServerActionResponse> {
+export async function updateSettlementsAction(data: TSettle): Promise<ServerActionResponse> {
   try {
     const user = await requireUser();
-    await SettlementService.updateSettlementMember(
-      user.id,
-      groupId,
-      period,
-      settledUserId,
-      unsettle
-    );
-
-    return { status: "SUCCESS", message: "Settlement updated successfully" };
-  } catch (err) {
-    const { message } = handleError(err);
-    return { status: "ERROR", message };
-  }
-}
-
-export async function updateSettlementsAction(
-  data: Omit<TSettle, "userId">
-): Promise<ServerActionResponse> {
-  const { groupId, period, settledUserIds, unsettle } = data;
-
-  try {
-    const user = await requireUser();
-    await SettlementService.updateSettlementMembers({
-      userId: user.id,
-      groupId,
-      period,
-      settledUserIds,
-      unsettle,
-    });
+    await SettlementService.updateSettlementMembers(user.id, data);
 
     return { status: "SUCCESS", message: "Settlement updated successfully" };
   } catch (err) {

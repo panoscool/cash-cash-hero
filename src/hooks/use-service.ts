@@ -13,7 +13,7 @@ import {
   fetchTransaction,
   fetchTransactions,
 } from "@/services/transaction";
-import useSWR, { KeyedMutator, SWRConfiguration } from "swr";
+import useSWR, { type Arguments, type KeyedMutator, SWRConfiguration } from "swr";
 
 type TReturn<T> = {
   data: T;
@@ -21,6 +21,10 @@ type TReturn<T> = {
   isLoading: boolean;
   isValidating: boolean;
   mutate: KeyedMutator<T>;
+};
+
+export const update = (key: Arguments, keys: string[]) => {
+  return Array.isArray(key) && keys.some((k) => key.includes(k));
 };
 
 export function useGroups(params?: { active?: boolean }): TReturn<TGroup[]> {

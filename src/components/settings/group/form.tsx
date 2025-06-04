@@ -29,8 +29,10 @@ const INITIAL_VALUES: GroupSchemaType = {
   active: true,
 };
 
-export function GroupForm({ group }: { group?: TGroup }) {
-  const { isPending, onSubmitCreate, onSubmitUpdate } = useActions();
+type Props = { group?: TGroup; onClose?: () => void };
+
+export function GroupForm({ group, onClose }: Props) {
+  const { isPending, onSubmitCreate, onSubmitUpdate } = useActions(onClose);
 
   const form = useForm({
     resolver: zodResolver(GroupSchema),

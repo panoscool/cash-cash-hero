@@ -31,7 +31,7 @@ export const HowItWorksPanel = ({ title, subtitle, imageSrc }: Props) => {
       }}
     >
       <Stack spacing={4}>
-        <Typography gutterBottom variant="h5" fontWeight="bold">
+        <Typography gutterBottom variant="h6" fontWeight="bold">
           {title}
         </Typography>
         <Typography color="text.secondary">{subtitle}</Typography>

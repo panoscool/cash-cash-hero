@@ -1,19 +1,17 @@
 "use client";
 
-import { useQs } from "@/hooks/use-qs";
 import { DeleteRounded, EditRounded, MoreVertRounded } from "@mui/icons-material";
 import { Box, IconButton, Menu, MenuItem } from "@mui/material";
 import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
-import Link from "next/link";
 import { useActions } from "./use-actions";
 
 type Props = {
   categoryId: string;
+  setDialogOpen: (open: { id: string | null; form: string | null }) => void;
 };
 
-export function CategoryActions({ categoryId }: Props) {
-  const { qs } = useQs();
-  const { onDeleteCategory } = useActions();
+export function CategoryActions({ categoryId, setDialogOpen }: Props) {
+  const { onDeleteCategory } = useActions(() => setDialogOpen({ id: null, form: null }));
   const popupState = usePopupState({ variant: "popover", popupId: "category-menu-options" });
 
   return (
@@ -38,9 +36,10 @@ export function CategoryActions({ categoryId }: Props) {
         }}
       >
         <MenuItem
-          component={Link}
-          href={qs({ form: `category-${categoryId}` })}
-          onClick={() => popupState.close()}
+          onClick={() => {
+            popupState.close();
+            setDialogOpen({ id: categoryId, form: "category" });
+          }}
           sx={{ display: "flex", alignItems: "center", gap: 1 }}
         >
           <EditRounded fontSize="small" />

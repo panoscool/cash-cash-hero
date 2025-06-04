@@ -1,5 +1,10 @@
 import SettlementModel from "@/server/models/settlement";
-import { TSettlement, TSettlementCreate, TSettlementMember } from "@/lib/types/settlements";
+import {
+  SettlementWithoutId,
+  TSettlement,
+  TSettlementCreate,
+  TSettlementMember,
+} from "@/lib/types/settlements";
 import dbConnect from "@/config/db-connect";
 import { FilterQuery } from "mongoose";
 
@@ -69,21 +74,24 @@ export async function updateById(
   );
 }
 
-export async function updateAllById(
+export async function updateMembersByIds(
   id: string,
-  period: string,
-  members: TSettlementMember[],
+  memberIds: string[],
+  settled: boolean,
   updatedBy: string
 ) {
   await dbConnect();
 
   return await SettlementModel.updateOne(
-    { _id: id, period },
+    { _id: id },
     {
       $set: {
-        members,
+        "members.$[elem].settled": settled,
         updated_by: updatedBy,
       },
+    },
+    {
+      arrayFilters: [{ "elem._id": { $in: memberIds } }],
     }
   );
 }
@@ -91,7 +99,7 @@ export async function updateAllById(
 export async function updateAllByGroupIdAndPeriod(
   groupId: string,
   period: string,
-  members: TSettlementMember[]
+  members: SettlementWithoutId[]
 ) {
   await dbConnect();
 

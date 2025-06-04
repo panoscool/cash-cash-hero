@@ -17,7 +17,12 @@ const headers: { key: string; label: string; align?: "left" | "right" }[] = [
   { key: "actions", label: "Actions", align: "right" },
 ];
 
-export default function GroupsTable({ groups }: { groups: TGroup[] }) {
+type Props = {
+  groups: TGroup[];
+  setDialogOpen: (dialog: { id: string | null; form: string | null }) => void;
+};
+
+export default function GroupsTable({ groups, setDialogOpen }: Props) {
   return (
     <TableContainer>
       <Table aria-label="groups table">
@@ -43,7 +48,7 @@ export default function GroupsTable({ groups }: { groups: TGroup[] }) {
                 {dayjs(group.created_at).format("DD MMM YYYY")}
               </TableCell>
               <TableCell align="right">
-                <GroupActions group={group} />
+                <GroupActions group={group} setDialogOpen={setDialogOpen} />
               </TableCell>
             </TableRow>
           ))}

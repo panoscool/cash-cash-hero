@@ -38,7 +38,7 @@ const GroupSchema: Schema = new Schema(
     members: {
       type: [
         {
-          _id: false, // Prevent creation of an _id field for each member
+          _id: false, // Prevent creation of an _id field for each member, as user_id is unique
           user_id: { type: String, required: true },
           expense_split_percentage: { type: Number, required: true },
         },

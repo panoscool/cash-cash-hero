@@ -4,14 +4,16 @@ import { useQs } from "@/hooks/use-qs";
 import { useCategories, useTransactions } from "@/hooks/use-service";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { filterBySearch } from "@/lib/utils/filter-by-search";
+import { isGroupExtended } from "@/lib/utils/group";
 import { Box, Typography } from "@mui/material";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { Empty } from "../empty";
+import { FormDialog } from "../form-dialog";
 import { ExpensesSplits } from "./expenses-split";
 import { TransactionsFilters } from "./filters";
-import { ListItemCard } from "./list-item-card";
-import { isGroupExtended } from "@/lib/utils/group";
+import { TransactionForm } from "./form";
+import { DialogData, ListItemCard } from "./list-item-card";
 
 type TQuery = {
   period?: string;
@@ -24,6 +26,7 @@ export const Transactions = ({ group }: { group: TGroup | TGroupExtended | null 
   const { query } = useQs<TQuery>();
   const params = useParams<{ group_id: string }>();
   const [search, setSearch] = useState("");
+  const [transaction, setTransaction] = useState<DialogData>();
   const { data: categories = [] } = useCategories();
   const { data: transactions = [], isLoading } = useTransactions({
     period: query.period,
@@ -34,8 +37,8 @@ export const Transactions = ({ group }: { group: TGroup | TGroupExtended | null 
   });
 
   const filteredTransactions = transactions.filter(
-    (transaction) =>
-      filterBySearch(transaction.transactions, search, [
+    (trx) =>
+      filterBySearch(trx.transactions, search, [
         { field: "description", type: "string" },
         { field: "category.name", type: "string" },
         { field: "type", type: "string" },
@@ -43,8 +46,8 @@ export const Transactions = ({ group }: { group: TGroup | TGroupExtended | null 
       ]).length > 0
   );
 
-  const transactionsCount = filteredTransactions.reduce((acc, transaction) => {
-    return acc + transaction.transactions.length;
+  const transactionsCount = filteredTransactions.reduce((acc, trx) => {
+    return acc + trx.transactions.length;
   }, 0);
 
   return (
@@ -71,9 +74,22 @@ export const Transactions = ({ group }: { group: TGroup | TGroupExtended | null 
         hasData={!!transactionsCount}
       >
         {filteredTransactions.map((transactions, index) => (
-          <ListItemCard key={index} transactionGroup={transactions} group={group} />
+          <ListItemCard
+            key={index}
+            transactionGroup={transactions}
+            group={group}
+            setTransaction={setTransaction}
+          />
         ))}
       </Empty>
+
+      <FormDialog
+        open={!!transaction}
+        title="Edit transaction"
+        onClose={() => setTransaction(undefined)}
+      >
+        <TransactionForm transaction={transaction} onClose={() => setTransaction(undefined)} />
+      </FormDialog>
     </Box>
   );
 };

@@ -1,4 +1,4 @@
-import { TSettlementMember } from "@/lib/types/settlements";
+import { SettlementWithoutId } from "@/lib/types/settlements";
 import { TExpense } from "@/lib/types/transaction";
 import { round2 } from "../format-number";
 
@@ -11,8 +11,8 @@ function getUsersByBalanceType(
     .map(([id, val]) => ({ id, val }));
 }
 
-function resolveBalancesToMembers(balance: Record<string, number>): TSettlementMember[] {
-  const members: TSettlementMember[] = [];
+function resolveBalancesToMembers(balance: Record<string, number>): SettlementWithoutId[] {
+  const members: SettlementWithoutId[] = [];
   const debtors = getUsersByBalanceType(balance, (v) => v < 0);
   const creditors = getUsersByBalanceType(balance, (v) => v > 0);
 
@@ -47,7 +47,7 @@ function resolveBalancesToMembers(balance: Record<string, number>): TSettlementM
  * A positive number indicates that the user is owed that amount.
  * A negative number indicates that the user owes that amount.
  */
-export function calculateSettlementMembers(expenses: TExpense[]): TSettlementMember[] {
+export function calculateSettlementMembers(expenses: TExpense[]): SettlementWithoutId[] {
   const balance: Record<string, number> = {};
 
   for (const expense of expenses) {
@@ -66,16 +66,11 @@ export function calculateSettlementMembers(expenses: TExpense[]): TSettlementMem
   return resolveBalancesToMembers(balance);
 }
 
-export function buildSettlementMembers(
-  expenses: TExpense[],
-  settledUserIds: string[] = [],
-  options?: { unsettle?: boolean }
-): TSettlementMember[] {
-  const unsettle = options?.unsettle ?? false;
+export function buildSettlementMembers(expenses: TExpense[]): SettlementWithoutId[] {
   const members = calculateSettlementMembers(expenses);
 
   return members.map((m) => ({
     ...m,
-    settled: unsettle ? !settledUserIds.includes(m.from) : settledUserIds.includes(m.from),
+    settled: false,
   }));
 }

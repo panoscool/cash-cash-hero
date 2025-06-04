@@ -1,6 +1,6 @@
 "use client";
 
-import { useQs } from "@/hooks/use-qs";
+import { update } from "@/hooks/use-service";
 import { CategorySchemaType } from "@/lib/schema/category";
 import { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
@@ -9,20 +9,17 @@ import {
   deleteCategoryAction,
   updateCategoryAction,
 } from "@/server/actions/category";
-import { useRouter } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { mutate } from "swr";
 
-export function useActions() {
-  const { qs } = useQs();
-  const router = useRouter();
+export function useActions(cb?: () => void) {
   const [isPending, startTransition] = useTransition();
 
   const handleResponse = (data: ServerActionResponse) => {
     if (data.status === "SUCCESS") {
-      router.replace(qs({ form: undefined }), { scroll: false });
-      mutate((key) => Array.isArray(key) && key.includes("categories"));
+      cb?.();
+      mutate((key) => update(key, ["categories"]));
       enqueueSnackbar(data.message, { variant: "success" });
     }
     if (data.status === "ERROR") {

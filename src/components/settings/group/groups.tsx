@@ -1,23 +1,32 @@
+import { Empty } from "@/components/empty";
 import { FormDialog } from "@/components/form-dialog";
-import { useQs } from "@/hooks/use-qs";
+import Loading from "@/components/loading";
 import { useGroup, useGroups } from "@/hooks/use-service";
-import { parseFormQuery } from "@/lib/utils/query-params";
 import { AddRounded } from "@mui/icons-material";
 import { Button, Card, Stack, Typography } from "@mui/material";
-import Link from "next/link";
+import { useState } from "react";
 import { GroupForm } from "./form";
 import GroupsTable from "./groups-table";
 import { MembersForm } from "./members/members-form";
-import Loading from "@/components/loading";
 import { Settlements } from "./settlements/settlements";
-import { Empty } from "@/components/empty";
 
 export function Groups() {
-  const { qs, query } = useQs<{ form?: string }>();
-  const groupId = parseFormQuery(query).id;
+  const [dialogOpen, setDialogOpen] = useState<{ id: string | null; form: string | null }>({
+    id: null,
+    form: null,
+  });
 
   const { data: groups, isLoading } = useGroups();
-  const { data: group, isLoading: loadingGroup } = useGroup({ groupId, extended: true });
+  const { data: group, isLoading: loadingGroup } = useGroup({
+    groupId: dialogOpen.id,
+    extended: true,
+  });
+
+  const handleClose = () => {
+    setDialogOpen({ id: null, form: null });
+  };
+
+  const isOpen = (form: string) => dialogOpen.form === form;
 
   return (
     <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
@@ -33,8 +42,7 @@ export function Groups() {
 
         <Button
           variant="outlined"
-          component={Link}
-          href={qs({ form: "group" })}
+          onClick={() => setDialogOpen({ id: null, form: "group" })}
           startIcon={<AddRounded />}
           sx={{ paddingBlock: "7px" }}
         >
@@ -49,18 +57,22 @@ export function Groups() {
         hasData={!!groups?.length}
         sx={{ mt: 2 }}
       >
-        <GroupsTable groups={groups} />
+        <GroupsTable groups={groups} setDialogOpen={setDialogOpen} />
       </Empty>
 
-      <FormDialog form="group" title={groupId ? "Edit group" : "Create group"}>
-        {loadingGroup ? <Loading /> : <GroupForm group={group} />}
+      <FormDialog
+        open={isOpen("group")}
+        onClose={handleClose}
+        title={dialogOpen.id ? "Edit group" : "Create group"}
+      >
+        {loadingGroup ? <Loading /> : <GroupForm group={group} onClose={handleClose} />}
       </FormDialog>
 
-      <FormDialog title="Members" form="members">
-        {loadingGroup ? <Loading /> : <MembersForm group={group} />}
+      <FormDialog open={isOpen("members")} title="Members" onClose={handleClose}>
+        {loadingGroup ? <Loading /> : <MembersForm group={group} onClose={handleClose} />}
       </FormDialog>
 
-      <FormDialog title="Settlements" form="settlements">
+      <FormDialog open={isOpen("settlements")} title="Settlements" onClose={handleClose}>
         {loadingGroup ? <Loading /> : <Settlements group={group} />}
       </FormDialog>
     </Card>

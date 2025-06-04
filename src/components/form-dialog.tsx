@@ -1,10 +1,7 @@
-import { useQs } from "@/hooks/use-qs";
-import { DialogType } from "@/lib/types/common";
-import { parseFormQuery } from "@/lib/utils/query-params";
+import { useAppContext } from "@/context/app-context";
 import { CloseRounded } from "@mui/icons-material";
 import type { DialogProps } from "@mui/material";
 import { Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
-import { useRouter } from "next/navigation";
 
 type TFunc = ((event: object, reason: "backdropClick" | "escapeKeyDown") => void) | undefined;
 
@@ -25,23 +22,16 @@ export const CloseDialog = ({ onClose }: { onClose: TFunc }) => {
   );
 };
 
-type Props = Partial<DialogProps> & {
-  form: DialogType;
-};
-
-export function FormDialog({ children, form, title, onClose, ...rest }: Props) {
-  const router = useRouter();
-  const { qs, query } = useQs<{ form?: string }>();
+export function FormDialog({ children, title, open, onClose, ...rest }: DialogProps) {
+  const { setDialogOpen } = useAppContext();
 
   const handleClose = () => {
-    router.replace(qs({ form: undefined }), { scroll: false });
+    setDialogOpen(false);
     onClose?.(new MouseEvent("click"), "backdropClick");
   };
 
-  const { fm } = parseFormQuery(query);
-
   return (
-    <Dialog open={fm === form} onClose={handleClose} {...rest}>
+    <Dialog open={open} onClose={handleClose} {...rest}>
       <DialogTitle>{title}</DialogTitle>
       <CloseDialog onClose={handleClose} />
       <DialogContent>{children}</DialogContent>

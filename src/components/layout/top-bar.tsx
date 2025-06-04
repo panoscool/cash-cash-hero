@@ -1,7 +1,6 @@
 "use client";
 
 import { useAppContext } from "@/context/app-context";
-import { useQs } from "@/hooks/use-qs";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import MenuIcon from "@mui/icons-material/Menu";
 import MuiAppBar, { AppBarProps as MuiAppBarProps } from "@mui/material/AppBar";
@@ -10,7 +9,6 @@ import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Toolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
-import Link from "next/link";
 import { Logo } from "../logo";
 import { drawerWidth } from "./sidebar/drawer";
 
@@ -43,8 +41,7 @@ const AppBar = styled(MuiAppBar, {
 }));
 
 export function TopBar() {
-  const { qs } = useQs();
-  const { drawerOpen, toggleDrawer } = useAppContext();
+  const { drawerOpen, toggleDrawer, setDialogOpen } = useAppContext();
 
   return (
     <AppBar position="fixed" open={drawerOpen} elevation={0}>
@@ -65,9 +62,7 @@ export function TopBar() {
           disableElevation
           variant="contained"
           startIcon={<AddRoundedIcon />}
-          component={Link}
-          href={qs({ form: "transaction" })}
-          scroll={false}
+          onClick={() => setDialogOpen(true)}
         >
           Create
         </Button>

@@ -3,7 +3,7 @@ import "server-only";
 import { TExpense } from "@/lib/types/transaction";
 import { buildSettlementMembers } from "@/lib/utils/calculations/calculate-expenses-split";
 import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
-import { mapUserNameToSettlements } from "@/lib/utils/settlement";
+import { mapSettlementsForResponse, mapUserNameToSettlements } from "@/lib/utils/settlement";
 import { hasAccess } from "@/lib/utils/user";
 import * as GroupServices from "@/server/services/group";
 import dayjs from "dayjs";
@@ -30,14 +30,7 @@ export async function getSettlements(userId: string, groupId: string, year: stri
 
   const users = await getUsersByIds(involvedUserIds);
 
-  return mapUserNameToSettlements(
-    settlements.map((s) => ({
-      ...s,
-      created_at: s.created_at.toISOString(),
-      updated_at: s.updated_at?.toISOString(),
-    })),
-    users
-  );
+  return mapUserNameToSettlements(settlements.map(mapSettlementsForResponse), users);
 }
 
 export async function getSettlement(userId: string, groupId: string, period: string) {
@@ -56,64 +49,21 @@ export async function getSettlement(userId: string, groupId: string, period: str
 
   const users = await getUsersByIds(involvedUserIds);
 
-  return mapUserNameToSettlements(
-    [
-      {
-        ...settlement,
-        created_at: settlement.created_at.toISOString(),
-        updated_at: settlement.updated_at?.toISOString(),
-      },
-    ],
-    users
-  );
+  return mapUserNameToSettlements([mapSettlementsForResponse(settlement)], users);
 }
 
-export async function updateSettlementMember(
-  userId: string,
-  groupId: string,
-  period: string,
-  settledUserId: string,
-  unsettle?: boolean
-) {
-  const existing = await Repository.getByGroupIdAndPeriod(groupId, period);
-  const group = await GroupServices.getGroup(userId, groupId);
-  const userIds = group.members?.map((member) => member.user_id) || [];
+export async function updateSettlementMembers(userId: string, data: TSettle) {
+  const { settlement_id, member_ids, settle } = data;
+
+  const existing = await Repository.getById(settlement_id);
 
   if (!existing) {
     throw notFoundError("Settlement not found");
   }
-  if (!hasAccess(userId, userIds)) {
-    throw forbiddenError("You are not allowed to update this settlement");
-  }
 
-  const expenses = await TxtRepository.getExpensesByGroupIdAndPeriod(groupId, period);
-  const members = buildSettlementMembers(expenses as unknown as TExpense[], [settledUserId], {
-    unsettle,
-  });
+  await GroupServices.getGroup(userId, existing.group_id);
 
-  return await Repository.updateById(existing._id, period, members[0], userId);
-}
-
-export async function updateSettlementMembers(data: TSettle) {
-  const { userId, groupId, period, settledUserIds, unsettle } = data;
-
-  const existing = await Repository.getByGroupIdAndPeriod(groupId, period);
-  const group = await GroupServices.getGroup(userId, groupId);
-  const userIds = group.members?.map((member) => member.user_id) || [];
-
-  if (!existing) {
-    throw notFoundError("Settlement not found");
-  }
-  if (!hasAccess(userId, userIds)) {
-    throw forbiddenError("You are not allowed to update this settlement");
-  }
-
-  const expenses = await TxtRepository.getExpensesByGroupIdAndPeriod(groupId, period);
-  const members = buildSettlementMembers(expenses as unknown as TExpense[], settledUserIds, {
-    unsettle,
-  });
-
-  return await Repository.updateAllById(existing._id, period, members, userId);
+  return await Repository.updateMembersByIds(existing._id, member_ids, settle, userId);
 }
 
 export async function syncSettlementMembers(groupId: string, date: string) {

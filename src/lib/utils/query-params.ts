@@ -11,6 +11,7 @@ export function parseQuery<T = ParsedQuery<string | boolean>>(query: URLSearchPa
 }
 
 export function parseFormQuery(query: ParsedQuery<string | boolean>) {
+  // ?form=transaction-12345
   const form = query.form as string | undefined;
   if (!form) return { fm: null, id: null };
 

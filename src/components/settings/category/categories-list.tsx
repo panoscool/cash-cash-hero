@@ -18,13 +18,18 @@ const Item = styled(Card)(({ theme }) => ({
   width: 138,
 }));
 
-export function CategoriesList({ categories }: { categories: TCategory[] }) {
+type Props = {
+  categories: TCategory[];
+  setDialogOpen: (open: { id: string | null; form: string | null }) => void;
+};
+
+export function CategoriesList({ categories, setDialogOpen }: Props) {
   return (
     <Grid container spacing={{ xs: 2, md: 3 }} columns={{ xs: 4, sm: 8, md: 12 }} sx={{ mt: 2 }}>
       {categories?.map((category) => (
         <Grid key={category.id}>
           <Item>
-            <CategoryActions categoryId={category.id} />
+            <CategoryActions categoryId={category.id} setDialogOpen={setDialogOpen} />
 
             <Emoji symbol={category.icon} label={category.name} />
             <TruncateTypography

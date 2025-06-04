@@ -1,7 +1,6 @@
 "use client";
 
 import { Emoji } from "@/components/emoji";
-import { useQs } from "@/hooks/use-qs";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { TTransactionGrouped } from "@/lib/types/transaction";
 import { stringToColorRGBA } from "@/lib/utils/colors";
@@ -22,7 +21,6 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
 import dayjs from "dayjs";
-import { useRouter } from "next/navigation";
 import { Fragment } from "react";
 
 type TDayTotal = Pick<TTransactionGrouped, "currency" | "expenses" | "incomes">;
@@ -52,21 +50,17 @@ const DayTotal = ({ incomes, expenses, currency }: TDayTotal) => {
   );
 };
 
+export type DialogData = TTransactionGrouped["transactions"][number] | undefined;
+
 type Props = {
   transactionGroup: TTransactionGrouped;
   group?: TGroup | TGroupExtended | null;
+  setTransaction: (data: DialogData) => void;
 };
 
-export const ListItemCard = ({ transactionGroup, group }: Props) => {
-  const { qs } = useQs();
-  const router = useRouter();
-
+export const ListItemCard = ({ transactionGroup, group, setTransaction }: Props) => {
   const isSharedGroup = group?.type === "shared";
   const { date, transactions, incomes, expenses, currency } = transactionGroup;
-
-  const handleClick = (id: string) => {
-    router.replace(qs({ form: `transaction-${id}` }), { scroll: false });
-  };
 
   const avatarColor = (dayString: string) => {
     return { sx: { bgcolor: stringToColorRGBA(dayString) } };
@@ -97,7 +91,7 @@ export const ListItemCard = ({ transactionGroup, group }: Props) => {
         <List disablePadding>
           {transactions.map((transaction, index, self) => (
             <Fragment key={transaction.id}>
-              <ListItem disableGutters onClick={() => handleClick(transaction.id)}>
+              <ListItem disableGutters onClick={() => setTransaction(transaction)}>
                 <ListItemButton>
                   <ListItemIcon sx={{ color: "initial" }}>
                     <Emoji symbol={transaction.category.icon} sx={{ fontSize: 28 }} />

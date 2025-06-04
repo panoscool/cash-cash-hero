@@ -7,6 +7,7 @@ export type PercentageSplit = { user_id: string; percentage: number };
 export type FixedAmountSplit = { user_id: string; fixed_share: number };
 
 export type TSettlementMember = {
+  id: string;
   from: string;
   to: string;
   amount: number;
@@ -14,6 +15,7 @@ export type TSettlementMember = {
 };
 
 export type TSettlement = {
+  id: string;
   group_id: string;
   period: string;
   members: TSettlementMember[];
@@ -46,11 +48,9 @@ export type TSettlementExtended = Omit<TSettlement, "members"> & {
 };
 
 export type TSettle = {
-  userId: string;
-  groupId: string;
-  period: string;
-  settledUserIds: string[];
-  unsettle?: boolean;
+  settlement_id: string;
+  member_ids: string[];
+  settle: boolean;
 };
 
 export type Split = {
@@ -71,3 +71,5 @@ export type EnrichedReturn = {
   splits: Split[];
   memberIds: string[];
 };
+
+export type SettlementWithoutId = Omit<TSettlementMember, "id">;

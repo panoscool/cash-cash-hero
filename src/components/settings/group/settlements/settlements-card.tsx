@@ -1,10 +1,10 @@
 "use client";
 
 import { Empty } from "@/components/empty";
-import { TSettlementExtended } from "@/lib/types/settlements";
+import { TSettle, TSettlementExtended } from "@/lib/types/settlements";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { areMembersSettled } from "@/lib/utils/settlement";
-import { updateSettlementAction } from "@/server/actions/settlement";
+import { updateSettlementsAction } from "@/server/actions/settlement";
 import { ExpandLessRounded, ExpandMoreRounded } from "@mui/icons-material";
 import {
   Avatar,
@@ -23,6 +23,7 @@ import { Fragment, useState, useTransition } from "react";
 import { mutate } from "swr";
 import { FeedbackIcon } from "./feedback-icon";
 import { SettlementsList } from "./settlements-list";
+import { update } from "@/hooks/use-service";
 
 type Props = {
   data: TSettlementExtended[] | undefined;
@@ -39,16 +40,16 @@ export function SettlementsCard({ data, currency }: Props) {
 
   const isOpen = (period: string) => period === open;
 
-  const settleMember = (groupId: string, period: string, userId: string, unsettle: boolean) => {
-    if (!confirm(`Are you sure you want to ${unsettle ? "unsettle" : "settle"} this member?`)) {
+  const settleMember = (data: TSettle) => {
+    if (!confirm(`Are you sure you want to ${data.settle ? "unsettle" : "settle"} this member?`)) {
       return;
     }
 
     startTransition(() => {
-      updateSettlementAction(groupId, period, userId, unsettle)
+      updateSettlementsAction(data)
         .then((res) => {
           if (res.status === "SUCCESS") {
-            mutate((key) => Array.isArray(key) && key.includes("groups"));
+            mutate((key) => update(key, ["settlements", "settlement"]));
             enqueueSnackbar(res.message, { variant: "success" });
           }
           if (res.status === "ERROR") {
@@ -65,7 +66,7 @@ export function SettlementsCard({ data, currency }: Props) {
   return (
     <Box>
       {data?.map((item) => (
-        <Fragment key={`${item.group_id}-${item.period}`}>
+        <Fragment key={item.id}>
           <Card sx={{ mb: 1 }}>
             <CardHeader
               title={dayjs(item.period).format("MMMM")}
@@ -110,10 +111,12 @@ export function SettlementsCard({ data, currency }: Props) {
             >
               <CardContent>
                 <SettlementsList
-                  data={item}
+                  members={item.members}
                   currency={currency}
                   isPending={isPending}
-                  onSettle={settleMember}
+                  onSettle={(id: string, settle: boolean) =>
+                    settleMember({ settlement_id: item.id, member_ids: [id], settle })
+                  }
                 />
               </CardContent>
             </Empty>

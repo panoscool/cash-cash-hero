@@ -21,15 +21,15 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
       })
       .parse(query);
 
-    let settlements;
+    let data;
     if (year) {
-      settlements = await getSettlements(user.id, params.id, year);
+      data = await getSettlements(user.id, params.id, year);
     } else if (period) {
-      settlements = await getSettlement(user.id, params.id, period);
+      data = await getSettlement(user.id, params.id, period);
     }
 
     return NextResponse.json(
-      { data: settlements },
+      { data },
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
   } catch (err) {

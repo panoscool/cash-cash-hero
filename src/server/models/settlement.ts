@@ -1,13 +1,13 @@
 import { Document, model, Model, models, Schema, Types } from "mongoose";
 
-interface MemberSettlement {
+export interface MemberSettlement extends Document<string> {
   from: string;
   to: string;
   amount: number;
   settled: boolean;
 }
 
-interface ISettlement extends Document<string> {
+export interface ISettlement extends Document<string> {
   group_id: string;
   period: string; // "YYYY-MM"
   members: MemberSettlement[];
@@ -24,7 +24,7 @@ const SettlementSchema = new Schema(
     period: { type: String, required: true, trim: true, match: /^\d{4}-(0[1-9]|1[0-2])$/ }, // YYYY-MM format
     members: [
       {
-        _id: false, // Prevent creation of an _id field for each member
+        _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
         from: { type: String, required: true },
         to: { type: String, required: true },
         amount: { type: Number, required: true },

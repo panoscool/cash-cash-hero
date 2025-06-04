@@ -2,24 +2,23 @@
 
 import { InputField } from "@/components/form-fields/input-field";
 import { useAppContext } from "@/context/app-context";
+import { update } from "@/hooks/use-service";
 import { FullUser } from "@/lib/auth/current-user";
 import { GroupMemberSchemaType, GroupMembersSchema } from "@/lib/schema/group";
 import { TGroupExtended } from "@/lib/types/group";
 import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { hasAccess } from "@/lib/utils/user";
 import { addOrUpdateGroupMembersAction } from "@/server/actions/group";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CloseRounded } from "@mui/icons-material";
 import { Alert, Box, Button, Grid, IconButton, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import { useRouter } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { useEffect, useMemo, useTransition } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { mutate } from "swr";
 import { PercentageFeedback } from "./percentage-feedback";
-import { useQs } from "@/hooks/use-qs";
-import { hasAccess } from "@/lib/utils/user";
-import { handleError } from "@/lib/utils/errors/handle-error";
 
 const GridContainer = styled(Grid)(({ theme }) => ({
   alignItems: "center",
@@ -66,9 +65,9 @@ const getInitValues = (user: FullUser, members?: TGroupExtended["members"]) => {
   ];
 };
 
-export function MembersForm({ group }: { group: TGroupExtended }) {
-  const router = useRouter();
-  const { qs } = useQs();
+type Props = { group: TGroupExtended; onClose?: () => void };
+
+export function MembersForm({ group, onClose }: Props) {
   const { user: currentUser } = useAppContext();
   const [isPending, startTransition] = useTransition();
 
@@ -105,10 +104,8 @@ export function MembersForm({ group }: { group: TGroupExtended }) {
       addOrUpdateGroupMembersAction(group.id, data.members)
         .then((res) => {
           if (res.status === "SUCCESS") {
-            mutate((key) => {
-              return Array.isArray(key) && key.every((k) => ["groups", "group"].includes(k));
-            });
-            router.replace(qs({ form: undefined }), { scroll: false });
+            onClose?.();
+            mutate((key) => update(key, ["groups", "group"]));
             enqueueSnackbar(res.message, { variant: "success" });
           }
           if (res.status === "ERROR") {
