@@ -1,7 +1,8 @@
-export type TPreferences = {
-  group: string | undefined;
-  category: string | undefined;
-  currency: string | undefined;
+export type UserAccount = {
+  provider: string;
+  provider_account_id: string;
+  user_id: string;
+  picture?: string;
 };
 
 export type FullUser = {

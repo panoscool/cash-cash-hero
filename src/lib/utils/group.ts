@@ -1,6 +1,6 @@
 import { GroupSchemaType } from "@/lib/schema/group";
 import { TGroup, TGroupExtended, TMember, TMemberExtended } from "@/lib/types/group";
-import { TUser } from "@/lib/types/user";
+import { FullUser } from "@/lib/types/user";
 import { IGroup } from "@/server/models/group";
 
 export const mapGroupToFormValues = (group: TGroup): GroupSchemaType => ({
@@ -30,7 +30,7 @@ export const mapGroupForResponse = (group: IGroup): TGroup => ({
   updated_at: group.updated_at?.toISOString(),
 });
 
-export const mapUserDetailsToGroup = (group: TGroup, users: TUser[]): TGroupExtended => {
+export const mapUserDetailsToGroup = (group: TGroup, users: FullUser[]): TGroupExtended => {
   const userMap = new Map(users.map((user) => [user.id, user]));
 
   return {

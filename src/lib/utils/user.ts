@@ -1,7 +1,7 @@
-import { TUser } from "@/lib/types/user";
+import { FullUser } from "@/lib/types/user";
 import { IUser } from "@/server/models/user";
 
-export const mapUserForResponse = (user: IUser): TUser => ({
+export const mapUserForResponse = (user: IUser): FullUser => ({
   id: user._id,
   name: user.name,
   email: user.email,
@@ -14,6 +14,6 @@ export function hasAccess(userId: string, entityUserIds: string[]) {
   return entityUserIds.includes(userId);
 }
 
-export function isAdmin(user: TUser) {
+export function isAdmin(user: FullUser) {
   return user.role === "admin";
 }

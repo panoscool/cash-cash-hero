@@ -1,7 +1,7 @@
 import { TransactionSchemaType } from "@/lib/schema/transaction";
 import { TMemberExtended } from "@/lib/types/group";
 import { TSplitResult, TTransaction } from "@/lib/types/transaction";
-import { TUser } from "@/lib/types/user";
+import { FullUser } from "@/lib/types/user";
 import { ITransaction } from "@/server/models/transaction";
 import { PercentageSplit } from "../types/settlements";
 
@@ -43,7 +43,7 @@ export const mapTransactionForResponse = (transaction: ITransaction): TTransacti
 
 export const mapUserNameToTransaction = (
   transactions: { user_id: string; total: number }[],
-  users: TUser[]
+  users: FullUser[]
 ) => {
   const userNames = new Map(users.map((user) => [user.id, user.name]));
 
