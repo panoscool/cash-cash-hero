@@ -1,16 +1,13 @@
 "use client";
 
-import { Empty } from "@/components/empty";
 import { useAppContext } from "@/context/app-context";
 import useIsDesktop from "@/hooks/use-is-desktop";
-import { useGroups } from "@/hooks/use-service";
+import { fetchGroups } from "@/services/group";
 import { DashboardOutlined } from "@mui/icons-material";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import WorkspacesOutlinedIcon from "@mui/icons-material/WorkspacesOutlined";
-import { Typography } from "@mui/material";
 import Box from "@mui/material/Box";
-import Collapse from "@mui/material/Collapse";
 import List from "@mui/material/List";
 import ListItemButton from "@mui/material/ListItemButton";
 import MuiListItemIcon from "@mui/material/ListItemIcon";
@@ -19,9 +16,9 @@ import { styled } from "@mui/material/styles";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import UserMenu from "./user-menu";
 import { preload } from "swr";
-import { fetchGroups } from "@/services/group";
+import GroupsMenu from "./groups-menu";
+import UserMenu from "./user-menu";
 
 const SidebarNavWrapper = styled(Box)(({}) => ({
   height: "100%",
@@ -44,7 +41,7 @@ const ListItemIcon = styled(MuiListItemIcon)`
   min-width: 40px;
 `;
 
-type TCollapsible = "groups" | "settings";
+type TCollapsible = "groups";
 
 preload(["groups", undefined], fetchGroups); // Preload groups data
 
@@ -53,8 +50,6 @@ export function SidebarNav() {
   const isDesktop = useIsDesktop();
   const { toggleDrawer, user } = useAppContext();
   const [open, setOpen] = useState<TCollapsible | null>("groups");
-
-  const { data: groups, isLoading } = useGroups();
 
   const handleOpen = (menu: TCollapsible) => {
     if (open === menu) {
@@ -94,40 +89,8 @@ export function SidebarNav() {
             <ListItemText primary="Groups" />
             {isOpen("groups") ? <ExpandLess /> : <ExpandMore />}
           </ListItemButton>
-          <Collapse in={isOpen("groups")} timeout="auto" unmountOnExit>
-            <Empty
-              loadingSize={24}
-              loading={isLoading}
-              hasData={Boolean(groups?.length)}
-              emptyState={
-                <Typography variant="caption">
-                  No groups found,{" "}
-                  <Typography
-                    variant="caption"
-                    component={Link}
-                    href={`/settings?tab=groups&form=group`}
-                  >
-                    create one
-                  </Typography>
-                </Typography>
-              }
-            >
-              <List component="div" disablePadding>
-                {groups?.map((group) => (
-                  <ListItemButton
-                    key={group.id}
-                    sx={{ pl: 7 }}
-                    component={Link}
-                    href={`/groups/${group.id}`}
-                    onClick={handleDrawerClose}
-                    selected={isActive(`/groups/${group.id}`)}
-                  >
-                    <ListItemText primary={group.name} sx={{ textTransform: "capitalize" }} />
-                  </ListItemButton>
-                ))}
-              </List>
-            </Empty>
-          </Collapse>
+
+          <GroupsMenu isOpen={isOpen} isActive={isActive} onClose={handleDrawerClose} />
         </List>
       </SidebarNavMiddle>
 

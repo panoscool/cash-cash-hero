@@ -1,5 +1,3 @@
-"use client";
-
 import { useAppContext } from "@/context/app-context";
 import { readFile } from "@/lib/utils/file-reader";
 import { deleteImageAction, uploadImageAction } from "@/server/actions/cloudinary";

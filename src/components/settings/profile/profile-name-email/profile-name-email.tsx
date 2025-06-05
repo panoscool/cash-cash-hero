@@ -1,5 +1,3 @@
-"use client";
-
 import { useAppContext } from "@/context/app-context";
 import { UserSchemaType } from "@/lib/schema/user";
 import { updateUserNameAction } from "@/server/actions/user";

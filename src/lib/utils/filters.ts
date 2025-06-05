@@ -26,3 +26,14 @@ export function getFiltersWithDefaults(values: Record<string, string>) {
     period: (period || DEFAULT_PERIOD) as TPeriod,
   };
 }
+
+export function normalizeKeys<Obj extends object, Keys extends readonly (keyof Obj)[]>(
+  obj: Obj | undefined | null,
+  expectedKeys: Keys
+): { [K in Keys[number]]: Obj[K] | undefined } {
+  const out = {} as { [K in Keys[number]]: Obj[K] | undefined };
+  for (const key of expectedKeys) {
+    out[key] = obj?.[key];
+  }
+  return out;
+}

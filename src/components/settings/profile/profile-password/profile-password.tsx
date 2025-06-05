@@ -1,5 +1,3 @@
-"use client";
-
 import { PasswordSchemaType } from "@/lib/schema/user";
 import { updateUserPasswordAction } from "@/server/actions/user";
 import { Card, Typography } from "@mui/material";
