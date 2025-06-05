@@ -25,7 +25,7 @@ const GroupsMenu = ({ isOpen, isActive, onClose }: Props) => {
         emptyState={
           <Typography variant="caption">
             No groups found,{" "}
-            <Typography variant="caption" component={Link} href={`/settings?tab=groups&form=group`}>
+            <Typography variant="caption" component={Link} href={`/settings?tab=groups`}>
               create one
             </Typography>
           </Typography>
