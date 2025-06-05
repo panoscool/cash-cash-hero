@@ -130,7 +130,7 @@ export function CategoryForm({ category, onClose }: Props) {
           {...bindMenu(popupState)}
           anchorOrigin={{
             vertical: "bottom",
-            horizontal: "center",
+            horizontal: "left",
           }}
         >
           <Picker
