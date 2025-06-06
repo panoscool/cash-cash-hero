@@ -15,7 +15,6 @@ const Item = styled(Card)(({ theme }) => ({
   flexDirection: "column",
   alignItems: "center",
   justifyContent: "center",
-  width: 138,
 }));
 
 type Props = {
@@ -25,19 +24,13 @@ type Props = {
 
 export function CategoriesList({ categories, setDialogOpen }: Props) {
   return (
-    <Grid container spacing={{ xs: 2, md: 3 }} columns={{ xs: 4, sm: 8, md: 12 }} sx={{ mt: 2 }}>
+    <Grid container spacing={{ xs: 2, md: 3 }} sx={{ mt: 2 }}>
       {categories?.map((category) => (
-        <Grid key={category.id}>
+        <Grid key={category.id} size={{ xs: 6, sm: 3, md: 2 }}>
           <Item>
             <CategoryActions categoryId={category.id} setDialogOpen={setDialogOpen} />
-
             <Emoji symbol={category.icon} label={category.name} />
-            <TruncateTypography
-              variant="caption"
-              textTransform="capitalize"
-              text={category.name}
-              width={138}
-            />
+            <TruncateTypography variant="caption" textTransform="capitalize" text={category.name} />
           </Item>
         </Grid>
       ))}

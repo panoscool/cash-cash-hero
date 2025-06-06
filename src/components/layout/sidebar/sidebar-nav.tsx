@@ -2,7 +2,6 @@
 
 import { useAppContext } from "@/context/app-context";
 import useIsDesktop from "@/hooks/use-is-desktop";
-import { fetchGroups } from "@/services/group";
 import { DashboardOutlined } from "@mui/icons-material";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
@@ -13,11 +12,9 @@ import ListItemButton from "@mui/material/ListItemButton";
 import MuiListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import { styled } from "@mui/material/styles";
-import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { preload } from "swr";
 import GroupsMenu from "./groups-menu";
 import UserMenu from "./user-menu";
 
@@ -43,8 +40,6 @@ const ListItemIcon = styled(MuiListItemIcon)`
 `;
 
 type TCollapsible = "groups";
-
-preload(["groups", undefined], fetchGroups).catch((err) => Sentry.captureException(err)); // Preload groups data
 
 export function SidebarNav() {
   const pathname = usePathname();

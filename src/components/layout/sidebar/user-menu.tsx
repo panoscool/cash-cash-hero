@@ -152,6 +152,7 @@ const UserMenu = ({ user, onClose }: Props) => {
             <Image
               alt="Buy me a coffee"
               src="/images/bmc-logo-no-background.png"
+              priority={true}
               width={20}
               height={20}
             />
