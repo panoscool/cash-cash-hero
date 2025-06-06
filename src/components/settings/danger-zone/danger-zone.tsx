@@ -10,6 +10,13 @@ const CardBox = styled(Card)(({ theme }) => ({
   border: `1px solid ${theme.palette.error.main}`,
 }));
 
+const Ul = styled("ul")(({ theme }) => ({
+  listStyleType: "disc",
+  margin: 0,
+  paddingLeft: theme.spacing(2),
+  color: theme.palette.text.secondary,
+}));
+
 const warningList = [
   "Your profile information",
   "Any data you've created or uploaded",
@@ -34,13 +41,13 @@ export const DangerZone = () => {
 
       <Alert severity="warning" sx={{ mb: 3 }}>
         Warning: This will immediately delete:
-        <ul>
+        <Ul>
           {warningList.map((item, index) => (
             <Typography key={index} component="li">
               {item}
             </Typography>
           ))}
-        </ul>
+        </Ul>
       </Alert>
 
       <Button variant="contained" color="error" onClick={() => setOpen(true)}>
