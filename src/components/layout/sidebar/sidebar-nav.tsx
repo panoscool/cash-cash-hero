@@ -13,6 +13,7 @@ import ListItemButton from "@mui/material/ListItemButton";
 import MuiListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import { styled } from "@mui/material/styles";
+import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -43,7 +44,7 @@ const ListItemIcon = styled(MuiListItemIcon)`
 
 type TCollapsible = "groups";
 
-preload(["groups", undefined], fetchGroups); // Preload groups data
+preload(["groups", undefined], fetchGroups).catch((err) => Sentry.captureException(err)); // Preload groups data
 
 export function SidebarNav() {
   const pathname = usePathname();
@@ -63,7 +64,7 @@ export function SidebarNav() {
     toggleDrawer(e, isDesktop ? true : false);
   };
 
-  const isActive = (href: string) => pathname === href;
+  const isActive = (path: string) => pathname === path;
   const isOpen = (menu: TCollapsible) => open === menu;
 
   return (

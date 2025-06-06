@@ -8,7 +8,7 @@ import ListItemText from "@mui/material/ListItemText";
 import Link from "next/link";
 
 type Props = {
-  isOpen: (path: "groups") => boolean;
+  isOpen: (menu: "groups") => boolean;
   isActive: (path: string) => boolean;
   onClose: (e: React.MouseEvent) => void;
 };

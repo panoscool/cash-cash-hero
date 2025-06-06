@@ -17,7 +17,8 @@ const roboto = Roboto({
 
 export const metadata: Metadata = {
   title: "Cash Cash Hero",
-  description: "A simple and effective financial management app.",
+  description:
+    "Manage income and expenses, monitor your balance, split costs with others, share spending, and keep budgets in check.",
   keywords: ["cash", "hero", "finance management", "expenses", "income", "budget"],
 };
 
