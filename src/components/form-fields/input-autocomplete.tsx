@@ -33,8 +33,12 @@ export function InputAutocomplete<T extends Option>(props: Props<T>) {
 
   const { value, options, renderOptionComponent: Component, inputProps, ...rest } = props;
 
-  const resolvedValue =
-    typeof value === "string" ? (options?.find((o) => o.value === value) ?? null) : (value ?? null);
+  const foundOption = options?.find((o) => o.value === value) ?? null;
+  const resolvedValue = typeof value === "string" ? foundOption : (value ?? null);
+
+  const filterOptions = (optionValue: string, inputValue: string) => {
+    return optionValue.toLowerCase().includes(inputValue.toLowerCase());
+  };
 
   return (
     <Autocomplete
@@ -43,16 +47,10 @@ export function InputAutocomplete<T extends Option>(props: Props<T>) {
       autoHighlight
       value={resolvedValue}
       options={options}
-      onChange={(event, newValue) => {
-        props.onChange?.(event, newValue);
-      }}
-      getOptionLabel={(option) => props.getOptionLabel(option)}
-      filterOptions={(options, { inputValue }) =>
-        options.filter(
-          (option) =>
-            option.value.toLowerCase().includes(inputValue.toLowerCase()) ||
-            option.label.toLowerCase().includes(inputValue.toLowerCase())
-        )
+      onChange={(event, newValue) => props.onChange?.(event, newValue)}
+      getOptionLabel={(o) => props.getOptionLabel(o)}
+      filterOptions={(ops, { inputValue }) =>
+        ops.filter((o) => filterOptions(o.value, inputValue) || filterOptions(o.label, inputValue))
       }
       renderOption={(props, option) => {
         const { key, ...optionProps } = props;

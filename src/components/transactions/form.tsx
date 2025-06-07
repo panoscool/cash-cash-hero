@@ -74,8 +74,8 @@ export function TransactionForm({ transaction, onClose }: Props) {
 
   const formValues = form.watch();
 
-  const { data: groups } = useGroups({ active: true });
-  const { data: categories } = useCategories(formValues.type);
+  const { data: groups = [] } = useGroups({ active: true });
+  const { data: categories = [] } = useCategories(formValues.type);
   const { data: group } = useGroup(
     { groupId: formValues.group_id || groups?.[0]?.id, extended: true },
     (d) => form.setValue("group_id", d.id)
