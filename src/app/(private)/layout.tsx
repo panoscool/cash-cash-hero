@@ -5,10 +5,11 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Cash Cash Hero",
-  description:
-    "Manage income and expenses, monitor your balance, split costs with others, share spending, and keep budgets in check.",
-  keywords: ["cash", "hero", "finance management", "expenses", "income", "budget"],
+  title: {
+    default: "Dashboard | Cash Cash Hero",
+    template: "%s | Cash Cash Hero",
+  },
+  description: "Your personal finance dashboard, transaction groups, and app settings.",
 };
 
 export default async function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {

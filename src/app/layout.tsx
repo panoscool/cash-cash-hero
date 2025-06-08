@@ -19,7 +19,18 @@ export const metadata: Metadata = {
   title: "Cash Cash Hero",
   description:
     "Manage income and expenses, monitor your balance, split costs with others, share spending, and keep budgets in check.",
-  keywords: ["cash", "hero", "finance management", "expenses", "income", "budget"],
+  keywords: [
+    "transactions",
+    "expenses",
+    "income",
+    "budget",
+    "balance",
+    "spending",
+    "cost splitting",
+    "personal finance",
+    "finance management",
+    "cash cash hero",
+  ],
 };
 
 export default function RootLayout({
