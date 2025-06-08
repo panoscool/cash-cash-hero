@@ -5,6 +5,8 @@ export const PageWrapper = styled(Box)(({ theme }) => ({
   display: "flex",
   flexDirection: "column",
   marginTop: "64px",
+  overflowX: "hidden",
+  position: "relative",
   "&::before": {
     content: '""',
     display: "block",
