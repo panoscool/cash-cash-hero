@@ -17,18 +17,6 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "en-US",
     dir: "ltr",
     categories: ["finance", "productivity", "utilities"],
-    icons: [
-      {
-        src: "/android-chrome-192x192.png",
-        sizes: "192x192",
-        type: "image/png",
-      },
-      {
-        src: "/android-chrome-512x512.png",
-        sizes: "512x512",
-        type: "image/png",
-      },
-    ],
     shortcuts: [
       {
         name: "Dashboard",
@@ -53,22 +41,5 @@ export default function manifest(): MetadataRoute.Manifest {
       },
     ],
     prefer_related_applications: false,
-    // Screenshots here are as placeholders until I add them
-    screenshots: [
-      {
-        src: "/screenshot1.png",
-        sizes: "540x720",
-        type: "image/png",
-        form_factor: "narrow",
-        label: "Dashboard view showing income, expenses and balance",
-      },
-      {
-        src: "/screenshot2.png",
-        sizes: "720x540",
-        type: "image/png",
-        form_factor: "wide",
-        label: "Group view displaying transactions and stats",
-      },
-    ],
   };
 }
