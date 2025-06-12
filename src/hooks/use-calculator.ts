@@ -65,7 +65,7 @@ export const reducer: Reducer<State, Action> = (state, action) => {
         currentOperand: null,
       };
 
-    case Actions.PERCENT:
+    case Actions.PERCENT: {
       if (state.currentOperand == null) return state;
 
       const current = parseFloat(state.currentOperand);
@@ -74,9 +74,22 @@ export const reducer: Reducer<State, Action> = (state, action) => {
       if (state.previousOperand != null && state.operation != null) {
         const previous = parseFloat(state.previousOperand);
         const percentValue = (previous * current) / 100;
-        return {
+
+        const newState: State = {
           ...state,
           currentOperand: percentValue.toString(),
+        };
+
+        return {
+          ...newState,
+          overwrite: true,
+          operation: null,
+          previousOperand: null,
+          currentOperand: evaluate({
+            ...newState,
+            previousOperand: state.previousOperand,
+            currentOperand: percentValue.toString(),
+          }),
         };
       }
 
@@ -84,6 +97,7 @@ export const reducer: Reducer<State, Action> = (state, action) => {
         ...state,
         currentOperand: (current / 100).toString(),
       };
+    }
 
     case Actions.TOGGLE_SIGN:
       if (state.currentOperand == null) return state;
