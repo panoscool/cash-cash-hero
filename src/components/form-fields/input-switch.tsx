@@ -1,3 +1,4 @@
+import { Box, Typography } from "@mui/material";
 import Card from "@mui/material/Card";
 import FormControl from "@mui/material/FormControl";
 import FormHelperText from "@mui/material/FormHelperText";
@@ -31,18 +32,24 @@ const CardSwitch = styled(Card)(({ theme }) => ({
 
 interface Props extends SwitchProps {
   label: string;
+  description?: string;
   error?: boolean;
   helperText?: string;
 }
 
-export function InputSwitch({ label, helperText, error, ...props }: Props) {
+export function InputSwitch({ label, description, helperText, error, ...props }: Props) {
   const id = useId();
   const labelId = `switch-${id}-label`;
 
   return (
     <FormControl required={props.required} disabled={props.disabled} error={error}>
       <CardSwitch variant="outlined">
-        <FormLabel htmlFor={labelId}>{label}</FormLabel>
+        <Box sx={{ display: "flex", flexDirection: "column" }}>
+          <FormLabel htmlFor={labelId}>{label}</FormLabel>
+          <Typography variant="caption" color="text.secondary">
+            {description}
+          </Typography>
+        </Box>
         <Switch id={labelId} {...props} />
       </CardSwitch>
       <FormHelperText>{helperText}</FormHelperText>

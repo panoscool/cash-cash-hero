@@ -6,7 +6,7 @@ import { InputField } from "@/components/form-fields/input-field";
 import { InputSelect } from "@/components/form-fields/input-select";
 import { InputSwitch } from "@/components/form-fields/input-switch";
 import { CURRENCIES, GROUP_FEATURES, GROUP_TYPES } from "@/constants";
-import { GroupSchema, GroupSchemaType } from "@/lib/schema/group";
+import { FEATURE_OPTIONS, GroupSchema, GroupSchemaType } from "@/lib/schema/group";
 import { TGroup } from "@/lib/types/group";
 import { mapGroupToFormValues } from "@/lib/utils/group";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
@@ -155,29 +155,31 @@ export function GroupForm({ group, onClose }: Props) {
         </Typography>
 
         <Grid container spacing={1}>
-          {GROUP_FEATURES.map((feature) => (
-            <Grid key={feature} size={12}>
-              <Controller
-                name={`features.${feature}`}
-                control={form.control}
-                render={({ field: { onChange, value }, formState }) => (
-                  <InputSwitch
-                    disabled={["expenses", "budget"].includes(feature)}
-                    name={`features.${feature}`}
-                    label={capitalizeFirstLetter(feature)}
-                    checked={value}
-                    onChange={onChange}
-                    error={Boolean(formState.errors.features?.[feature])}
-                    helperText={
-                      feature === "budget"
-                        ? "Coming soon!"
-                        : formState.errors.features?.[feature]?.message
-                    }
-                  />
-                )}
-              />
-            </Grid>
-          ))}
+          {GROUP_FEATURES.map((feature) => {
+            const { disabled, description } = FEATURE_OPTIONS[feature];
+            const isDisabled = disabled(form.watch);
+
+            return (
+              <Grid key={feature} size={12}>
+                <Controller
+                  name={`features.${feature}`}
+                  control={form.control}
+                  render={({ field: { onChange, value }, formState }) => (
+                    <InputSwitch
+                      name={`features.${feature}`}
+                      label={capitalizeFirstLetter(feature)}
+                      checked={value}
+                      onChange={onChange}
+                      disabled={isDisabled}
+                      description={description}
+                      error={Boolean(formState.errors.features?.[feature])}
+                      helperText={formState.errors.features?.[feature]?.message}
+                    />
+                  )}
+                />
+              </Grid>
+            );
+          })}
         </Grid>
       </Grid>
 
