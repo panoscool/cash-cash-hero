@@ -31,15 +31,16 @@ const CardSwitch = styled(Card)(({ theme }) => ({
 
 interface Props extends SwitchProps {
   label: string;
+  error?: boolean;
   helperText?: string;
 }
 
-export function InputSwitch({ label, helperText, ...props }: Props) {
+export function InputSwitch({ label, helperText, error, ...props }: Props) {
   const id = useId();
   const labelId = `switch-${id}-label`;
 
   return (
-    <FormControl required={props.required} disabled={props.disabled}>
+    <FormControl required={props.required} disabled={props.disabled} error={error}>
       <CardSwitch variant="outlined">
         <FormLabel htmlFor={labelId}>{label}</FormLabel>
         <Switch id={labelId} {...props} />

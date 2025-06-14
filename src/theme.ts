@@ -14,11 +14,7 @@ const theme = createTheme({
           contrastText: "#ffffff",
         },
         secondary: {
-          main: "#4caf50", // income
-          contrastText: "#ffffff",
-        },
-        error: {
-          main: "#f44336", // expense
+          main: "#4caf50",
           contrastText: "#ffffff",
         },
         background: {
@@ -39,10 +35,6 @@ const theme = createTheme({
         },
         secondary: {
           main: "#81c784",
-          contrastText: "#0d1117",
-        },
-        error: {
-          main: "#ef9a9a",
           contrastText: "#0d1117",
         },
         background: {

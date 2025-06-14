@@ -68,6 +68,7 @@ export function GroupForm({ group, onClose }: Props) {
               value={value}
               onChange={onChange}
               error={Boolean(formState.errors.name)}
+              helperText={formState.errors.name?.message}
             />
           )}
         />
@@ -159,14 +160,19 @@ export function GroupForm({ group, onClose }: Props) {
               <Controller
                 name={`features.${feature}`}
                 control={form.control}
-                render={({ field: { onChange, value } }) => (
+                render={({ field: { onChange, value }, formState }) => (
                   <InputSwitch
                     disabled={["expenses", "budget"].includes(feature)}
                     name={`features.${feature}`}
                     label={capitalizeFirstLetter(feature)}
                     checked={value}
                     onChange={onChange}
-                    helperText={feature === "budget" ? "Coming soon!" : undefined}
+                    error={Boolean(formState.errors.features?.[feature])}
+                    helperText={
+                      feature === "budget"
+                        ? "Coming soon!"
+                        : formState.errors.features?.[feature]?.message
+                    }
                   />
                 )}
               />

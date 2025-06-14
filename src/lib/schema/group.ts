@@ -1,12 +1,17 @@
 import { GROUP_TYPES } from "@/constants";
 import { z } from "zod";
 
-export const GroupFeaturesSchema = z.object({
-  expenses: z.boolean().default(true),
-  incomes: z.boolean().default(false),
-  balance: z.boolean().default(false),
-  budget: z.boolean().default(false),
-});
+export const GroupFeaturesSchema = z
+  .object({
+    expenses: z.boolean().default(true),
+    incomes: z.boolean().default(false),
+    balance: z.boolean().default(false),
+    budget: z.boolean().default(false),
+  })
+  .refine((data) => !data.balance || data.incomes, {
+    message: "Balance cannot be enabled without incomes.",
+    path: ["balance"],
+  });
 
 export const GroupSchema = z.object({
   name: z.string().min(3, { message: "Group name is required" }),
