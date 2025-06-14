@@ -23,38 +23,51 @@ type Props = {
 type GridItemProps = {
   label: string;
   value: number;
+  gridSize: number;
   currency?: string;
 };
 
-const iconMap: Record<string, JSX.Element> = {
-  expenses: <TrendingDownIcon color="error" />,
-  incomes: <TrendingUpIcon color="success" />,
-  balance: <AccountBalanceWalletIcon color="info" />,
-  budget: <SavingsIcon color="warning" />,
+type FeatureConfig = {
+  icon: JSX.Element;
+  color: "error" | "success" | "info" | "warning";
 };
 
-const colorMap: Record<string, "error" | "success" | "info" | "warning"> = {
-  expenses: "error",
-  incomes: "success",
-  balance: "info",
-  budget: "warning",
+export const FEATURE_CONFIG: Record<string, FeatureConfig> = {
+  expenses: {
+    icon: <TrendingDownIcon />,
+    color: "error",
+  },
+  incomes: {
+    icon: <TrendingUpIcon />,
+    color: "success",
+  },
+  balance: {
+    icon: <AccountBalanceWalletIcon />,
+    color: "info",
+  },
+  budget: {
+    icon: <SavingsIcon />,
+    color: "warning",
+  },
 };
 
 const capitalize = (str: string) => str.replace(/^\w/, (c) => c.toUpperCase());
 
-function GridItem({ label, value, currency }: GridItemProps) {
+function GridItem({ label, value, currency, gridSize }: GridItemProps) {
+  const config = FEATURE_CONFIG[label];
+
   return (
-    <Grid size={{ xs: 12, md: 4 }} component={Card} variant="elevation" p={{ xs: 2, md: 4 }}>
+    <Grid size={{ xs: 12, md: gridSize }} component={Card} variant="elevation" p={{ xs: 2, md: 4 }}>
       <Box sx={{ display: "flex", justifyContent: "space-between" }}>
         <div>
           <Typography variant="h5" fontWeight="bold">
             {formatCurrency(value, currency)}
           </Typography>
-          <Typography variant="body2" color={colorMap[label]}>
+          <Typography variant="body2" color={config.color}>
             {capitalize(label)}
           </Typography>
         </div>
-        {iconMap[label] && cloneElement(iconMap[label], { fontSize: "large" })}
+        {config.icon && cloneElement(config.icon, { fontSize: "large", color: config.color })}
       </Box>
     </Grid>
   );
@@ -73,12 +86,24 @@ export function OverallTotals({ filters, group }: Props) {
     }
   );
 
-  const features = Object.entries(group?.features || {}).filter(([, value]) => value);
+  const enabledFeatures = Object.entries(group?.features || {}).filter(([, value]) => value);
+  const featureCount = enabledFeatures.length;
+
+  // Calculate md grid size
+  const mdGridSize = featureCount > 0 ? Math.floor(12 / featureCount) : 12;
+  // Clamp to avoid weird sizing
+  const safeMdGridSize = Math.max(3, Math.min(mdGridSize, 6));
 
   return (
     <Grid container spacing={{ xs: 1, md: 3 }} mb={4}>
-      {features.map(([key]) => (
-        <GridItem key={key} label={key} value={data?.[0]?.[key] ?? 0} currency={group?.currency} />
+      {enabledFeatures.map(([key]) => (
+        <GridItem
+          key={key}
+          label={key}
+          value={data?.[0]?.[key] ?? 0}
+          currency={group?.currency}
+          gridSize={safeMdGridSize}
+        />
       ))}
     </Grid>
   );
