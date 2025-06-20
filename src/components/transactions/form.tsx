@@ -60,7 +60,7 @@ export function TransactionForm({ transaction, onClose }: Props) {
   const { user: currentUser } = useAppContext();
   const [isCalcOpen, setIsCalcOpen] = useState(false);
   const [isExchangeRateOpen, setIsExchangeRateOpen] = useState(false);
-  const { isPending, onSubmitCreate, onSubmitUpdate, onDeleteTransaction } = useActions(
+  const { action, isPending, onSubmitCreate, onSubmitUpdate, onDeleteTransaction } = useActions(
     transaction?.id,
     onClose
   );
@@ -442,12 +442,18 @@ export function TransactionForm({ transaction, onClose }: Props) {
             color="error"
             variant="outlined"
             disabled={isPending}
+            loading={isPending && action === "delete"}
             onClick={onDeleteTransaction}
           >
             Delete
           </Button>
         )}
-        <Button type="submit" variant="contained" disabled={isPending}>
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={isPending}
+          loading={isPending && (action === "create" || action === "update")}
+        >
           {isEditing ? "Update" : "Create"}
         </Button>
       </Box>

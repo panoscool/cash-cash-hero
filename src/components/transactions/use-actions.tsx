@@ -10,12 +10,13 @@ import {
   updateTransactionAction,
 } from "@/server/actions/transaction";
 import { enqueueSnackbar } from "notistack";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { mutate } from "swr";
 
 export function useActions(transactionId?: string, cb?: () => void) {
   const { setDialogOpen } = useAppContext();
   const [isPending, startTransition] = useTransition();
+  const [action, setAction] = useState<"create" | "update" | "delete">("create");
 
   const handleResponse = (data: ServerActionResponse) => {
     if (data.status === "SUCCESS") {
@@ -34,6 +35,8 @@ export function useActions(transactionId?: string, cb?: () => void) {
 
     if (!confirm(`Are you sure you want to delete this transaction?`)) return;
 
+    setAction("delete");
+
     startTransition(() => {
       deleteTransactionAction(transactionId)
         .then((res) => {
@@ -49,6 +52,8 @@ export function useActions(transactionId?: string, cb?: () => void) {
   const onSubmitUpdate = (data: TransactionSchemaType) => {
     if (!transactionId) return;
 
+    setAction("update");
+
     startTransition(() => {
       updateTransactionAction(transactionId, data)
         .then((res) => {
@@ -62,6 +67,8 @@ export function useActions(transactionId?: string, cb?: () => void) {
   };
 
   const onSubmitCreate = (data: TransactionSchemaType) => {
+    setAction("create");
+
     startTransition(() => {
       createTransactionAction(data)
         .then((res) => {
@@ -74,5 +81,5 @@ export function useActions(transactionId?: string, cb?: () => void) {
     });
   };
 
-  return { isPending, onSubmitCreate, onSubmitUpdate, onDeleteTransaction };
+  return { action, isPending, onSubmitCreate, onSubmitUpdate, onDeleteTransaction };
 }
