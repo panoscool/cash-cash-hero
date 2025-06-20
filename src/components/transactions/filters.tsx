@@ -5,7 +5,7 @@ import { useQs } from "@/hooks/use-qs";
 import { TCategory } from "@/lib/types/category";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { getGroupedCategories, sortedCategories } from "@/lib/utils/category";
-import { hasSplits, isGroupExtended } from "@/lib/utils/group";
+import { isGroupExtended } from "@/lib/utils/group";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { FilterListRounded, SearchRounded } from "@mui/icons-material";
 import { Drawer } from "@mui/material";
@@ -76,7 +76,7 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
       const newArray = newFilters[key];
 
       if (newArray.includes(value)) {
-        newFilters[key] = newArray.filter((v: string) => v !== value);
+        newFilters[key] = newArray.filter((v) => v !== value);
       } else {
         newFilters[key] = [...newArray, value];
       }
@@ -98,7 +98,8 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
   };
 
   const groupedCategories = getGroupedCategories(categories);
-  const shouldShowMembers = isGroupExtended(group) && hasSplits(group?.members);
+  const shouldShowMembers = group?.type === "shared" && isGroupExtended(group);
+  const shouldShowTypes = group?.features?.incomes && group?.features?.expenses;
 
   return (
     <Box mt={3} mb={2}>
@@ -163,20 +164,24 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
               </>
             )}
 
-            <Typography pt={group?.members?.length ? 2 : 3}>Type</Typography>
-            <FormGroup>
-              {ENTRY_TYPES.map((type) => (
-                <FormControlLabel
-                  key={`type-${type}`}
-                  control={<Checkbox />}
-                  checked={filters.type.includes(type)}
-                  onChange={() => onFiltersChange("type", type)}
-                  label={capitalizeFirstLetter(type)}
-                />
-              ))}
-            </FormGroup>
+            {shouldShowTypes && (
+              <>
+                <Typography pt={shouldShowMembers ? 2 : 3}>Type</Typography>
+                <FormGroup>
+                  {ENTRY_TYPES.map((type) => (
+                    <FormControlLabel
+                      key={`type-${type}`}
+                      control={<Checkbox />}
+                      checked={filters.type.includes(type)}
+                      onChange={() => onFiltersChange("type", type)}
+                      label={capitalizeFirstLetter(type)}
+                    />
+                  ))}
+                </FormGroup>
+              </>
+            )}
 
-            <Typography pt={2}>Categories</Typography>
+            <Typography pt={shouldShowTypes ? 2 : 3}>Categories</Typography>
             <FormGroup>
               {ENTRY_TYPES.map((type) => {
                 return sortedCategories(groupedCategories[type])?.map((category) => (
