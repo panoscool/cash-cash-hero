@@ -212,7 +212,8 @@ export function MembersForm({ group, onClose }: Props) {
             <Button
               type="submit"
               variant="contained"
-              disabled={!validateTotalPercentage(watchedMembers).isValid || isPending}
+              loading={isPending}
+              disabled={!validateTotalPercentage(watchedMembers).isValid}
             >
               Save
             </Button>

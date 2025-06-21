@@ -184,7 +184,7 @@ export function GroupForm({ group, onClose }: Props) {
       </Grid>
 
       <Box sx={{ display: "flex", justifyContent: "flex-end", flex: 1, gap: 1, mt: 2 }}>
-        <Button type="submit" variant="contained" disabled={isPending}>
+        <Button type="submit" variant="contained" loading={isPending}>
           {isEditing ? "Update" : "Create"}
         </Button>
       </Box>

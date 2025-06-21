@@ -68,7 +68,7 @@ export function PersonalInformationForm({ user, onUpdate, isPending }: Props) {
       </Grid>
 
       <Grid size={12} textAlign="right">
-        <Button type="submit" variant="contained" disabled={isPending}>
+        <Button type="submit" variant="contained" loading={isPending}>
           Save
         </Button>
       </Grid>
