@@ -2,10 +2,10 @@ import { Empty } from "@/components/empty";
 import { FormDialog } from "@/components/form-dialog";
 import Loading from "@/components/loading";
 import { useGroup, useGroups } from "@/hooks/use-service";
-import { AddRounded } from "@mui/icons-material";
-import { Button, Card, Stack, Typography } from "@mui/material";
+import { Card } from "@mui/material";
 import { useState } from "react";
 import { GroupForm } from "./form";
+import { GroupsHeader } from "./groups-header";
 import GroupsTable from "./groups-table";
 import { MembersForm } from "./members/members-form";
 import { Settlements } from "./settlements/settlements";
@@ -30,25 +30,7 @@ export function Groups() {
 
   return (
     <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <div>
-          <Typography variant="h5" fontWeight="bold">
-            Groups
-          </Typography>
-          <Typography sx={{ mb: 2 }}>
-            Manage your groups, members, and settlement splits.
-          </Typography>
-        </div>
-
-        <Button
-          variant="outlined"
-          onClick={() => setDialogOpen({ id: null, form: "group" })}
-          startIcon={<AddRounded />}
-          sx={{ paddingBlock: "7px" }}
-        >
-          New
-        </Button>
-      </Stack>
+      <GroupsHeader setDialogOpen={setDialogOpen} />
 
       <Empty
         showIcon

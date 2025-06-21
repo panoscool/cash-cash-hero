@@ -9,16 +9,21 @@ import { formatCurrency } from "@/lib/utils/format-number";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
-import Chart from "react-apexcharts";
+import dynamic from "next/dynamic";
+
+const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 function TotalPerCategory({ group }: { group: TGroup }) {
   const { query } = useQs();
   const { mode, systemMode } = useColorScheme();
-  const { data: transactions = [] } = useTransactionsStats<TTransactionCategoryTotal[]>({
-    ...query,
-    group_id: group?.id,
-    view: "per_category",
-  });
+  const { data: transactions = [] } = useTransactionsStats<TTransactionCategoryTotal[]>(
+    {
+      ...query,
+      group_id: group?.id,
+      view: "per_category",
+    },
+    { suspense: true }
+  );
 
   const types = [...new Set(transactions.map((t) => t.type))];
   const categories = [...new Set(transactions.map((t) => t.category.name))];
@@ -89,7 +94,7 @@ function TotalPerCategory({ group }: { group: TGroup }) {
     },
   };
 
-  return <Chart type="bar" height="240px" series={series} options={options} />;
+  return <DynamicChart type="bar" height="240px" series={series} options={options} />;
 }
 
 export default TotalPerCategory;

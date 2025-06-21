@@ -3,6 +3,7 @@ import { EntryType, FloatRateResponse, TQuery } from "@/lib/types/common";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { TSettlement } from "@/lib/types/settlements";
 import { TTransaction, TTransactionGrouped } from "@/lib/types/transaction";
+import { isBrowser } from "@/lib/utils/browser/browser-support";
 import { fetchCategories, fetchCategory } from "@/services/category";
 import { fetchCurrencyExchange } from "@/services/currency-exchange";
 import { fetchGroup, fetchGroups } from "@/services/group";
@@ -126,10 +127,11 @@ export function useTransaction(transactionId: string | null): TReturn<TTransacti
   };
 }
 
-export function useTransactionsStats<T>(query: TQuery): TReturn<T> {
+export function useTransactionsStats<T>(query: TQuery, options?: SWRConfiguration): TReturn<T> {
   const { data, error, isLoading, isValidating, mutate } = useSWR(
     query.group_id ? ["transactions/statistics", query] : null,
-    ([, q]) => fetchTransactionsStats(q)
+    ([, q]) => fetchTransactionsStats(q),
+    { ...options, suspense: isBrowser ? options?.suspense : false }
   );
 
   return {
@@ -196,12 +198,10 @@ export function useCurrencyExchange(
 }
 
 export function useStatistics(query: Record<string, string>, options?: SWRConfiguration) {
-  const isClient = typeof window !== "undefined";
-
   const { data, error, isLoading, isValidating, mutate } = useSWR(
     ["statistics", query],
     ([, q]) => fetchStatistics(q),
-    { ...options, suspense: isClient ? options?.suspense : false }
+    { ...options, suspense: isBrowser ? options?.suspense : false }
   );
 
   return {

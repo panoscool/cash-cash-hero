@@ -22,7 +22,7 @@ type TQuery = {
   type: string | string[];
 };
 
-export const Transactions = ({ group }: { group: TGroup | TGroupExtended | null }) => {
+const Transactions = ({ group }: { group: TGroup | TGroupExtended | null }) => {
   const { query } = useQs<TQuery>();
   const params = useParams<{ group_id: string }>();
   const [search, setSearch] = useState("");
@@ -93,3 +93,5 @@ export const Transactions = ({ group }: { group: TGroup | TGroupExtended | null 
     </Box>
   );
 };
+
+export default Transactions;

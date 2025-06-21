@@ -62,7 +62,7 @@ export function InputAutocomplete<T extends Option>(props: Props<T>) {
           {...inputProps}
           slotProps={{
             htmlInput: {
-              ...inputProps?.slotProps?.htmlInput,
+              ...params.inputProps,
               autoComplete: "new-password", // disable autocomplete and autofill
             },
           }}

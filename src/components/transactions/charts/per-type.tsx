@@ -8,18 +8,23 @@ import { getColorMode } from "@/lib/utils/colors";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
-import Chart from "react-apexcharts";
 import { TGroup } from "@/lib/types/group";
 import { generateSeries } from "@/lib/utils/charts";
+import dynamic from "next/dynamic";
+
+const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 function TotalPerType({ group }: { group: TGroup }) {
   const { query } = useQs();
   const { mode, systemMode } = useColorScheme();
-  const { data: transactions = [] } = useTransactionsStats<TTransactionTotalPerType[]>({
-    ...query,
-    group_id: group?.id,
-    view: "per_type",
-  });
+  const { data: transactions = [] } = useTransactionsStats<TTransactionTotalPerType[]>(
+    {
+      ...query,
+      group_id: group?.id,
+      view: "per_type",
+    },
+    { suspense: true }
+  );
 
   const labels = transactions.flatMap((item) => Object.keys(item).map(capitalizeFirstLetter));
   const series = generateSeries(transactions, group?.features, ["expenses", "incomes", "balance"]);
@@ -92,7 +97,7 @@ function TotalPerType({ group }: { group: TGroup }) {
   };
 
   return (
-    <Chart
+    <DynamicChart
       type="donut"
       height={"255px"}
       options={chartOptions}

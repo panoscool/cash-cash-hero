@@ -8,18 +8,23 @@ import { getColorMode } from "@/lib/utils/colors";
 import { useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import dayjs from "dayjs";
-import Chart from "react-apexcharts";
 import { TGroup } from "@/lib/types/group";
 import { generateSeries } from "@/lib/utils/charts";
+import dynamic from "next/dynamic";
+
+const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 function TotalPerDay({ group }: { group: TGroup }) {
   const { query } = useQs();
   const { mode, systemMode } = useColorScheme();
-  const { data: transactions = [] } = useTransactionsStats<TTransactionDailyTotal[]>({
-    ...query,
-    group_id: group?.id,
-    view: "per_day",
-  });
+  const { data: transactions = [] } = useTransactionsStats<TTransactionDailyTotal[]>(
+    {
+      ...query,
+      group_id: group?.id,
+      view: "per_day",
+    },
+    { suspense: true }
+  );
 
   const series = generateSeries(transactions, group?.features, ["expenses", "incomes"]);
 
@@ -79,7 +84,7 @@ function TotalPerDay({ group }: { group: TGroup }) {
     },
   };
 
-  return <Chart type="area" height="240px" series={series} options={options} />;
+  return <DynamicChart type="area" height="240px" series={series} options={options} />;
 }
 
 export default TotalPerDay;

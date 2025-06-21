@@ -1,10 +1,14 @@
 "use client";
 
 import { Charts } from "@/components/transactions/charts/charts";
-import { Transactions } from "@/components/transactions/transactions";
 import { useGroup } from "@/hooks/use-service";
 import { Container } from "@mui/material";
+import dynamic from "next/dynamic";
 import { use } from "react";
+
+const Transactions = dynamic(() => import("@/components/transactions/transactions"), {
+  ssr: false,
+});
 
 const GroupPage = ({ params }: { params: Promise<{ group_id: string }> }) => {
   const { group_id } = use(params);
