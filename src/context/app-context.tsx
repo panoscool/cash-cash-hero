@@ -27,7 +27,7 @@ type TAppContext = {
 };
 
 const INIT_STATE = {
-  user: { id: "", name: "", email: "", picture: "", role: "", created_at: "" },
+  user: {} as FullUser,
   drawerOpen: false,
   toggleDrawer: () => {},
   dialogOpen: false,

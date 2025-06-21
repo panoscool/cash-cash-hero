@@ -7,6 +7,7 @@ export const mapUserForResponse = (user: IUser): FullUser => ({
   email: user.email,
   picture: user.picture,
   role: user.role,
+  needs_pwd: !!user.password,
   created_at: user.created_at.toISOString(),
 });
 

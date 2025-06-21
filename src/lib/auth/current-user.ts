@@ -1,3 +1,5 @@
+import "server-only";
+
 import { getUserById } from "@/server/services/user";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -7,17 +9,17 @@ import { FullUser } from "../types/user";
 
 type User = Exclude<Awaited<ReturnType<typeof getUserFromSession>>, undefined | null>;
 
-function _getCurrentUser(options: { withFullUser: true; withRedirect: true }): Promise<FullUser>;
-function _getCurrentUser(options: {
+function _getCurrentUser(options?: { withFullUser: true; withRedirect: true }): Promise<FullUser>;
+function _getCurrentUser(options?: {
   withFullUser: true;
   withRedirect?: false;
 }): Promise<FullUser | null>;
-function _getCurrentUser(options: { withFullUser?: false; withRedirect: true }): Promise<User>;
-function _getCurrentUser(options: {
+function _getCurrentUser(options?: { withFullUser?: false; withRedirect: true }): Promise<User>;
+function _getCurrentUser(options?: {
   withFullUser?: false;
   withRedirect?: false;
 }): Promise<User | null>;
-async function _getCurrentUser(options: {
+async function _getCurrentUser(options?: {
   withFullUser?: boolean;
   withRedirect?: boolean;
 }): Promise<FullUser | User | null> {
