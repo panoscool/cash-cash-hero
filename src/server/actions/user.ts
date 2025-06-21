@@ -50,21 +50,30 @@ export async function updateUserPasswordAction(
       return { status: "ERROR", message: "User not found" };
     }
 
-    if (!(data.password && data.newPassword && dbUser.password)) {
-      return { status: "ERROR", message: "Invalid fields" };
-    }
+    if (!!dbUser.password) {
+      if (!data.password) {
+        return { status: "ERROR", message: "Current password is required" };
+      }
 
-    const passwordMatch = await comparePasswords(data.password, dbUser.password);
+      const passwordMatch = await comparePasswords(data.password, dbUser.password);
 
-    if (!passwordMatch) {
-      return { status: "ERROR", message: "Invalid password" };
+      if (!passwordMatch) {
+        return { status: "ERROR", message: "Invalid current password" };
+      }
+
+      if (data.password === data.newPassword) {
+        return {
+          status: "ERROR",
+          message: "New password must be different from the old password",
+        };
+      }
     }
 
     const hashedPassword = await hashPassword(data.newPassword);
 
     await UserService.updateUser(user.id, { password: hashedPassword });
 
-    return { status: "SUCCESS", message: "User information updated" };
+    return { status: "SUCCESS", message: "Password updated successfully" };
   } catch (err) {
     const { message } = handleError(err);
     return { status: "ERROR", message };

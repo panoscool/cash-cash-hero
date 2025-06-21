@@ -12,7 +12,16 @@ export function InputField({ label, ...props }: TextFieldProps) {
       <FormLabel error={props.error} htmlFor={labelId}>
         {label}
       </FormLabel>
-      <TextField id={labelId} {...props} />
+      <TextField
+        id={labelId}
+        {...props}
+        slotProps={{
+          htmlInput: {
+            ...props?.slotProps?.htmlInput,
+            autoComplete: "new-password", // disable autocomplete and autofill
+          },
+        }}
+      />
     </FormControl>
   );
 }

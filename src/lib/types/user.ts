@@ -11,5 +11,6 @@ export type FullUser = {
   email: string;
   picture: string | null;
   role: string;
+  needs_pwd: boolean;
   created_at: string;
 };

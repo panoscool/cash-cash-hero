@@ -1,6 +1,7 @@
 "use client";
 
 import { InputField } from "@/components/form-fields/input-field";
+import { useAppContext } from "@/context/app-context";
 import { PasswordSchema, PasswordSchemaType } from "@/lib/schema/user";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Grid } from "@mui/material";
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export function PasswordForm({ onUpdate, isPending }: Props) {
+  const { user: currentUser } = useAppContext();
   const form = useForm<PasswordSchemaType>({
     resolver: zodResolver(PasswordSchema),
     defaultValues: {
@@ -30,23 +32,25 @@ export function PasswordForm({ onUpdate, isPending }: Props) {
       autoComplete="off"
       onSubmit={form.handleSubmit(onUpdate)}
     >
-      <Grid size={12}>
-        <Controller
-          name="password"
-          control={form.control}
-          render={({ field: { onChange, value }, formState }) => (
-            <InputField
-              type="password"
-              name="password"
-              label="Current password"
-              value={value}
-              onChange={onChange}
-              error={Boolean(formState.errors.password)}
-              helperText={formState.errors.password?.message}
-            />
-          )}
-        />
-      </Grid>
+      {currentUser.needs_pwd && (
+        <Grid size={12}>
+          <Controller
+            name="password"
+            control={form.control}
+            render={({ field: { onChange, value }, formState }) => (
+              <InputField
+                type="password"
+                name="password"
+                label="Current password"
+                value={value}
+                onChange={onChange}
+                error={Boolean(formState.errors.password)}
+                helperText={formState.errors.password?.message}
+              />
+            )}
+          />
+        </Grid>
+      )}
 
       <Grid size={12}>
         <Controller

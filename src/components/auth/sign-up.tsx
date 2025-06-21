@@ -125,7 +125,7 @@ export default function SignUp() {
         </>
       )}
 
-      <Button fullWidth type="submit" variant="contained" disabled={isPending}>
+      <Button fullWidth type="submit" variant="contained" loading={isPending}>
         {showOtp ? "Confirm" : "Sign up"}
       </Button>
       <Typography sx={{ textAlign: "center" }}>

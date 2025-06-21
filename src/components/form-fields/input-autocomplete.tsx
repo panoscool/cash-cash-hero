@@ -2,6 +2,7 @@ import Autocomplete, { AutocompleteProps } from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
 import { useId } from "react";
 import { InputField } from "./input-field";
+import { type TextFieldProps } from "@mui/material";
 
 type Option = { key?: string; value: string; label: string };
 
@@ -11,12 +12,7 @@ type Props<T extends Option> = {
   options: T[];
   getOptionLabel: (option: T) => string;
   renderOptionComponent: React.ComponentType<{ option: T }>;
-  inputProps?: {
-    label?: string;
-    placeholder?: string;
-    error?: boolean;
-    helperText?: string;
-  };
+  inputProps?: TextFieldProps;
 } & Omit<
   AutocompleteProps<T, false, boolean, false>,
   | "value"
@@ -66,7 +62,7 @@ export function InputAutocomplete<T extends Option>(props: Props<T>) {
           {...inputProps}
           slotProps={{
             htmlInput: {
-              ...params.inputProps,
+              ...inputProps?.slotProps?.htmlInput,
               autoComplete: "new-password", // disable autocomplete and autofill
             },
           }}

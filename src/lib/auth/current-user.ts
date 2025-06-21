@@ -13,15 +13,16 @@ function _getCurrentUser(options: {
   withRedirect?: false;
 }): Promise<FullUser | null>;
 function _getCurrentUser(options: { withFullUser?: false; withRedirect: true }): Promise<User>;
-function _getCurrentUser(options?: {
+function _getCurrentUser(options: {
   withFullUser?: false;
   withRedirect?: false;
 }): Promise<User | null>;
-function _getCurrentUser(options?: {
-  withFullUser?: false;
+async function _getCurrentUser(options: {
+  withFullUser?: boolean;
   withRedirect?: boolean;
-}): Promise<FullUser | User | null>;
-async function _getCurrentUser({ withFullUser = false, withRedirect = false } = {}) {
+}): Promise<FullUser | User | null> {
+  const { withFullUser = false, withRedirect = false } = options ?? {};
+
   const user = await getUserFromSession(await cookies());
 
   if (user == null) {
@@ -44,6 +45,9 @@ async function _getCurrentUser({ withFullUser = false, withRedirect = false } = 
       name: fullUser.name,
       email: fullUser.email,
       picture: fullUser.picture,
+      role: fullUser.role,
+      needs_pwd: !!fullUser.password,
+      created_at: fullUser.created_at.toISOString(),
     };
   }
 

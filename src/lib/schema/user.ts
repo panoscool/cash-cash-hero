@@ -10,21 +10,27 @@ export const UserSchema = z.object({
 
 export const PasswordSchema = z
   .object({
-    password: z.string().min(PASSWORD_MIN_LENGTH),
-    newPassword: z.string().min(PASSWORD_MIN_LENGTH),
-    confirmPassword: z.string().min(PASSWORD_MIN_LENGTH),
+    password: z
+      .string()
+      .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`)
+      .optional(),
+    newPassword: z
+      .string()
+      .min(PASSWORD_MIN_LENGTH, `New password must be at least ${PASSWORD_MIN_LENGTH} characters`),
+    confirmPassword: z
+      .string()
+      .min(
+        PASSWORD_MIN_LENGTH,
+        `Confirm password must be at least ${PASSWORD_MIN_LENGTH} characters`
+      ),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
     message: "Passwords must match",
     path: ["confirmPassword"],
   })
-  .refine((data) => data.password !== data.newPassword, {
+  .refine((data) => !data.password || data.password !== data.newPassword, {
     message: "New password must be different from the old password",
     path: ["newPassword"],
-  })
-  .refine((data) => data.password !== "", {
-    message: "Password is required",
-    path: ["password"],
   });
 
 export const PreferencesSchema = z.object({

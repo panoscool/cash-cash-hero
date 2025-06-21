@@ -114,7 +114,7 @@ export default function SignIn() {
       <Button component={Link} href="/forgot-password" sx={{ alignSelf: "baseline" }}>
         Forgot your password?
       </Button>
-      <Button type="submit" fullWidth variant="contained" disabled={isPending}>
+      <Button type="submit" fullWidth variant="contained" loading={isPending}>
         {showOtp ? "Confirm" : "Sign in"}
       </Button>
       <Typography sx={{ textAlign: "center" }}>

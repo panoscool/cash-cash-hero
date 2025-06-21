@@ -78,7 +78,7 @@ export function ResetPassword() {
           />
         )}
       />
-      <Button fullWidth type="submit" variant="contained" disabled={isPending}>
+      <Button fullWidth type="submit" variant="contained" loading={isPending}>
         Reset password
       </Button>
     </Stack>
