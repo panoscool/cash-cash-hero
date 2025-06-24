@@ -16,6 +16,7 @@ export function InputField({ label, ...props }: TextFieldProps) {
         id={labelId}
         {...props}
         slotProps={{
+          ...props?.slotProps,
           htmlInput: {
             ...props?.slotProps?.htmlInput,
             autoComplete: "new-password", // disable autocomplete and autofill
