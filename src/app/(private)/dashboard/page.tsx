@@ -37,7 +37,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <Container maxWidth="xl">
+    <Container>
       <Filters groups={groups} />
 
       <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>

@@ -15,6 +15,7 @@ import { Header } from "./header";
 import { OAuthErrorAlert } from "./oauth-error";
 import { Social } from "./social";
 import { handleError } from "@/lib/utils/errors/handle-error";
+import { sendGAEvent } from "@next/third-parties/google";
 
 export default function SignIn() {
   const router = useRouter();
@@ -38,6 +39,7 @@ export default function SignIn() {
             router.replace(qs({ otp_sent: true }));
           }
           if (data && data.redirect) {
+            sendGAEvent("event", "signin", { method: "email" });
             router.push(data.redirect);
           }
           if (data.status === "ERROR") {

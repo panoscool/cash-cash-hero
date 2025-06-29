@@ -11,6 +11,7 @@ import { Controller, useForm } from "react-hook-form";
 import { InputField } from "../form-fields/input-field";
 import { Header } from "./header";
 import { handleError } from "@/lib/utils/errors/handle-error";
+import { sendGAEvent } from "@next/third-parties/google";
 
 export function ResetPassword() {
   const router = useRouter();
@@ -31,6 +32,7 @@ export function ResetPassword() {
       resetPasswordAction(values, token)
         .then((data) => {
           if (data && data.redirect) {
+            sendGAEvent("event", "reset_password", { method: "email" });
             router.push(data.redirect);
           }
           if (data.status === "ERROR") {

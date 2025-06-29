@@ -11,6 +11,7 @@ import Toolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
 import { Logo } from "../logo";
 import { drawerWidth } from "./sidebar/drawer";
+import { sendGAEvent } from "@next/third-parties/google";
 
 interface AppBarProps extends MuiAppBarProps {
   open?: boolean;
@@ -62,7 +63,10 @@ export function TopBar() {
           disableElevation
           variant="contained"
           startIcon={<AddRoundedIcon />}
-          onClick={() => setDialogOpen(true)}
+          onClick={() => {
+            setDialogOpen(true);
+            sendGAEvent("event", "create_transaction", "top-bar");
+          }}
         >
           Create
         </Button>

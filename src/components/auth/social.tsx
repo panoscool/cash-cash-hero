@@ -4,12 +4,14 @@ import { Button, Divider, Stack } from "@mui/material";
 import { GoogleIcon } from "../icons/google";
 import { oAuthSignIn } from "@/server/actions/auth";
 import { useTransition } from "react";
+import { sendGAEvent } from "@next/third-parties/google";
 
 export function Social() {
   const [isPending, startTransition] = useTransition();
 
   const handleSignIn = (provider: "google") => {
     startTransition(() => {
+      sendGAEvent("event", "signin", { method: "google" });
       oAuthSignIn(provider);
     });
   };
