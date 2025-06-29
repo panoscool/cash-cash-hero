@@ -23,12 +23,16 @@ export type TTransaction = {
   updated_at: string;
 };
 
+export type TTransactionWithIcon = TTransaction & {
+  icon: string;
+};
+
 export type TTransactionGrouped = {
   date: string;
   incomes: number;
   expenses: number;
   currency: string;
-  transactions: (TTransaction & { icon: string })[];
+  transactions: TTransactionWithIcon[];
 };
 
 export type TTransactionDailyTotal = {

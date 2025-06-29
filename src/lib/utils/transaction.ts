@@ -1,9 +1,15 @@
 import { TransactionSchemaType } from "@/lib/schema/transaction";
 import { TMemberExtended } from "@/lib/types/group";
-import { TSplitResult, TTransaction } from "@/lib/types/transaction";
+import {
+  TSplitResult,
+  TTransaction,
+  TTransactionGrouped,
+  TTransactionWithIcon,
+} from "@/lib/types/transaction";
 import { FullUser } from "@/lib/types/user";
 import { ITransaction } from "@/server/models/transaction";
 import { PercentageSplit } from "../types/settlements";
+import { filterBySearch, normalizeSearch, SearchFieldConfig } from "./filter-by-search";
 
 export const mapTransactionToFormValues = (transaction: TTransaction): TransactionSchemaType => ({
   user_id: transaction.user_id,
@@ -87,3 +93,46 @@ export const getExpenseMembers = (payerId: string, splits?: PercentageSplit[] | 
 
   return result;
 };
+
+export function calculateGroupTotals(transactions: TTransaction[]) {
+  return transactions.reduce(
+    (acc, trx) => {
+      switch (trx.type) {
+        case "income":
+          acc.incomes += trx.amount;
+          break;
+        case "expense":
+          acc.expenses += trx.amount;
+          break;
+      }
+      return acc;
+    },
+    { incomes: 0, expenses: 0 }
+  );
+}
+
+export function filterGroupedTransactions(
+  data: TTransactionGrouped[],
+  search: string,
+  fields: SearchFieldConfig<TTransactionWithIcon>[]
+): TTransactionGrouped[] {
+  const term = normalizeSearch(search);
+
+  if (!term) return data;
+
+  return data.reduce<TTransactionGrouped[]>((acc, group) => {
+    const filtered = filterBySearch(group.transactions, term, fields);
+
+    if (filtered.length > 0) {
+      const { incomes, expenses } = calculateGroupTotals(filtered);
+
+      acc.push({
+        ...group,
+        transactions: filtered,
+        incomes,
+        expenses,
+      });
+    }
+    return acc;
+  }, []);
+}

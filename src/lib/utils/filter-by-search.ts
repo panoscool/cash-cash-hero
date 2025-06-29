@@ -14,7 +14,7 @@ type DotNestedKeys<T, D extends number = 3> = [D] extends [never]
 
 type FieldType = "string" | "number";
 
-interface SearchFieldConfig<T> {
+export interface SearchFieldConfig<T> {
   field: DotNestedKeys<T>;
   type: FieldType;
 }
@@ -28,8 +28,13 @@ function getNestedValue<T>(obj: T, path: string): unknown {
   }, obj);
 }
 
+export function normalizeSearch(search: string): string | null {
+  const normalized = search.trim().toLowerCase();
+  return normalized.length > 0 ? normalized : null;
+}
+
 export function filterBySearch<T>(data: T[], search: string, fields: SearchFieldConfig<T>[]): T[] {
-  const term = search.trim().toLowerCase();
+  const term = normalizeSearch(search);
 
   if (!term) return data;
 

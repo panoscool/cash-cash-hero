@@ -3,8 +3,8 @@
 import { useQs } from "@/hooks/use-qs";
 import { useCategories, useTransactions } from "@/hooks/use-service";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
-import { filterBySearch } from "@/lib/utils/filter-by-search";
 import { isGroupExtended } from "@/lib/utils/group";
+import { filterGroupedTransactions } from "@/lib/utils/transaction";
 import { Box, Typography } from "@mui/material";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -14,6 +14,8 @@ import { ExpensesSplits } from "./expenses-split";
 import { TransactionsFilters } from "./filters";
 import { TransactionForm } from "./form";
 import { DialogData, ListItemCard } from "./list-item-card";
+import { formatCurrency } from "@/lib/utils/format-number";
+import { normalizeSearch } from "@/lib/utils/filter-by-search";
 
 type TQuery = {
   period?: string;
@@ -36,19 +38,23 @@ const Transactions = ({ group }: { group: TGroup | TGroupExtended | null }) => {
     group_id: params.group_id,
   });
 
-  const filteredTransactions = transactions.filter(
-    (trx) =>
-      filterBySearch(trx.transactions, search, [
-        { field: "description", type: "string" },
-        { field: "category.name", type: "string" },
-        { field: "type", type: "string" },
-        { field: "amount", type: "number" },
-      ]).length > 0
-  );
+  const filteredTransactions = filterGroupedTransactions(transactions, search, [
+    { field: "description", type: "string" },
+    { field: "category.name", type: "string" },
+    { field: "type", type: "string" },
+    { field: "amount", type: "number" },
+  ]);
 
-  const transactionsCount = filteredTransactions.reduce((acc, trx) => {
-    return acc + trx.transactions.length;
-  }, 0);
+  const { transactionsCount, totalAmount } = filteredTransactions.reduce(
+    (acc, group) => {
+      for (const trx of group.transactions) {
+        acc.transactionsCount += 1;
+        acc.totalAmount += trx.amount;
+      }
+      return acc;
+    },
+    { transactionsCount: 0, totalAmount: 0 }
+  );
 
   return (
     <Box>
@@ -63,9 +69,17 @@ const Transactions = ({ group }: { group: TGroup | TGroupExtended | null }) => {
         categories={categories}
       />
 
-      <Typography noWrap component="div" variant="caption" mb={2}>
-        records: {transactionsCount}
-      </Typography>
+      <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
+        <Typography noWrap component="div" variant="caption" mb={2}>
+          records: {transactionsCount}
+        </Typography>
+
+        {normalizeSearch(search) && (
+          <Typography noWrap component="div" variant="caption" mb={2}>
+            total: {formatCurrency(totalAmount, group?.currency)}
+          </Typography>
+        )}
+      </Box>
 
       <Empty
         showIcon
