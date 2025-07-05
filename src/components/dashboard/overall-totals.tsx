@@ -20,41 +20,46 @@ type Props = {
   };
 };
 
+type FeatureDefinition = {
+  key: keyof TGroup["features"];
+  icon: JSX.Element;
+  color: "error" | "success" | "info" | "warning";
+};
+
+const FEATURES: FeatureDefinition[] = [
+  {
+    key: "balance",
+    icon: <AccountBalanceWalletIcon />,
+    color: "info",
+  },
+  {
+    key: "incomes",
+    icon: <TrendingUpIcon />,
+    color: "success",
+  },
+  {
+    key: "expenses",
+    icon: <TrendingDownIcon />,
+    color: "error",
+  },
+  {
+    key: "budget",
+    icon: <SavingsIcon />,
+    color: "warning",
+  },
+];
+
+const capitalize = (str: string) => str.replace(/^\w/, (c) => c.toUpperCase());
+
 type GridItemProps = {
-  label: string;
+  feature: FeatureDefinition;
   value: number;
   gridSize: number;
   currency?: string;
 };
 
-type FeatureConfig = {
-  icon: JSX.Element;
-  color: "error" | "success" | "info" | "warning";
-};
-
-export const FEATURE_CONFIG: Record<string, FeatureConfig> = {
-  expenses: {
-    icon: <TrendingDownIcon />,
-    color: "error",
-  },
-  incomes: {
-    icon: <TrendingUpIcon />,
-    color: "success",
-  },
-  balance: {
-    icon: <AccountBalanceWalletIcon />,
-    color: "info",
-  },
-  budget: {
-    icon: <SavingsIcon />,
-    color: "warning",
-  },
-};
-
-const capitalize = (str: string) => str.replace(/^\w/, (c) => c.toUpperCase());
-
-function GridItem({ label, value, currency, gridSize }: GridItemProps) {
-  const config = FEATURE_CONFIG[label];
+function GridItem({ feature, value, currency, gridSize }: GridItemProps) {
+  const { key, icon, color } = feature;
 
   return (
     <Grid size={{ xs: 12, md: gridSize }} component={Card} variant="elevation" p={{ xs: 2, md: 4 }}>
@@ -63,11 +68,11 @@ function GridItem({ label, value, currency, gridSize }: GridItemProps) {
           <Typography variant="h5" fontWeight="bold">
             {formatCurrency(value, currency)}
           </Typography>
-          <Typography variant="body2" color={config.color}>
-            {capitalize(label)}
+          <Typography variant="body2" color={color}>
+            {capitalize(key)}
           </Typography>
         </div>
-        {config.icon && cloneElement(config.icon, { fontSize: "large", color: config.color })}
+        {icon && cloneElement(icon, { fontSize: "large", color: color })}
       </Box>
     </Grid>
   );
@@ -86,7 +91,7 @@ export function OverallTotals({ filters, group }: Props) {
     }
   );
 
-  const enabledFeatures = Object.entries(group?.features || {}).filter(([, value]) => value);
+  const enabledFeatures = FEATURES.filter((f) => group?.features?.[f.key]);
   const featureCount = enabledFeatures.length;
 
   // Calculate md grid size
@@ -96,10 +101,10 @@ export function OverallTotals({ filters, group }: Props) {
 
   return (
     <Grid container spacing={{ xs: 1, md: 3 }} mb={4}>
-      {enabledFeatures.map(([key]) => (
+      {enabledFeatures.map(({ key, icon, color }) => (
         <GridItem
           key={key}
-          label={key}
+          feature={{ key, icon, color }}
           value={data?.[0]?.[key] ?? 0}
           currency={group?.currency}
           gridSize={safeMdGridSize}
