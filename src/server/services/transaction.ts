@@ -165,12 +165,16 @@ export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params
   });
 }
 
-export async function getTotalAmountPerTypeAndPeriod(groupId: string, period?: string) {
+export async function getTotalAmountPerTypeAndPeriod(groupId: string, params?: TQuery) {
+  const { member, category, type, period } = params ?? {};
   const { from, to } = getMonthStartEnd(period);
 
   return await Repository.getTotalAmountPerTypeAndPeriod(groupId, {
     from,
     to,
+    member,
+    category,
+    type,
   });
 }
 

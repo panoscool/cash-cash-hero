@@ -51,7 +51,12 @@ export async function GET(request: NextRequest) {
         });
         break;
       case "per_type":
-        data = await Services.getTotalAmountPerTypeAndPeriod(group_id, period);
+        data = await Services.getTotalAmountPerTypeAndPeriod(group_id, {
+          type,
+          period,
+          member,
+          category,
+        });
         break;
       default:
         data = [];

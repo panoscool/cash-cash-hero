@@ -1,6 +1,6 @@
 import dbConnect from "@/config/db-connect";
 import { TransactionSchemaType } from "@/lib/schema/transaction";
-import { TDateRange, TQuery, TWithUserId } from "@/lib/types/common";
+import { TQuery, TWithUserId } from "@/lib/types/common";
 import TransactionModel, { ITransaction } from "@/server/models/transaction";
 import { ClientSession, FilterQuery } from "mongoose";
 
@@ -288,19 +288,37 @@ export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params
   ]);
 }
 
-export async function getTotalAmountPerTypeAndPeriod(groupId: string, date: TDateRange) {
+export async function getTotalAmountPerTypeAndPeriod(groupId: string, params: TQuery) {
   await dbConnect();
+  const { member, category, type, from, to } = params;
+
+  const query: FilterQuery<ITransaction> = {
+    group_id: { $eq: groupId },
+    date: { $gte: from, $lte: to },
+  };
+
+  if (member) {
+    if (Array.isArray(member)) {
+      query.user_id = { $in: member };
+    } else {
+      query.user_id = { $eq: member };
+    }
+  }
+
+  if (category) {
+    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+  }
+
+  if (type) {
+    query.type = Array.isArray(type) ? { $in: type } : { $eq: type };
+  }
+
   return await TransactionModel.aggregate([
     {
-      $match: {
-        group_id: { $eq: groupId },
-        date: { $gte: date.from, $lte: date.to },
-      },
+      $match: query,
     },
     {
-      $addFields: {
-        date: { $toDate: "$date" },
-      },
+      $addFields: { date: { $toDate: "$date" } },
     },
     {
       $group: {
