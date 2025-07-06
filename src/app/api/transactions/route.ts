@@ -1,13 +1,13 @@
 import { requireUser } from "@/lib/data/require-user";
 import { zOptionalEnumArray, zOptionalStringArray } from "@/lib/schema/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
-import { parseSearchParams } from "@/lib/utils/query-params";
+import { parseQuery } from "@/lib/utils/query-params";
 import { getTransactionsGrouped } from "@/server/services/transaction";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 export async function GET(request: NextRequest) {
-  const query = parseSearchParams(request.nextUrl.searchParams);
+  const query = parseQuery(request.nextUrl.searchParams, { arrayFormat: "none" });
 
   try {
     const user = await requireUser();

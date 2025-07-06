@@ -35,9 +35,9 @@ export const getMonthStartEnd = (period?: string) => {
   return { from, to };
 };
 
-export const getDateRanges = (date: TDateRange) => {
-  const start = date.from || DEFAULT_FROM;
-  const end = date.to || DEFAULT_TO;
+export const getDateRanges = (date?: TDateRange) => {
+  const start = date?.from || DEFAULT_FROM;
+  const end = date?.to || DEFAULT_TO;
 
   return { start, end };
 };

@@ -1,39 +1,56 @@
-import { parseQuery } from "@/lib/utils/query-params";
+import { FILTER_TYPES, PARSE_OPTIONS, STRINGIFY_OPTIONS } from "@/lib/utils/query-params";
 import { usePathname, useSearchParams } from "next/navigation";
+import qs, { ParseOptions, ParsedQuery } from "query-string";
 import { useCallback, useMemo } from "react";
 
-export type TQueryValue = string | number | boolean | Date | null | undefined;
-export type TQueryParams = Record<string, TQueryValue | TQueryValue[]>;
+type TQueryValue = string | number | boolean | Date | null | undefined;
+type TQueryParams = Record<string, TQueryValue | TQueryValue[]>;
+type TReturn<T> = { qs: (obj: TQueryParams) => string; query: T };
+type TParsedParams = ParsedQuery<string | number | boolean>;
 
-export function useQs<TParsedQuery = Record<string, unknown>>() {
+export function useQs<T extends TParsedParams>(types: ParseOptions["types"] = {}): TReturn<T> {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const query = useMemo<TParsedQuery>(() => parseQuery(searchParams), [searchParams]);
+  const query = useMemo(
+    () =>
+      qs.parse(searchParams?.toString() || "", {
+        ...PARSE_OPTIONS,
+        types: { ...FILTER_TYPES, ...types },
+      }) as T,
+    [searchParams, types]
+  );
 
-  const qs = useCallback(
-    (updates: TQueryParams) => {
-      const params = new URLSearchParams(searchParams);
+  const buildQs = useCallback(
+    (obj: TQueryParams) => {
+      const updatedQuery: TQueryParams = { ...query };
 
-      Object.entries(updates).forEach(([key, value]) => {
-        params.delete(key);
+      Object.entries(obj).forEach(([key, value]) => {
+        if (value === undefined) {
+          updatedQuery[key] = value;
+        }
 
-        if (Array.isArray(value)) {
-          value.forEach((v) => {
-            if (v !== null && v !== undefined && v !== false) {
-              params.append(key, v.toString());
-            }
-          });
-        } else if (value !== null && value !== undefined && value !== false) {
-          params.set(key, value.toString());
+        if (Object.keys(types).includes(key)) {
+          const existingValue = updatedQuery[key];
+
+          if (Array.isArray(existingValue)) {
+            updatedQuery[key] = Array.isArray(value)
+              ? [...new Set(value)]
+              : [...new Set([...existingValue, value])];
+          } else {
+            updatedQuery[key] = Array.isArray(value) ? value : [value];
+          }
+        } else {
+          updatedQuery[key] = value;
         }
       });
 
-      const queryStr = params.toString();
-      return queryStr ? `${pathname}?${queryStr}` : pathname;
+      const newQuery = qs.stringify(updatedQuery, { ...STRINGIFY_OPTIONS });
+
+      return `${pathname}?${newQuery}`;
     },
-    [pathname, searchParams]
+    [query, pathname, types]
   );
 
-  return { qs, query };
+  return { qs: buildQs, query };
 }

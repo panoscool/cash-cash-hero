@@ -51,18 +51,15 @@ type Filter = {
   category: string[];
 };
 
-const isArray = (value: unknown): value is string[] => Array.isArray(value);
-const isString = (value: unknown): value is string => typeof value === "string";
-
 export function TransactionsFilters({ group, categories, search, setSearch }: Props) {
   const router = useRouter();
-  const { query, qs } = useQs();
+  const { query, qs } = useQs<Filter>();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [filters, setFilters] = useState<Filter>({
-    period: isString(query.period) ? query.period : dayjs().format("YYYY-MM"),
-    member: isArray(query.member) ? query.member : [],
-    type: isArray(query.type) ? query.type : [],
-    category: isArray(query.category) ? query.category : [],
+    period: query.period ?? dayjs().format("YYYY-MM"),
+    member: query.member ?? [],
+    type: query.type ?? [],
+    category: query.category ?? [],
   });
 
   const onFiltersChange = (key: keyof Filter, value: string) => {

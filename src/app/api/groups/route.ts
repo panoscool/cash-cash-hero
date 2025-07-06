@@ -7,6 +7,7 @@ import { z } from "zod";
 
 export async function GET(request: NextRequest) {
   const query = Object.fromEntries(request.nextUrl.searchParams);
+
   try {
     const user = await requireUser();
     const { active } = z
