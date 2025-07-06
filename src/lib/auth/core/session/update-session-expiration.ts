@@ -1,3 +1,5 @@
+import "server-only";
+
 import { Cookies, getCookie, setCookie } from "../cookies";
 import { getUserSessionById, setUserSession } from "./getters-and-setters";
 

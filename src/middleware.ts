@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { updateUserSessionExpiration } from "./lib/auth/core/session/update-session-expiration";
 
-export async function middleware(request: NextRequest) {
+export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const response = NextResponse.next();
 
@@ -10,12 +9,12 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
-  await updateUserSessionExpiration({
-    set: (key, value, options) => {
-      response.cookies.set({ ...options, name: key, value });
-    },
-    get: (key) => request.cookies.get(key),
-  });
+  // Redirect to sign-in if the user is not authenticated
+  if (!request.cookies.get("session-id")?.value) {
+    const signInUrl = new URL("/sign-in", request.url);
+    signInUrl.searchParams.set("callbackUrl", request.nextUrl.pathname);
+    return NextResponse.redirect(signInUrl);
+  }
 
   return response;
 }

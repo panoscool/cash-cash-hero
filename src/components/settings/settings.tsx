@@ -10,13 +10,15 @@ import {
 } from "@mui/icons-material";
 import { Box } from "@mui/material";
 import { alpha, styled } from "@mui/material/styles";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { Categories } from "./category/categories";
-import { Groups } from "./group/groups";
 import { ProfileImage } from "./profile/profile-image/profile-image";
 import { ProfileForm } from "./profile/profile-name-email/profile-name-email";
 import { ProfilePasswordForm } from "./profile/profile-password/profile-password";
-import { DangerZone } from "./danger-zone/danger-zone";
+
+const Groups = dynamic(() => import("./group/groups").then((mod) => mod.Groups));
+const Categories = dynamic(() => import("./category/categories").then((mod) => mod.Categories));
+const DangerZone = dynamic(() => import("./danger-zone/danger-zone").then((mod) => mod.DangerZone));
 
 const TabsBg = styled(Box)(({ theme }) => ({
   marginTop: theme.spacing(4),

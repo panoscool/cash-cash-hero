@@ -13,11 +13,11 @@ import {
   ResetPasswordSchema,
   ResetPasswordSchemaType,
 } from "@/lib/schema/auth";
+import { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { forgotPassword, resetPassword, signin, signup } from "../services/auth";
-import { ServerActionResponse } from "@/lib/types/common";
 
 export const signupAction = async (
   unsafeData: RegisterSchemaType
