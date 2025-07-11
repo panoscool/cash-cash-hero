@@ -1,5 +1,7 @@
-export function capitalizeFirstLetter(string: string) {
-  return string?.charAt(0).toUpperCase() + string?.slice(1);
+export function capitalizeFirstLetter(str: string) {
+  if (!str) return undefined;
+
+  return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
 export function getInitials(name?: string) {

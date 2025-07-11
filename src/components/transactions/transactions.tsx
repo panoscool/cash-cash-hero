@@ -5,6 +5,7 @@ import { useGroup } from "@/hooks/use-service";
 import { Container } from "@mui/material";
 import dynamic from "next/dynamic";
 import { use } from "react";
+import { GroupHeader } from "./group-header";
 
 const TransactionsList = dynamic(() => import("@/components/transactions/transactions-list"), {
   ssr: false,
@@ -16,8 +17,8 @@ const Transactions = ({ params }: { params: Promise<{ group_id: string }> }) => 
 
   return (
     <Container>
+      <GroupHeader group={group} />
       <Charts group={group} />
-
       <TransactionsList group={group} />
     </Container>
   );

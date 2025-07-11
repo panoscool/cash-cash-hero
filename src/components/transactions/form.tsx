@@ -42,6 +42,7 @@ import { InputField } from "../form-fields/input-field";
 import { ToggleGroup } from "../toggle-group";
 import { CurrencyExchangeTooltip } from "./currency-exchange-tooltip";
 import { useActions } from "./use-actions";
+import { useBreakpoint } from "@/hooks/use-breakpoint";
 
 const INITIAL_VALUES: TransactionSchemaType = {
   user_id: "",
@@ -59,6 +60,7 @@ type Props = { transaction?: TTransaction; onClose?: () => void };
 export function TransactionForm({ transaction, onClose }: Props) {
   const { user: currentUser } = useAppContext();
   const [isCalcOpen, setIsCalcOpen] = useState(false);
+  const isMobile = useBreakpoint({ type: "down", value: "sm" });
   const [isExchangeRateOpen, setIsExchangeRateOpen] = useState(false);
   const { action, isPending, onSubmitCreate, onSubmitUpdate, onDeleteTransaction } = useActions(
     transaction?.id,
@@ -441,6 +443,7 @@ export function TransactionForm({ transaction, onClose }: Props) {
             type="button"
             color="error"
             variant="outlined"
+            fullWidth={isMobile}
             disabled={isPending}
             loading={isPending && action === "delete"}
             onClick={onDeleteTransaction}
@@ -451,6 +454,7 @@ export function TransactionForm({ transaction, onClose }: Props) {
         <Button
           type="submit"
           variant="contained"
+          fullWidth={isMobile}
           disabled={isPending}
           loading={isPending && (action === "create" || action === "update")}
         >

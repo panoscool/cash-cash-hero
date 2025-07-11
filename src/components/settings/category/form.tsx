@@ -15,6 +15,7 @@ import { styled } from "@mui/material/styles";
 import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
 import { Controller, useForm } from "react-hook-form";
 import { useActions } from "./use-actions";
+import { useBreakpoint } from "@/hooks/use-breakpoint";
 
 const Icon = styled("span")(({ theme }) => ({
   color: theme.palette.text.primary,
@@ -52,6 +53,7 @@ type Props = { category?: TCategory; onClose?: () => void };
 
 export function CategoryForm({ category, onClose }: Props) {
   const { mode } = useColorScheme();
+  const isMobile = useBreakpoint({ type: "down", value: "sm" });
   const popupState = usePopupState({ variant: "popover", popupId: "emoji-menu" });
   const { isPending, onSubmitCreate, onSubmitUpdate } = useActions(onClose);
 
@@ -145,7 +147,7 @@ export function CategoryForm({ category, onClose }: Props) {
       </Grid>
 
       <Box sx={{ display: "flex", justifyContent: "flex-end", flex: 1, gap: 1, mt: 2 }}>
-        <Button type="submit" variant="contained" loading={isPending}>
+        <Button type="submit" variant="contained" fullWidth={isMobile} loading={isPending}>
           {isEditing ? "Update" : "Create"}
         </Button>
       </Box>

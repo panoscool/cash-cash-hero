@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppContext } from "@/context/app-context";
-import useIsDesktop from "@/hooks/use-is-desktop";
+import { useBreakpoint } from "@/hooks/use-breakpoint";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import Box from "@mui/material/Box";
 import MuiDrawer from "@mui/material/Drawer";
@@ -44,8 +44,8 @@ const DrawerContent = styled(Box)(({}) => ({
 }));
 
 export function SideDrawer({ children }: { children: React.ReactNode }) {
-  const isDesktop = useIsDesktop();
   const { drawerOpen, toggleDrawer } = useAppContext();
+  const isDesktop = useBreakpoint({ type: "up", value: "md" });
   const [variant, setVariant] = useState<"temporary" | "persistent">("temporary");
 
   useEffect(() => {

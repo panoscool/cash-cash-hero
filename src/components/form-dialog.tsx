@@ -1,4 +1,5 @@
 import { useAppContext } from "@/context/app-context";
+import { useBreakpoint } from "@/hooks/use-breakpoint";
 import { CloseRounded } from "@mui/icons-material";
 import type { DialogProps } from "@mui/material";
 import { Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
@@ -24,6 +25,7 @@ export const CloseDialog = ({ onClose }: { onClose: TFunc }) => {
 
 export function FormDialog({ children, title, open, onClose, ...rest }: DialogProps) {
   const { setDialogOpen } = useAppContext();
+  const isMobile = useBreakpoint({ type: "down", value: "sm" });
 
   const handleClose = () => {
     setDialogOpen(false);
@@ -31,7 +33,7 @@ export function FormDialog({ children, title, open, onClose, ...rest }: DialogPr
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} {...rest}>
+    <Dialog fullScreen={isMobile} open={open} onClose={handleClose} {...rest}>
       <DialogTitle>{title}</DialogTitle>
       <CloseDialog onClose={handleClose} />
       <DialogContent>{children}</DialogContent>

@@ -14,6 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Button, Grid, MenuItem, Typography } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 import { useActions } from "./use-actions";
+import { useBreakpoint } from "@/hooks/use-breakpoint";
 
 const INITIAL_VALUES: GroupSchemaType = {
   name: "",
@@ -32,6 +33,7 @@ const INITIAL_VALUES: GroupSchemaType = {
 type Props = { group?: TGroup; onClose?: () => void };
 
 export function GroupForm({ group, onClose }: Props) {
+  const isMobile = useBreakpoint({ type: "down", value: "sm" });
   const { isPending, onSubmitCreate, onSubmitUpdate } = useActions(onClose);
 
   const form = useForm({
@@ -184,7 +186,7 @@ export function GroupForm({ group, onClose }: Props) {
       </Grid>
 
       <Box sx={{ display: "flex", justifyContent: "flex-end", flex: 1, gap: 1, mt: 2 }}>
-        <Button type="submit" variant="contained" loading={isPending}>
+        <Button type="submit" variant="contained" fullWidth={isMobile} loading={isPending}>
           {isEditing ? "Update" : "Create"}
         </Button>
       </Box>

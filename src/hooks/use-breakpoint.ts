@@ -1,0 +1,9 @@
+import { useTheme, type Breakpoint } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
+
+type BreakpointDirection = { type: "up" | "down" | "only"; value: Breakpoint };
+
+export function useBreakpoint({ type, value }: BreakpointDirection) {
+  const theme = useTheme();
+  return useMediaQuery(theme.breakpoints[type](value), { noSsr: true });
+}

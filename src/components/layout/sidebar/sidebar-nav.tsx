@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppContext } from "@/context/app-context";
-import useIsDesktop from "@/hooks/use-is-desktop";
+import { useBreakpoint } from "@/hooks/use-breakpoint";
 import { DashboardOutlined } from "@mui/icons-material";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
@@ -43,8 +43,8 @@ type TCollapsible = "groups";
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const isDesktop = useIsDesktop();
   const { toggleDrawer, user } = useAppContext();
+  const isDesktop = useBreakpoint({ type: "up", value: "md" });
   const [open, setOpen] = useState<TCollapsible | null>("groups");
 
   const handleOpen = (menu: TCollapsible) => {

@@ -27,7 +27,7 @@ export function stringToColorHEX(string: string) {
   return color;
 }
 
-export function stringToColorRGBA(string: string, transparency = 1) {
+export function stringToColorRGBA(string: string, alpha = 1) {
   let hash = 0;
   for (let i = 0; i < string.length; i++) {
     hash = string.charCodeAt(i) + ((hash << 5) - hash);
@@ -39,7 +39,7 @@ export function stringToColorRGBA(string: string, transparency = 1) {
     color += `${value}, `;
   }
 
-  color += `${transparency})`;
+  color += `${alpha})`;
 
   return color;
 }
