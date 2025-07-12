@@ -5,6 +5,7 @@ import { localGet, localSet } from "@/lib/utils/browser/local-storage";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { createContext, useContext, useEffect, useState } from "react";
+import * as Sentry from "@sentry/nextjs";
 import { SWRConfig } from "swr";
 import dayjs from "dayjs";
 import localeData from "dayjs/plugin/localeData";
@@ -53,6 +54,10 @@ export const AppContextProvider = ({ children, user }: TAppProvider) => {
   const [dialogOpen, setDialogOpen] = useState<boolean>(false);
 
   useEffect(() => {
+    fetch(`${process.env.NEXT_PUBLIC_BASE_URL!}/api/auth/session`, {
+      method: "POST",
+    }).catch(Sentry.captureException);
+
     if (typeof drawerState === "boolean") {
       setDrawerOpen(drawerState);
     }

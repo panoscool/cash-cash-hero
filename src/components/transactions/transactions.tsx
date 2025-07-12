@@ -13,11 +13,11 @@ const TransactionsList = dynamic(() => import("@/components/transactions/transac
 
 const Transactions = ({ params }: { params: Promise<{ group_id: string }> }) => {
   const { group_id } = use(params);
-  const { data: group } = useGroup({ groupId: group_id, extended: true });
+  const { data: group, isLoading } = useGroup({ groupId: group_id, extended: true });
 
   return (
     <Container>
-      <GroupHeader group={group} />
+      <GroupHeader loading={isLoading} group={group} />
       <Charts group={group} />
       <TransactionsList group={group} />
     </Container>

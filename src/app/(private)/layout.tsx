@@ -1,9 +1,7 @@
 import Layout from "@/components/layout";
 import { AppContextProvider } from "@/context/app-context";
-import { updateSession } from "@/lib/auth/core/session/update-session-data";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
@@ -15,7 +13,6 @@ export const metadata: Metadata = {
 };
 
 export default async function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  await updateSession((await headers()).get("cookie"));
   const user = await getCurrentUser({ withFullUser: true, withRedirect: true });
 
   if (!user) {

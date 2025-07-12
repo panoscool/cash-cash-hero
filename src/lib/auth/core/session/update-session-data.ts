@@ -7,10 +7,3 @@ export async function updateUserSessionData(user: UserSession, cookies: Pick<Coo
 
   await setUserSession(sessionId, user);
 }
-
-export async function updateSession(cookies: string | null) {
-  return await fetch(`${process.env.NEXT_PUBLIC_BASE_URL!}/api/session`, {
-    method: "POST",
-    headers: { cookie: cookies ?? "" },
-  });
-}

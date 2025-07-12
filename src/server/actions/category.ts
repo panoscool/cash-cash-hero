@@ -1,11 +1,9 @@
 "use server";
 
-import { getCurrentUser } from "@/lib/auth/current-user";
 import { requireUser } from "@/lib/data/require-user";
 import { CategorySchema, CategorySchemaType } from "@/lib/schema/category";
 import { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
-import { unauthorizedError } from "@/lib/utils/errors/type-error";
 import * as CategoryServices from "@/server/services/category";
 
 export async function createCategoryAction(
@@ -19,7 +17,6 @@ export async function createCategoryAction(
 
   try {
     const user = await requireUser();
-
     await CategoryServices.createCategory(user.id, data);
 
     return { status: "SUCCESS", message: "Category created successfully" };
@@ -41,7 +38,6 @@ export async function updateCategoryAction(
 
   try {
     const user = await requireUser();
-
     await CategoryServices.updateCategory(user.id, id, data);
 
     return { status: "SUCCESS", message: "Category updated successfully" };
@@ -56,13 +52,8 @@ export async function deleteCategoryAction(id: string): Promise<ServerActionResp
     return { status: "ERROR", message: "Category ID is required" };
   }
 
-  const user = await getCurrentUser();
-
   try {
-    if (!user) {
-      throw unauthorizedError();
-    }
-
+    const user = await requireUser();
     await CategoryServices.deleteCategory(user.id, id);
 
     return { status: "SUCCESS", message: "Category deleted successfully" };

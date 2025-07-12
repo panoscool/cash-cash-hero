@@ -2,7 +2,7 @@ import { TGroupExtended } from "@/lib/types/group";
 import { stringToColorRGBA } from "@/lib/utils/colors";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { SettingsRounded, WorkspacesRounded } from "@mui/icons-material";
-import { Avatar, Box, Card, IconButton, Typography } from "@mui/material";
+import { Avatar, Box, Card, CircularProgress, IconButton, Typography } from "@mui/material";
 import { styled, Theme } from "@mui/material/styles";
 import Link from "next/link";
 
@@ -37,7 +37,7 @@ const IconWrapper = styled(Box)(({ theme }) => ({
   }),
 }));
 
-export function GroupHeader({ group }: { group: TGroupExtended }) {
+export function GroupHeader({ loading, group }: { loading: boolean; group: TGroupExtended }) {
   const getAvatarStyles = (theme: Theme) => {
     const bgColor = stringToColorRGBA(group?.name ?? "");
     const textColor = theme.palette.getContrastText(bgColor);
@@ -49,7 +49,7 @@ export function GroupHeader({ group }: { group: TGroupExtended }) {
     <CardWrapper>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
         <Avatar sx={(theme) => getAvatarStyles(theme)}>
-          <WorkspacesRounded />
+          {loading ? <CircularProgress /> : <WorkspacesRounded />}
         </Avatar>
         <Box>
           <Typography>{capitalizeFirstLetter(group?.name)}</Typography>
