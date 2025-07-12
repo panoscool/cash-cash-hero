@@ -1,7 +1,7 @@
 import { TGroupExtended } from "@/lib/types/group";
 import { stringToColorRGBA } from "@/lib/utils/colors";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
-import { SettingsRounded, WorkspacesRounded } from "@mui/icons-material";
+import { GroupRounded, LockOutlineRounded, SettingsRounded } from "@mui/icons-material";
 import { Avatar, Box, Card, CircularProgress, IconButton, Typography } from "@mui/material";
 import { styled, Theme } from "@mui/material/styles";
 import Link from "next/link";
@@ -37,7 +37,7 @@ const IconWrapper = styled(Box)(({ theme }) => ({
   }),
 }));
 
-export function GroupHeader({ loading, group }: { loading: boolean; group: TGroupExtended }) {
+function GroupAvatar({ group, loading }: { group: TGroupExtended; loading: boolean }) {
   const getAvatarStyles = (theme: Theme) => {
     const bgColor = stringToColorRGBA(group?.name ?? "");
     const textColor = theme.palette.getContrastText(bgColor);
@@ -45,12 +45,26 @@ export function GroupHeader({ loading, group }: { loading: boolean; group: TGrou
     return { bgcolor: bgColor, color: textColor };
   };
 
+  if (loading) {
+    return (
+      <Avatar sx={(theme) => getAvatarStyles(theme)}>
+        <CircularProgress />
+      </Avatar>
+    );
+  }
+
+  return (
+    <Avatar sx={(theme) => getAvatarStyles(theme)}>
+      {group.type === "personal" ? <LockOutlineRounded /> : <GroupRounded />}
+    </Avatar>
+  );
+}
+
+export function GroupHeader({ loading, group }: { loading: boolean; group: TGroupExtended }) {
   return (
     <CardWrapper>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-        <Avatar sx={(theme) => getAvatarStyles(theme)}>
-          {loading ? <CircularProgress /> : <WorkspacesRounded />}
-        </Avatar>
+        <GroupAvatar group={group} loading={loading} />
         <Box>
           <Typography>{capitalizeFirstLetter(group?.name)}</Typography>
           <Typography variant="caption" color="text.secondary">
