@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppContext } from "@/context/app-context";
-import { useBreakpoint } from "@/hooks/use-breakpoint";
+import { useIsDesktop } from "@/hooks/use-breakpoint";
 import { styled } from "@mui/material/styles";
 import { drawerWidth } from "./sidebar/drawer";
 
@@ -30,8 +30,8 @@ const Main = styled("main", { shouldForwardProp: (prop) => prop !== "open" })<Ma
 );
 
 export function MainContent({ children }: { children: React.ReactNode }) {
+  const isDesktop = useIsDesktop();
   const { drawerOpen } = useAppContext();
-  const isDesktop = useBreakpoint({ type: "up", value: "md" });
 
   return <Main open={isDesktop && drawerOpen}>{children}</Main>;
 }

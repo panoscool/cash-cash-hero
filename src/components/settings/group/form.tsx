@@ -6,6 +6,7 @@ import { InputField } from "@/components/form-fields/input-field";
 import { InputSelect } from "@/components/form-fields/input-select";
 import { InputSwitch } from "@/components/form-fields/input-switch";
 import { CURRENCIES, GROUP_FEATURES, GROUP_TYPES } from "@/constants";
+import { useIsMobile } from "@/hooks/use-breakpoint";
 import { FEATURE_OPTIONS, GroupSchema, GroupSchemaType } from "@/lib/schema/group";
 import { TGroup } from "@/lib/types/group";
 import { mapGroupToFormValues } from "@/lib/utils/group";
@@ -14,7 +15,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Button, Grid, MenuItem, Typography } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 import { useActions } from "./use-actions";
-import { useBreakpoint } from "@/hooks/use-breakpoint";
 
 const INITIAL_VALUES: GroupSchemaType = {
   name: "",
@@ -33,7 +33,7 @@ const INITIAL_VALUES: GroupSchemaType = {
 type Props = { group?: TGroup; onClose?: () => void };
 
 export function GroupForm({ group, onClose }: Props) {
-  const isMobile = useBreakpoint({ type: "down", value: "sm" });
+  const isMobile = useIsMobile();
   const { isPending, onSubmitCreate, onSubmitUpdate } = useActions(onClose);
 
   const form = useForm({

@@ -3,6 +3,7 @@
 import { InputField } from "@/components/form-fields/input-field";
 import { InputSelect } from "@/components/form-fields/input-select";
 import { ENTRY_TYPES } from "@/constants";
+import { useIsMobile } from "@/hooks/use-breakpoint";
 import { CategorySchema, CategorySchemaType } from "@/lib/schema/category";
 import { TCategory } from "@/lib/types/category";
 import { mapCategoryToFormValues } from "@/lib/utils/category";
@@ -15,7 +16,6 @@ import { styled } from "@mui/material/styles";
 import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
 import { Controller, useForm } from "react-hook-form";
 import { useActions } from "./use-actions";
-import { useBreakpoint } from "@/hooks/use-breakpoint";
 
 const Icon = styled("span")(({ theme }) => ({
   color: theme.palette.text.primary,
@@ -52,8 +52,8 @@ const INITIAL_VALUES: CategorySchemaType = {
 type Props = { category?: TCategory; onClose?: () => void };
 
 export function CategoryForm({ category, onClose }: Props) {
+  const isMobile = useIsMobile();
   const { mode } = useColorScheme();
-  const isMobile = useBreakpoint({ type: "down", value: "sm" });
   const popupState = usePopupState({ variant: "popover", popupId: "emoji-menu" });
   const { isPending, onSubmitCreate, onSubmitUpdate } = useActions(onClose);
 

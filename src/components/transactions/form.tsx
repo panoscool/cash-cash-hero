@@ -3,6 +3,7 @@
 import { CalculatorDialog } from "@/components/calculator/calculator-dialog";
 import { CURRENCIES, ENTRY_TYPES } from "@/constants";
 import { useAppContext } from "@/context/app-context";
+import { useIsMobile } from "@/hooks/use-breakpoint";
 import { useCategories, useCurrencyExchange, useGroup, useGroups } from "@/hooks/use-service";
 import { TransactionSchema, TransactionSchemaType } from "@/lib/schema/transaction";
 import { TTransaction } from "@/lib/types/transaction";
@@ -42,7 +43,6 @@ import { InputField } from "../form-fields/input-field";
 import { ToggleGroup } from "../toggle-group";
 import { CurrencyExchangeTooltip } from "./currency-exchange-tooltip";
 import { useActions } from "./use-actions";
-import { useBreakpoint } from "@/hooks/use-breakpoint";
 
 const INITIAL_VALUES: TransactionSchemaType = {
   user_id: "",
@@ -58,9 +58,9 @@ const INITIAL_VALUES: TransactionSchemaType = {
 type Props = { transaction?: TTransaction; onClose?: () => void };
 
 export function TransactionForm({ transaction, onClose }: Props) {
+  const isMobile = useIsMobile();
   const { user: currentUser } = useAppContext();
   const [isCalcOpen, setIsCalcOpen] = useState(false);
-  const isMobile = useBreakpoint({ type: "down", value: "sm" });
   const [isExchangeRateOpen, setIsExchangeRateOpen] = useState(false);
   const { action, isPending, onSubmitCreate, onSubmitUpdate, onDeleteTransaction } = useActions(
     transaction?.id,
