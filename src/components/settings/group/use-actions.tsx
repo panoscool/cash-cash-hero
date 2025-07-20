@@ -1,13 +1,12 @@
 "use client";
 
-import { update } from "@/hooks/use-service";
+import { refreshData } from "@/hooks/use-service";
 import { GroupSchemaType } from "@/lib/schema/group";
 import { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { createGroupAction, deleteGroupAction, updateGroupAction } from "@/server/actions/group";
 import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
-import { mutate } from "swr";
 
 export function useActions(cb?: () => void) {
   const [isPending, startTransition] = useTransition();
@@ -15,7 +14,7 @@ export function useActions(cb?: () => void) {
   const handleResponse = (data: ServerActionResponse) => {
     if (data.status === "SUCCESS") {
       cb?.();
-      mutate((key) => update(key, ["groups", "group"]));
+      refreshData(["groups", "group"]);
       enqueueSnackbar(data.message, { variant: "success" });
     }
     if (data.status === "ERROR") {

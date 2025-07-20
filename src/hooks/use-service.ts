@@ -10,11 +10,12 @@ import { fetchGroup, fetchGroups } from "@/services/group";
 import { fetchSettlement, fetchSettlements } from "@/services/settlements";
 import { fetchStatistics } from "@/services/statistics";
 import {
-  fetchTransactionsStats,
   fetchTransaction,
   fetchTransactions,
+  fetchTransactionsStats,
 } from "@/services/transaction";
-import useSWR, { type Arguments, type KeyedMutator, SWRConfiguration } from "swr";
+import type { KeyedMutator, MutatorOptions, SWRConfiguration } from "swr";
+import useSWR, { mutate as mutateSWR } from "swr";
 
 type TReturn<T> = {
   data: T;
@@ -24,9 +25,13 @@ type TReturn<T> = {
   mutate: KeyedMutator<T>;
 };
 
-export const update = (key: Arguments, keys: string[]) => {
-  return Array.isArray(key) && keys.some((k) => key.includes(k));
-};
+export async function refreshData(cacheKeys: string[], data?: unknown, opts?: MutatorOptions) {
+  await mutateSWR(
+    (keys) => Array.isArray(keys) && keys.some((key) => cacheKeys.includes(key)),
+    data,
+    opts
+  );
+}
 
 export function useGroups(params?: { active?: boolean }): TReturn<TGroup[]> {
   const { data, error, isLoading, isValidating, mutate } = useSWR(["groups", params], ([, p]) =>
@@ -129,7 +134,7 @@ export function useTransaction(transactionId: string | null): TReturn<TTransacti
 
 export function useTransactionsStats<T>(query: TQuery, options?: SWRConfiguration): TReturn<T> {
   const { data, error, isLoading, isValidating, mutate } = useSWR(
-    query.group_id ? ["transactions/statistics", query] : null,
+    query.group_id ? ["transactions-statistics", query] : null,
     ([, q]) => fetchTransactionsStats(q),
     { ...options, suspense: isBrowser ? options?.suspense : false }
   );

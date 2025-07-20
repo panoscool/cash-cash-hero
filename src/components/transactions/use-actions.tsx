@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppContext } from "@/context/app-context";
-import { update } from "@/hooks/use-service";
+import { refreshData } from "@/hooks/use-service";
 import { TransactionSchemaType } from "@/lib/schema/transaction";
 import { ServerActionResponse } from "@/lib/types/common";
 import {
@@ -11,7 +11,6 @@ import {
 } from "@/server/actions/transaction";
 import { enqueueSnackbar } from "notistack";
 import { useState, useTransition } from "react";
-import { mutate } from "swr";
 
 export function useActions(transactionId?: string, cb?: () => void) {
   const { setDialogOpen } = useAppContext();
@@ -22,7 +21,7 @@ export function useActions(transactionId?: string, cb?: () => void) {
     if (data.status === "SUCCESS") {
       cb?.();
       setDialogOpen(false);
-      mutate((key) => update(key, ["groups", "transactions", "statistics", "settlement"]));
+      refreshData(["transactions", "transactions-statistics", "statistics", "settlement"]);
       enqueueSnackbar(data.message, { variant: "success" });
     }
     if (data.status === "ERROR") {

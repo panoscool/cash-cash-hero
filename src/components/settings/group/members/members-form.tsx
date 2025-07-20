@@ -2,10 +2,10 @@
 
 import { InputField } from "@/components/form-fields/input-field";
 import { useAppContext } from "@/context/app-context";
-import { update } from "@/hooks/use-service";
-import { FullUser } from "@/lib/types/user";
+import { refreshData } from "@/hooks/use-service";
 import { GroupMemberSchemaType, GroupMembersSchema } from "@/lib/schema/group";
 import { TGroupExtended } from "@/lib/types/group";
+import { FullUser } from "@/lib/types/user";
 import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { hasAccess } from "@/lib/utils/user";
@@ -17,7 +17,6 @@ import { styled } from "@mui/material/styles";
 import { enqueueSnackbar } from "notistack";
 import { useEffect, useMemo, useTransition } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
-import { mutate } from "swr";
 import { PercentageFeedback } from "./percentage-feedback";
 
 const GridContainer = styled(Grid)(({ theme }) => ({
@@ -105,7 +104,7 @@ export function MembersForm({ group, onClose }: Props) {
         .then((res) => {
           if (res.status === "SUCCESS") {
             onClose?.();
-            mutate((key) => update(key, ["groups", "group"]));
+            refreshData(["groups", "group"]);
             enqueueSnackbar(res.message, { variant: "success" });
           }
           if (res.status === "ERROR") {

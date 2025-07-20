@@ -1,6 +1,7 @@
 "use client";
 
 import { Empty } from "@/components/empty";
+import { refreshData } from "@/hooks/use-service";
 import { TSettle, TSettlementExtended } from "@/lib/types/settlements";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { areMembersSettled } from "@/lib/utils/settlement";
@@ -20,10 +21,8 @@ import dayjs from "dayjs";
 import Link from "next/link";
 import { enqueueSnackbar } from "notistack";
 import { Fragment, useState, useTransition } from "react";
-import { mutate } from "swr";
 import { FeedbackIcon } from "./feedback-icon";
 import { SettlementsList } from "./settlements-list";
-import { update } from "@/hooks/use-service";
 
 type Props = {
   data: TSettlementExtended[] | undefined;
@@ -49,7 +48,7 @@ export function SettlementsCard({ data, currency }: Props) {
       updateSettlementsAction(data)
         .then((res) => {
           if (res.status === "SUCCESS") {
-            mutate((key) => update(key, ["settlements", "settlement"]));
+            refreshData(["settlements", "settlement"]);
             enqueueSnackbar(res.message, { variant: "success" });
           }
           if (res.status === "ERROR") {

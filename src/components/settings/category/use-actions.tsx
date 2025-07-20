@@ -1,6 +1,6 @@
 "use client";
 
-import { update } from "@/hooks/use-service";
+import { refreshData } from "@/hooks/use-service";
 import { CategorySchemaType } from "@/lib/schema/category";
 import { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
@@ -11,7 +11,6 @@ import {
 } from "@/server/actions/category";
 import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
-import { mutate } from "swr";
 
 export function useActions(cb?: () => void) {
   const [isPending, startTransition] = useTransition();
@@ -19,7 +18,7 @@ export function useActions(cb?: () => void) {
   const handleResponse = (data: ServerActionResponse) => {
     if (data.status === "SUCCESS") {
       cb?.();
-      mutate((key) => update(key, ["categories"]));
+      refreshData(["categories"]);
       enqueueSnackbar(data.message, { variant: "success" });
     }
     if (data.status === "ERROR") {
