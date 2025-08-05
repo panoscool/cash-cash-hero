@@ -28,12 +28,8 @@ export function CategoriesHeader({ type, setType, setDialogOpen }: Props) {
       </div>
 
       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-        <Box sx={{ marginRight: { xs: "auto" } }}>
-          <InputSelect
-            value={type}
-            onChange={(e) => setType(e.target.value as EntryType)}
-            sx={{ borderRadius: "12px" }}
-          >
+        <Box sx={{ marginTop: { xs: 0, sm: "4px" }, marginRight: { xs: "auto" } }}>
+          <InputSelect value={type} onChange={(e) => setType(e.target.value as EntryType)}>
             {["expense", "income"].map((type) => (
               <MenuItem key={type} value={type}>
                 {capitalizeFirstLetter(type)}

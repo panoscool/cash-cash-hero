@@ -48,6 +48,9 @@ const theme = createTheme({
       },
     },
   },
+  shape: {
+    borderRadius: 8,
+  },
   typography: {
     fontFamily: "var(--font-roboto), sans-serif",
     h1: { fontSize: "2rem", fontWeight: 700 },
@@ -83,7 +86,6 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           textTransform: "none",
-          borderRadius: 12,
         },
       },
     },
@@ -123,13 +125,6 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           fontWeight: 500,
-        },
-      },
-    },
-    MuiAlert: {
-      styleOverrides: {
-        root: {
-          borderRadius: 8,
         },
       },
     },
