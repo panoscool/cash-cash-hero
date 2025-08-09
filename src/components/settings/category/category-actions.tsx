@@ -17,6 +17,7 @@ export function CategoryActions({ categoryId, setDialogOpen }: Props) {
   return (
     <Box>
       <IconButton
+        data-tour="category-actions"
         aria-label="more-actions"
         sx={{ position: "absolute", top: 4, right: 4 }}
         {...bindTrigger(popupState)}

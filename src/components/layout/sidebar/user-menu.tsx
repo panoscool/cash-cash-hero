@@ -98,6 +98,7 @@ const UserMenu = ({ user, onClose }: Props) => {
       <Button
         fullWidth
         id="user-button"
+        data-tour="user-menu"
         aria-haspopup="listbox"
         aria-controls="user-menu"
         aria-label="when user is logged in"
