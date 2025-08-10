@@ -71,7 +71,8 @@ export default function OnboardingTour() {
       {
         kind: "center",
         title: "Welcome to your Dashboard",
-        content: "This is your overview with quick access to groups, transactions, and insights.",
+        content:
+          "Your main hub for groups, transactions, and insights. — See everything important at a glance.",
         navigate: { path: "/dashboard" },
       },
       // 1: Sidebar groups list
@@ -79,16 +80,17 @@ export default function OnboardingTour() {
         kind: "anchor",
         selector: "[data-tour='groups']",
         title: "Groups list",
-        content: "Find all your groups here. Click a group to view transactions and charts.",
+        content:
+          "All your groups in one place. Select one to see its transactions and charts. — Keeps your shared and personal finances organized.",
         placement: "right",
       },
-      // 2: User menu (profile/settings/logout/support)
+      // 2: User menu (profile/settings/logout/theme/support app)
       {
         kind: "anchor",
         selector: "[data-tour='user-menu']",
         title: "Your profile & settings",
         content:
-          "Open your user menu to access profile, app settings, logout, and Buy Me a Coffee.",
+          "Change theme, adjust settings, log out, or support the app via 'Buy me a coffee'. — Personalize your experience and keep things running smoothly.",
         placement: "right",
       },
       // 3: Groups inside settings (center)
@@ -96,7 +98,7 @@ export default function OnboardingTour() {
         kind: "center",
         title: "Manage your groups",
         content:
-          "In Settings > Groups you can create shared or personal groups, set currency, and manage members.",
+          "Create personal or shared groups, set currencies, and invite members. — Control who you share with and how you track expenses.",
         navigate: { path: "/settings", tab: "groups" },
       },
       // 4: Add group button
@@ -104,7 +106,8 @@ export default function OnboardingTour() {
         kind: "anchor",
         selector: "[data-tour='add-group']",
         title: "Create a group",
-        content: "Use this to add a new group. You can invite members for shared expenses.",
+        content:
+          "Add a new group and invite members for shared expenses. — Perfect for trips, roommates, or joint projects.",
         placement: "bottom",
         navigate: { path: "/settings", tab: "groups" },
       },
@@ -113,7 +116,8 @@ export default function OnboardingTour() {
         kind: "anchor",
         selector: "[data-tour='group-actions']",
         title: "Group actions",
-        content: "Edit group details, manage members, or delete a group from here.",
+        content:
+          "Edit details, update members, or remove a group. — Keeps your groups up to date and relevant.",
         placement: "left",
         navigate: { path: "/settings", tab: "groups" },
       },
@@ -122,7 +126,7 @@ export default function OnboardingTour() {
         kind: "center",
         title: "Categories",
         content:
-          "Organize transactions by customizing income and expense categories to fit your workflow.",
+          "Customize income and expense categories to fit your workflow. — Makes reports more meaningful and easier to read.",
         navigate: { path: "/settings", tab: "categories" },
       },
       // 7: Add category
@@ -130,7 +134,8 @@ export default function OnboardingTour() {
         kind: "anchor",
         selector: "[data-tour='add-category']",
         title: "Add a category",
-        content: "Create a new income or expense category with a name and icon.",
+        content:
+          "Create a category with a name and icon. — Tailor your tracking to exactly what matters to you.",
         placement: "bottom",
         navigate: { path: "/settings", tab: "categories" },
       },
@@ -139,7 +144,8 @@ export default function OnboardingTour() {
         kind: "anchor",
         selector: "[data-tour='category-actions']",
         title: "Category actions",
-        content: "Edit, disable, or remove categories. You can also change icons.",
+        content:
+          "Edit, change icons, or delete categories you no longer need. — Keeps your list clean and relevant.",
         placement: "left",
         navigate: { path: "/settings", tab: "categories" },
       },
@@ -148,14 +154,16 @@ export default function OnboardingTour() {
         kind: "anchor",
         selector: "[data-tour='add-transaction']",
         title: "Add a transaction",
-        content: "Create a new expense or income from anywhere using this quick action.",
+        content:
+          "Quickly record an expense or income from anywhere. — Capture details before you forget them.",
         placement: "bottom",
       },
       // 10: Finish (center)
       {
         kind: "center",
         title: "You’re all set!",
-        content: "You can restart this tour anytime from /dashboard?tour=1.",
+        content:
+          "You can restart this tour anytime from /dashboard?tour=1. — Enjoy exploring your new workspace.",
       },
     ],
     []

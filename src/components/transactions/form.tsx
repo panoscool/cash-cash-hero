@@ -250,7 +250,7 @@ export function TransactionForm({ transaction, onClose }: Props) {
               <InputField
                 label="Amount"
                 type="number"
-                placeholder="Amount"
+                placeholder={`Amount in ${group?.currency}`}
                 value={value}
                 onChange={(e) => {
                   onChange(e.target.value);
@@ -358,7 +358,7 @@ export function TransactionForm({ transaction, onClose }: Props) {
                 <InputField
                   type="number"
                   label="Currency amount"
-                  placeholder="Currency amount"
+                  placeholder={`Amount in ${form.getValues("original_currency")}`}
                   value={value}
                   onChange={(e) => {
                     onChange(e.target.value);
