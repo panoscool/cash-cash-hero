@@ -16,6 +16,7 @@ export function GroupsHeader({ setDialogOpen }: Props) {
       </div>
 
       <Button
+        data-tour="add-group"
         variant="outlined"
         onClick={() => setDialogOpen({ id: null, form: "group" })}
         startIcon={<AddRounded />}

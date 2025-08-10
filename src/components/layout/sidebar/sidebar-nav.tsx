@@ -78,7 +78,7 @@ export function SidebarNav() {
             <ListItemText primary="Dashboard" />
           </ListItemButton>
 
-          <ListItemButton onClick={() => handleOpen("groups")}>
+          <ListItemButton data-tour="groups" onClick={() => handleOpen("groups")}>
             <ListItemIcon>
               <WorkspacesOutlinedIcon fontSize="small" />
             </ListItemIcon>

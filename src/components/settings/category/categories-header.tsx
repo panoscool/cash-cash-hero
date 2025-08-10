@@ -38,6 +38,7 @@ export function CategoriesHeader({ type, setType, setDialogOpen }: Props) {
           </InputSelect>
         </Box>
         <Button
+          data-tour="add-category"
           variant="outlined"
           startIcon={<AddRounded />}
           onClick={() => setDialogOpen({ id: null, form: "category" })}

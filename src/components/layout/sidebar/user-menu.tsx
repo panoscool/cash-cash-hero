@@ -4,7 +4,12 @@ import ThemeModeSwitcher from "@/components/theme-mode/theme-mode-switcher";
 import { FullUser } from "@/lib/types/user";
 import { getInitials } from "@/lib/utils/text-transform";
 import { signoutAction } from "@/server/actions/auth";
-import { ExitToAppOutlined, PersonOutline, SettingsOutlined } from "@mui/icons-material";
+import {
+  ExitToAppOutlined,
+  FeedbackOutlined,
+  PersonOutline,
+  SettingsOutlined,
+} from "@mui/icons-material";
 import { Avatar, Button, Divider, Menu, MenuItem, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
 import { styled } from "@mui/material/styles";
@@ -66,13 +71,24 @@ const LinkWrapper = styled(Link)(({ theme }) => ({
   }),
 }));
 
-const BuyMeACoffee = styled("a")(({ theme }) => ({
+const AnchorWrapper = styled("a")(({ theme }) => ({
   display: "flex",
   gap: theme.spacing(2),
   justifyContent: "space-between",
   alignItems: "center",
   minWidth: 200,
   textDecoration: "none",
+
+  // icon color
+  "& svg": {
+    color: "rgba(0, 0, 0, 0.37)",
+  },
+
+  ...theme.applyStyles("dark", {
+    "& > svg": {
+      color: "rgba(255, 255, 255, 0.54)",
+    },
+  }),
 }));
 
 type Props = {
@@ -98,6 +114,7 @@ const UserMenu = ({ user, onClose }: Props) => {
       <Button
         fullWidth
         id="user-button"
+        data-tour="user-menu"
         aria-haspopup="listbox"
         aria-controls="user-menu"
         aria-label="when user is logged in"
@@ -143,7 +160,7 @@ const UserMenu = ({ user, onClose }: Props) => {
         </MenuItem>
         <Divider />
         <MenuItem onClick={handleClose}>
-          <BuyMeACoffee
+          <AnchorWrapper
             href="https://buymeacoffee.com/panoscool"
             target="_blank"
             rel="noopener noreferrer"
@@ -156,7 +173,17 @@ const UserMenu = ({ user, onClose }: Props) => {
               width={20}
               height={20}
             />
-          </BuyMeACoffee>
+          </AnchorWrapper>
+        </MenuItem>
+        <MenuItem onClick={handleClose}>
+          <AnchorWrapper
+            href="https://forms.gle/Bf8edtDmT2WDWX1T7"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Typography color="text.primary">Feedback</Typography>
+            <FeedbackOutlined fontSize="small" />
+          </AnchorWrapper>
         </MenuItem>
         <MenuItem onClick={handleClose}>
           <LinkWrapper href="/settings">

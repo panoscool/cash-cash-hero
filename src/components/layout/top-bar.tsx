@@ -60,7 +60,7 @@ export function TopBar() {
         <Box flexGrow={1} />
 
         <Button
-          disableElevation
+          data-tour="add-transaction"
           variant="contained"
           startIcon={<AddRoundedIcon />}
           onClick={() => {

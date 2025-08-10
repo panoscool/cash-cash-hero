@@ -27,7 +27,10 @@ export function GroupActions({ group, setDialogOpen }: Props) {
   const groupId = group.id;
 
   return (
-    <Box sx={{ display: "flex", flexWrap: "nowrap", justifyContent: "flex-end" }}>
+    <Box
+      data-tour="group-actions"
+      sx={{ display: "flex", flexWrap: "nowrap", justifyContent: "flex-end" }}
+    >
       {isShared && (
         <Box sx={{ whiteSpace: "nowrap" }}>
           <Tooltip title="Members">
