@@ -79,6 +79,9 @@ const TransactionSchema: Schema = new Schema(
   }
 );
 
+// Compound index for group_id and date
+TransactionSchema.index({ group_id: 1, date: 1 });
+
 const TransactionModel: Model<ITransaction> =
   models.Transaction ?? model<ITransaction>("Transaction", TransactionSchema);
 

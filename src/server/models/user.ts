@@ -30,6 +30,8 @@ const UserSchema: Schema = new Schema(
   }
 );
 
+UserSchema.index({ email: 1 }, { unique: true });
+
 const UserModel: Model<IUser> = models.User ?? model<IUser>("User", UserSchema);
 
 export default UserModel;
