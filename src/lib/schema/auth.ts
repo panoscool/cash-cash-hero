@@ -9,7 +9,9 @@ export type ParsedUser = { id: string; email: string; name: string; picture?: st
 
 const passwordField = z
   .string()
-  .min(PASSWORD_MIN_LENGTH, { message: "Minimum of 6 characters required" });
+  .min(PASSWORD_MIN_LENGTH, {
+      error: "Minimum of 6 characters required"
+});
 
 export const ResetPasswordSchema = z
   .object({
@@ -17,34 +19,28 @@ export const ResetPasswordSchema = z
     confirmPassword: passwordField,
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords must match",
     path: ["confirmPassword"],
-  });
+      error: "Passwords must match"
+});
 
 export const ForgotPasswordSchema = z.object({
-  email: z.string().email({
-    message: "Email is required",
-  }),
+  email: z.email(),
 });
 
 export const LoginSchema = z.object({
-  email: z.string().email({
-    message: "Email is required",
-  }),
+  email: z.email(),
   password: z.string().min(1, {
-    message: "Password is required",
-  }),
+      error: "Password is required"
+}),
   otp: z.string().optional(),
 });
 
 export const RegisterSchema = z.object({
-  email: z.string().email({
-    message: "Email is required",
-  }),
+  email: z.email(),
   password: passwordField,
   name: z.string().min(1, {
-    message: "Name is required",
-  }),
+      error: "Name is required"
+}),
   otp: z.string().optional(),
 });
 

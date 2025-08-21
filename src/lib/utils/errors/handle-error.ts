@@ -4,11 +4,11 @@ import { z } from "zod";
 
 export function handleError(err: unknown) {
   if (err instanceof z.ZodError) {
-    console.error(["VALIDATION_ERROR"], err.errors);
+    console.error(["VALIDATION_ERROR"], err.message, err.issues);
 
     return {
       type: "VALIDATION_ERROR",
-      message: err.errors.map((e) => `${e.message} [${e.path.join(".")}]`).join(", "),
+      message: err.issues.map((issue) => issue.message).join(", "),
       status: 400,
     };
   }

@@ -17,8 +17,8 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
         year: z.string().optional(),
       })
       .refine((data) => data.period || data.year, {
-        message: "Either 'period' or 'year' must be provided.",
-      })
+          error: "Either 'period' or 'year' must be provided."
+    })
       .parse(query);
 
     let data;

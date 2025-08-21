@@ -4,37 +4,47 @@ import { z } from "zod";
 
 export const GroupFeaturesSchema = z
   .object({
-    expenses: z.boolean().default(true),
-    incomes: z.boolean().default(false),
-    balance: z.boolean().default(false),
-    budget: z.boolean().default(false),
+    expenses: z.boolean().prefault(true),
+    incomes: z.boolean().prefault(false),
+    balance: z.boolean().prefault(false),
+    budget: z.boolean().prefault(false),
   })
   .refine((data) => !data.balance || data.incomes, {
-    message: "Balance cannot be enabled without incomes.",
     path: ["balance"],
-  });
+      error: "Balance cannot be enabled without incomes."
+});
 
 export const GroupSchema = z.object({
-  name: z.string().min(3, { message: "Group name is required" }),
+  name: z.string().min(3, {
+      error: "Group name is required"
+}),
   type: z.enum(GROUP_TYPES),
-  currency: z.string().min(1, { message: "Currency is required" }),
+  currency: z.string().min(1, {
+      error: "Currency is required"
+}),
   description: z.string().optional(),
-  active: z.boolean().default(true),
+  active: z.boolean().prefault(true),
   features: GroupFeaturesSchema,
 });
 
 export const GroupMemberSchema = z.object({
   user_id: z.string().optional(),
   name: z.string().optional(),
-  email: z.string().min(1, { message: "Email is required" }),
+  email: z.string().min(1, {
+      error: "Email is required"
+}),
   expense_split_percentage: z
     .string()
-    .min(0, { message: "Expense split percentage is required" })
-    .max(100, { message: "Expense split percentage should be 0 - 100" }),
+    .min(0, {
+        error: "Expense split percentage is required"
+    })
+    .max(100, {
+        error: "Expense split percentage should be 0 - 100"
+    }),
 });
 
 export const GroupMembersSchema = z.object({
-  members: z.array(GroupMemberSchema).nonempty(),
+  members: z.tuple([GroupMemberSchema], GroupMemberSchema),
 });
 
 export type GroupSchemaType = z.infer<typeof GroupSchema>;

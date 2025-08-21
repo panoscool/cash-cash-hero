@@ -23,9 +23,9 @@ export async function GET(request: NextRequest) {
     const { group_id, period, from, to, chart } = z
       .object({
         group_id: z.string(),
-        from: z.string().optional().default(DEFAULT_FROM),
-        to: z.string().optional().default(DEFAULT_TO),
-        period: z.enum(PERIODS).optional().default(DEFAULT_PERIOD),
+        from: z.string().optional().prefault(DEFAULT_FROM),
+        to: z.string().optional().prefault(DEFAULT_TO),
+        period: z.enum(PERIODS).optional().prefault(DEFAULT_PERIOD),
         chart: z.enum(CHART),
       })
       .parse(query);

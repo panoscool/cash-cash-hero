@@ -6,8 +6,8 @@ import { z } from "zod";
 const RESET_TOKEN_TTL = 60 * 15;
 
 const resetTokenSchema = z.object({
-  id: z.string().uuid().or(z.string().length(24)), // Mongo _id
-  email: z.string().email(),
+  id: z.uuid().or(z.string().length(24)), // Mongo _id
+  email: z.email(),
 });
 
 export type ResetTokenData = z.infer<typeof resetTokenSchema>;

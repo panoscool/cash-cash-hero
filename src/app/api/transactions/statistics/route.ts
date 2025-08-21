@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
         period: z.string().optional(),
         member: zOptionalStringArray(),
         category: zOptionalStringArray(),
-        type: zOptionalEnumArray(["income", "expense"]).default("expense"),
+        type: zOptionalEnumArray(["income", "expense"]).prefault(["expense"]),
         view: z.enum(["per_user", "per_day", "per_category", "per_type"]),
       })
       .parse(query);

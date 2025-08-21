@@ -4,8 +4,8 @@ const PASSWORD_MIN_LENGTH = 8;
 
 export const UserSchema = z.object({
   name: z.optional(z.string()),
-  email: z.optional(z.string().email()),
-  picture: z.optional(z.string().url()).nullable(),
+  email: z.optional(z.email()),
+  picture: z.optional(z.url()).nullable(),
 });
 
 export const PasswordSchema = z
@@ -25,13 +25,13 @@ export const PasswordSchema = z
       ),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords must match",
     path: ["confirmPassword"],
-  })
+      error: "Passwords must match"
+})
   .refine((data) => !data.password || data.password !== data.newPassword, {
-    message: "New password must be different from the old password",
     path: ["newPassword"],
-  });
+      error: "New password must be different from the old password"
+});
 
 export const PreferencesSchema = z.object({
   group: z.string().optional(),

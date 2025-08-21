@@ -21,7 +21,7 @@ type Constructor<T> = {
     user: string;
   };
   userInfo: {
-    schema: z.ZodSchema<T>;
+    schema: z.ZodType<T>;
     parser: (data: T) => ParsedUser;
   };
 };
@@ -37,7 +37,7 @@ export class OAuthClient<T> {
     user: string;
   };
   private readonly userInfo: {
-    schema: z.ZodSchema<T>;
+    schema: z.ZodType<T>;
     parser: (data: T) => ParsedUser;
   };
   private readonly tokenSchema = z.object({
