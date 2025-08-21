@@ -46,6 +46,6 @@ const SettlementSchema = new Schema(
 SettlementSchema.index({ group_id: 1, period: 1 }, { unique: true });
 
 const SettlementModel: Model<ISettlement> =
-  models.Settlement ?? model<ISettlement>("Settlement", SettlementSchema);
+  models.Settlement ?? model("Settlement", SettlementSchema);
 
 export default SettlementModel;

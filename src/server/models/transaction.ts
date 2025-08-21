@@ -83,6 +83,6 @@ const TransactionSchema: Schema = new Schema(
 TransactionSchema.index({ group_id: 1, date: 1 });
 
 const TransactionModel: Model<ITransaction> =
-  models.Transaction ?? model<ITransaction>("Transaction", TransactionSchema);
+  models.Transaction ?? model("Transaction", TransactionSchema);
 
 export default TransactionModel;

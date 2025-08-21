@@ -30,7 +30,6 @@ const CategorySchema: Schema = new Schema(
 // Compound index to ensure unique category names
 CategorySchema.index({ user_id: 1, name: 1, type: 1 }, { unique: true });
 
-const CategoryModel: Model<ICategory> =
-  models.Category ?? model<ICategory>("Category", CategorySchema);
+const CategoryModel: Model<ICategory> = models.Category ?? model("Category", CategorySchema);
 
 export default CategoryModel;

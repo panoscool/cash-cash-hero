@@ -121,7 +121,7 @@ export async function getGroupedTransactions(groupId: string, params: TQuery) {
       },
     },
     {
-      $sort: { date: 1 },
+      $sort: { date: -1 },
     },
   ]);
 }

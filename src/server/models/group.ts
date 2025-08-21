@@ -65,6 +65,6 @@ const GroupSchema: Schema = new Schema(
 // Compound index to ensure unique group names
 GroupSchema.index({ user_id: 1, name: 1 }, { unique: true });
 
-const GroupModel: Model<IGroup> = models.Group ?? model<IGroup>("Group", GroupSchema);
+const GroupModel: Model<IGroup> = models.Group ?? model("Group", GroupSchema);
 
 export default GroupModel;

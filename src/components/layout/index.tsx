@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppContext } from "@/context/app-context";
-import Box from "@mui/material/Box";
+import { styled } from "@mui/material/styles";
 import { FormDialog } from "../form-dialog";
 import { TransactionForm } from "../transactions/form";
 import { MainContent } from "./main-content";
@@ -10,11 +10,16 @@ import { SidebarNav } from "./sidebar/sidebar-nav";
 import { TopBar } from "./top-bar";
 import OnboardingTour from "../onboarding/tour";
 
+const Content = styled("div")(({ theme }) => ({
+  paddingTop: theme.spacing(2),
+  marginBottom: theme.spacing(3),
+}));
+
 const Layout = ({ children }: { children: React.ReactNode }) => {
   const { dialogOpen, setDialogOpen } = useAppContext();
 
   return (
-    <Box sx={{ pt: 2, mb: 3 }}>
+    <Content>
       <TopBar />
 
       <SideDrawer>
@@ -29,7 +34,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       <FormDialog open={dialogOpen} title="Add transaction" onClose={() => setDialogOpen(false)}>
         <TransactionForm />
       </FormDialog>
-    </Box>
+    </Content>
   );
 };
 
