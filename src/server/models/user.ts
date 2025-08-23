@@ -16,7 +16,7 @@ const UserSchema: Schema = new Schema(
   {
     _id: { type: String, required: true, default: () => new Types.ObjectId().toString() }, // use string instead of ObjectId
     name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, lowercase: true, trim: true, unique: true, index: true },
+    email: { type: String, required: true, lowercase: true, trim: true },
     password: { type: String, required: false, trim: true, default: null },
     picture: { type: String, required: false, default: null },
     role: { type: String, enum: ["user", "admin"], default: "user" },

@@ -88,7 +88,7 @@ export const ConfirmDialog = ({ open, onClose }: Props) => {
             disabled={disableDelete}
             onClick={handleDelete}
           >
-            Delete account
+            Delete
           </Button>
         </Box>
       </DialogContent>

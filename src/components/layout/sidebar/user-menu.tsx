@@ -104,9 +104,9 @@ const UserMenu = ({ user, onClose }: Props) => {
     setAnchorEl(event.currentTarget);
   };
 
-  const handleClose = () => {
+  const handleClose = (e: React.MouseEvent) => {
     setAnchorEl(null);
-    onClose({ type: "click" } as React.MouseEvent);
+    onClose(e);
   };
 
   return (
@@ -136,6 +136,7 @@ const UserMenu = ({ user, onClose }: Props) => {
 
       <Menu
         id="user-menu"
+        aria-label="User menu"
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
@@ -192,8 +193,8 @@ const UserMenu = ({ user, onClose }: Props) => {
           </LinkWrapper>
         </MenuItem>
         <MenuItem
-          onClick={async () => {
-            handleClose();
+          onClick={async (e) => {
+            handleClose(e);
             await signoutAction();
           }}
         >
