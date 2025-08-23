@@ -11,17 +11,17 @@ export const GroupFeaturesSchema = z
   })
   .refine((data) => !data.balance || data.incomes, {
     path: ["balance"],
-      error: "Balance cannot be enabled without incomes."
-});
+    error: "Balance cannot be enabled without incomes.",
+  });
 
 export const GroupSchema = z.object({
   name: z.string().min(3, {
-      error: "Group name is required"
-}),
+    error: "Group name is required",
+  }),
   type: z.enum(GROUP_TYPES),
   currency: z.string().min(1, {
-      error: "Currency is required"
-}),
+    error: "Currency is required",
+  }),
   description: z.string().optional(),
   active: z.boolean().prefault(true),
   features: GroupFeaturesSchema,
@@ -31,15 +31,15 @@ export const GroupMemberSchema = z.object({
   user_id: z.string().optional(),
   name: z.string().optional(),
   email: z.string().min(1, {
-      error: "Email is required"
-}),
+    error: "Email is required",
+  }),
   expense_split_percentage: z
     .string()
     .min(0, {
-        error: "Expense split percentage is required"
+      error: "Expense split percentage is required",
     })
     .max(100, {
-        error: "Expense split percentage should be 0 - 100"
+      error: "Expense split percentage should be 0 - 100",
     }),
 });
 

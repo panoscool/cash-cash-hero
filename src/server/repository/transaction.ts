@@ -55,12 +55,13 @@ export async function getAllByGroupId(userId: string, groupId: string) {
 }
 
 export async function updateCategoryInTransactions(
+  groupId: string,
   oldName: string,
   newData: { name: string; icon?: string }
 ) {
   await dbConnect();
   return await TransactionModel.updateMany(
-    { "category.name": oldName },
+    { group_id: { $eq: groupId }, "category.name": { $eq: oldName } },
     { $set: { "category.name": newData.name, "category.icon": newData.icon } }
   );
 }
@@ -133,8 +134,8 @@ export async function getExpensesByGroupIdAndPeriod(
   await dbConnect();
   return await TransactionModel.find(
     {
-      group_id: groupId,
-      type: "expense",
+      group_id: { $eq: groupId },
+      type: { $eq: "expense" },
       date: { $regex: `^${period}` },
     },
     {

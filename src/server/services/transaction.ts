@@ -207,3 +207,21 @@ export async function getTotalAmountPerUserAndPeriod(groupId: string, params?: T
 
   return data;
 }
+
+export async function updateCategoryInTransactions(
+  userId: string,
+  groupId: string,
+  oldName: string,
+  newData: { name: string; icon?: string }
+) {
+  const group = await GroupServices.getGroup(userId, groupId);
+
+  if (!group) {
+    throw notFoundError("Group not found");
+  }
+  if (!hasAccess(userId, [group.user_id])) {
+    throw forbiddenError("You are not allowed to update this group's transactions");
+  }
+
+  await Repository.updateCategoryInTransactions(groupId, oldName, newData);
+}
