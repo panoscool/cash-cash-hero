@@ -5,7 +5,7 @@ import { formatCurrency } from "@/lib/utils/format-number";
 import { Card, useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
-import { ChartTitle } from "../chart-helpers";
+import { ChartTitle } from "../comp-styles";
 import { getColorMode } from "@/lib/utils/colors";
 import { TGroup } from "@/lib/types/group";
 import { generateSeries } from "@/lib/utils/charts";

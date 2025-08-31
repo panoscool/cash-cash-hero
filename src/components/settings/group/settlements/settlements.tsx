@@ -2,7 +2,7 @@
 
 import { Empty } from "@/components/empty";
 import { InputDate } from "@/components/form-fields/input-date";
-import { useSettlement } from "@/hooks/use-service";
+import { useSettlements } from "@/hooks/use-service";
 import { TGroupExtended } from "@/lib/types/group";
 import { TSettlementExtended } from "@/lib/types/settlements";
 import { Box, Card, Chip, Typography } from "@mui/material";
@@ -25,7 +25,7 @@ const Filters = styled(Card)(({ theme }) => ({
 export function Settlements({ group }: { group: TGroupExtended }) {
   const [year, setYear] = useState<dayjs.Dayjs | null>(currentYear);
 
-  const { data: settlements, isLoading } = useSettlement<TSettlementExtended[]>({
+  const { data: settlements, isLoading } = useSettlements<TSettlementExtended[]>({
     groupId: group?.id,
     year: dayjs(year).format("YYYY-MM"),
   });
@@ -38,7 +38,8 @@ export function Settlements({ group }: { group: TGroupExtended }) {
   return (
     <Box>
       <Typography sx={{ mb: 3 }}>
-        See the status of your monthly expense settlements in one place.
+        See the status of your monthly expense settlements in one place for the{" "}
+        <strong>{group?.name}</strong> group.
       </Typography>
 
       <Filters>
@@ -79,7 +80,7 @@ export function Settlements({ group }: { group: TGroupExtended }) {
           emptyState={
             <Fragment>
               <Typography>No settlements found</Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="text.secondary" textAlign="center">
                 There are no settlements for the selected period. Try changing the filter or check
                 back later.
               </Typography>

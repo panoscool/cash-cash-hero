@@ -1,5 +1,6 @@
 "use client";
 
+import { Budget } from "@/components/dashboard/budget";
 import AmountAndCount from "@/components/dashboard/charts/amount-totals";
 import AverageCount from "@/components/dashboard/charts/average-totals";
 import CategoryTotals from "@/components/dashboard/charts/categories-totals";
@@ -43,6 +44,7 @@ export default function DashboardPage() {
       <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
         <OverallTotals group={foundGroup} filters={filters} />
       </Suspense>
+      <Budget group={foundGroup} filters={filters} />
 
       <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
         <MultiGroup group={foundGroup} filters={filters} />

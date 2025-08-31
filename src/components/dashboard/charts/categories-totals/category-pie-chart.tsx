@@ -7,7 +7,7 @@ import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
-import { ChartTitle } from "../chart-helpers";
+import { ChartTitle } from "../comp-styles";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 

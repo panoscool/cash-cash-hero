@@ -1,13 +1,11 @@
 import { TCategory } from "@/lib/types/category";
 import { EntryType, FloatRateResponse, TQuery } from "@/lib/types/common";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
-import { TSettlement } from "@/lib/types/settlements";
 import { TTransaction, TTransactionGrouped } from "@/lib/types/transaction";
 import { isBrowser } from "@/lib/utils/browser/browser-support";
 import { fetchCategories, fetchCategory } from "@/services/category";
 import { fetchCurrencyExchange } from "@/services/currency-exchange";
-import { fetchGroup, fetchGroups } from "@/services/group";
-import { fetchSettlement, fetchSettlements } from "@/services/settlements";
+import { fetchBudgets, fetchGroup, fetchGroups, fetchSettlements } from "@/services/group";
 import { fetchStatistics } from "@/services/statistics";
 import {
   fetchTransaction,
@@ -148,10 +146,16 @@ export function useTransactionsStats<T>(query: TQuery, options?: SWRConfiguratio
   };
 }
 
-export function useSettlements(groupId: string | null, period: string): TReturn<TSettlement[]> {
+export function useSettlements<T>(query: {
+  groupId: string | null;
+  year?: string;
+  period?: string;
+}): TReturn<T> {
+  const { groupId, year, period } = query;
+
   const { data, error, isLoading, isValidating, mutate } = useSWR(
-    groupId ? ["settlements", groupId, period] : null,
-    ([, id, p]) => fetchSettlements(id, { period: p })
+    groupId ? ["settlement", groupId, period, year] : null,
+    ([, id, p, y]) => fetchSettlements(id, { period: p, year: y })
   );
 
   return {
@@ -162,8 +166,7 @@ export function useSettlements(groupId: string | null, period: string): TReturn<
     mutate,
   };
 }
-
-export function useSettlement<T>(query: {
+export function useBudgets<T>(query: {
   groupId: string | null;
   year?: string;
   period?: string;
@@ -171,8 +174,8 @@ export function useSettlement<T>(query: {
   const { groupId, year, period } = query;
 
   const { data, error, isLoading, isValidating, mutate } = useSWR(
-    groupId ? ["settlement", groupId, period, year] : null,
-    ([, id, p, y]) => fetchSettlement(id, { period: p, year: y })
+    groupId ? ["budgets", groupId, year, period] : null,
+    ([, id, y, p]) => fetchBudgets(id, { year: y, period: p })
   );
 
   return {

@@ -3,7 +3,7 @@
 import { TSplitAnalysis } from "@/lib/types/dashboard";
 import { formatCurrency } from "@/lib/utils/format-number";
 import dynamic from "next/dynamic";
-import { ChartTitle } from "../chart-helpers";
+import { ChartTitle } from "../comp-styles";
 import { Card, useColorScheme } from "@mui/material";
 import { getColorMode } from "@/lib/utils/colors";
 import { TGroup } from "@/lib/types/group";

@@ -6,7 +6,6 @@ import { formatCurrency } from "@/lib/utils/format-number";
 import TrendingDownIcon from "@mui/icons-material/TrendingDownOutlined";
 import TrendingUpIcon from "@mui/icons-material/TrendingUpOutlined";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
-import SavingsIcon from "@mui/icons-material/SavingsOutlined";
 import { Box, Card, Grid } from "@mui/material";
 import Typography from "@mui/material/Typography";
 import { cloneElement, JSX } from "react";
@@ -23,7 +22,7 @@ type Props = {
 type FeatureDefinition = {
   key: keyof TGroup["features"];
   icon: JSX.Element;
-  color: "error" | "success" | "info" | "warning";
+  color: "error" | "success" | "info";
 };
 
 const FEATURES: FeatureDefinition[] = [
@@ -41,11 +40,6 @@ const FEATURES: FeatureDefinition[] = [
     key: "expenses",
     icon: <TrendingDownIcon />,
     color: "error",
-  },
-  {
-    key: "budget",
-    icon: <SavingsIcon />,
-    color: "warning",
   },
 ];
 

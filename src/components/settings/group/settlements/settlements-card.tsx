@@ -1,6 +1,5 @@
 "use client";
 
-import { Empty } from "@/components/empty";
 import { refreshData } from "@/hooks/use-service";
 import { TSettle, TSettlementExtended } from "@/lib/types/settlements";
 import { handleError } from "@/lib/utils/errors/handle-error";
@@ -33,11 +32,11 @@ export function SettlementsCard({ data, currency }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const handleClick = (period: string) => {
-    setOpen((prev) => (prev === period ? null : period));
-  };
-
   const isOpen = (period: string) => period === open;
+
+  const handleClick = (period: string) => {
+    setOpen(isOpen(period) ? null : period);
+  };
 
   const settleMember = (data: TSettle) => {
     if (!confirm(`Are you sure you want to ${data.settle ? "unsettle" : "settle"} this member?`)) {
@@ -100,25 +99,16 @@ export function SettlementsCard({ data, currency }: Props) {
             />
           </Card>
           <Collapse in={isOpen(item.period)} timeout="auto" unmountOnExit>
-            <Empty
-              showIcon
-              loading={false}
-              hasData={!!item.members.length}
-              emptyState="No settlements yet"
-              sx={{ mt: 4, mb: 4 }}
-              iconSx={{ fontSize: 52 }}
-            >
-              <CardContent>
-                <SettlementsList
-                  members={item.members}
-                  currency={currency}
-                  isPending={isPending}
-                  onSettle={(id: string, settle: boolean) =>
-                    settleMember({ settlement_id: item.id, member_ids: [id], settle })
-                  }
-                />
-              </CardContent>
-            </Empty>
+            <CardContent>
+              <SettlementsList
+                members={item.members}
+                currency={currency}
+                isPending={isPending}
+                onSettle={(id: string, settle: boolean) =>
+                  settleMember({ settlement_id: item.id, member_ids: [id], settle })
+                }
+              />
+            </CardContent>
           </Collapse>
         </Fragment>
       ))}
