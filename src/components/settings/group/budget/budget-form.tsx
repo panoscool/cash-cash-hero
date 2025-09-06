@@ -2,14 +2,18 @@
 
 import { InputDate } from "@/components/form-fields/input-date";
 import { InputField } from "@/components/form-fields/input-field";
+import { useAction } from "@/hooks/use-action";
 import { BudgetFormType, BudgetSchema, BudgetSchemaType } from "@/lib/schema/budget";
+import { createBudgetAction, updateBudgetAction } from "@/server/actions/budget";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Grid } from "@mui/material";
+import { Grid } from "@mui/material";
 import dayjs from "dayjs";
 import { Controller, useForm } from "react-hook-form";
+import { FormActions } from "./form-actions";
 
 type Props = {
   onClose: () => void;
+  budgetId?: string;
   initial?: Partial<BudgetFormType>;
 };
 
@@ -19,17 +23,27 @@ const INITIAL: BudgetFormType = {
   amount: "",
 };
 
-export function BudgetForm({ onClose, initial }: Props) {
+export function BudgetForm({ onClose, initial, budgetId }: Props) {
+  const [isPending, runAction] = useAction();
+
   const form = useForm({
     resolver: zodResolver(BudgetSchema),
     values: { ...INITIAL, ...initial },
   });
 
   const onSubmit = async (values: BudgetSchemaType) => {
-    console.log("values", values);
+    if (budgetId) {
+      runAction(updateBudgetAction, [budgetId, values], {
+        refreshKeys: ["budgets"],
+        onSuccess: onClose,
+      });
+    } else {
+      runAction(createBudgetAction, [values], {
+        refreshKeys: ["budgets"],
+        onSuccess: onClose,
+      });
+    }
   };
-
-  console.log("form errors", form.formState.errors);
 
   return (
     <Grid
@@ -75,9 +89,7 @@ export function BudgetForm({ onClose, initial }: Props) {
       </Grid>
 
       <Grid size={{ xs: 12, md: 2 }}>
-        <Button fullWidth type="submit" variant="outlined">
-          Save
-        </Button>
+        <FormActions isPending={isPending} onClose={onClose} />
       </Grid>
     </Grid>
   );

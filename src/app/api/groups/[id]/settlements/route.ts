@@ -4,8 +4,8 @@ import { getSettlement, getSettlements } from "@/server/services/settlement";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
-export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
-  const params = await props.params;
+export async function GET(request: NextRequest, ctx: RouteContext<"/api/groups/[id]/settlements">) {
+  const params = await ctx.params;
   const query = Object.fromEntries(request.nextUrl.searchParams);
 
   try {
@@ -17,8 +17,8 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
         year: z.string().optional(),
       })
       .refine((data) => data.period || data.year, {
-          error: "Either 'period' or 'year' must be provided."
-    })
+        error: "Either 'period' or 'year' must be provided.",
+      })
       .parse(query);
 
     let data;

@@ -91,7 +91,7 @@ export const AppContextProvider = ({ children, user }: TAppProvider) => {
       <SWRConfig
         value={{
           revalidateOnFocus: false,
-          shouldRetryOnError: true,
+          shouldRetryOnError: false,
         }}
       >
         <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">

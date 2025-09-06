@@ -1,6 +1,6 @@
 "use client";
 
-import { useQs } from "@/hooks/use-qs";
+import { useQS } from "@/hooks/use-qs";
 import { useCategories, useTransactions } from "@/hooks/use-service";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { isGroupExtended } from "@/lib/utils/group";
@@ -25,7 +25,7 @@ type TQuery = {
 };
 
 const TransactionsList = ({ group }: { group: TGroup | TGroupExtended | null }) => {
-  const { query } = useQs<TQuery>();
+  const { query } = useQS<TQuery>();
   const params = useParams<{ group_id: string }>();
   const [search, setSearch] = useState("");
   const [transaction, setTransaction] = useState<DialogData>();

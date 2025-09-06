@@ -1,7 +1,7 @@
 "use client";
 
 import { TabPanel, TabPanelContent } from "@/components/tab-panel";
-import { useQs } from "@/hooks/use-qs";
+import { useQS } from "@/hooks/use-qs";
 import {
   CategoryRounded,
   PersonRounded,
@@ -11,7 +11,6 @@ import {
 import { Box } from "@mui/material";
 import { alpha, styled } from "@mui/material/styles";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
 import { ProfileImage } from "./profile/profile-image/profile-image";
 import { ProfileForm } from "./profile/profile-name-email/profile-name-email";
 import { ProfilePasswordForm } from "./profile/profile-password/profile-password";
@@ -81,14 +80,13 @@ const tabs = [
 ];
 
 export default function Settings() {
-  const router = useRouter();
-  const { query, qs } = useQs();
+  const { query, url } = useQS();
 
   const value = tabs.find((tab) => tab.key === query.tab)?.value ?? 0;
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     const newTab = tabs.find((tab) => tab.value === newValue)?.key;
-    router.replace(qs({ tab: newTab }));
+    url.replace({ tab: newTab });
   };
 
   return (

@@ -29,13 +29,7 @@ export const TransactionSchema = z.object({
     icon: z.string().optional(),
   }),
   type: z.enum(ENTRY_TYPES),
-  amount: z
-    .string()
-    .min(1, "Amount is required")
-    .transform((v) => Number(v))
-    .refine((v) => !isNaN(v) && v > 0, {
-      message: "Amount must be positive",
-    }),
+  amount: z.coerce.number().positive("Amount must be positive"),
   currency: z.string().min(1, {
     error: "Currency is required",
   }),

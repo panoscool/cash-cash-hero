@@ -7,7 +7,6 @@ export const GroupFeaturesSchema = z
     expenses: z.boolean().prefault(true),
     incomes: z.boolean().prefault(false),
     balance: z.boolean().prefault(false),
-    budget: z.boolean().prefault(false),
   })
   .refine((data) => !data.balance || data.incomes, {
     path: ["balance"],
@@ -71,9 +70,5 @@ export const FEATURE_OPTIONS: Record<string, FeatureOptions> = {
   balance: {
     disabled: (watch) => !watch("features.incomes"),
     description: "Balance cannot be enabled without incomes.",
-  },
-  budget: {
-    disabled: () => true,
-    description: "This feature is coming soon!",
   },
 };

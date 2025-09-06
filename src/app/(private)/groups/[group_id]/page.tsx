@@ -5,8 +5,8 @@ export const metadata: Metadata = {
   title: "Transactions",
 };
 
-const GroupPage = ({ params }: { params: Promise<{ group_id: string }> }) => {
-  return <Transactions params={params} />;
+const GroupPage = (props: PageProps<"/groups/[group_id]">) => {
+  return <Transactions params={props.params} />;
 };
 
 export default GroupPage;

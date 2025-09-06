@@ -6,7 +6,7 @@ import { useBudgets } from "@/hooks/use-service";
 import { TBudget } from "@/lib/types/budget";
 import { TGroupExtended } from "@/lib/types/group";
 import { formatCurrency } from "@/lib/utils/format-number";
-import { AddRounded, CloseOutlined, EditOutlined } from "@mui/icons-material";
+import { AddRounded } from "@mui/icons-material";
 import {
   Avatar,
   Box,
@@ -15,13 +15,13 @@ import {
   CardContent,
   CardHeader,
   Collapse,
-  IconButton,
   Stack,
   Typography,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import dayjs from "dayjs";
 import { Fragment, useState } from "react";
+import { BudgetActions } from "./budget-actions";
 import { BudgetBreakdown } from "./budget-breakdown";
 import { BudgetForm } from "./budget-form";
 
@@ -41,6 +41,7 @@ type Props = { group: TGroupExtended };
 const monthIndex = (period: string) => dayjs(period, "YYYY-MM").month() + 1; // months are 0-indexed: Jan = 0, Aug = 7
 
 export function BudgetList({ group }: Props) {
+  const [open, setOpen] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [year, setYear] = useState<dayjs.Dayjs | null>(currentYear);
   const { data: budgets, isLoading } = useBudgets<TBudget[]>({
@@ -48,15 +49,16 @@ export function BudgetList({ group }: Props) {
     year: dayjs(year).format("YYYY-MM"),
   });
 
-  const [open, setOpen] = useState<string | null>(null);
-
   const isOpen = (period: string) => period === open;
 
   const handleClick = (period: string) => {
     setOpen(isOpen(period) ? null : period);
   };
 
-  console.log("budgets", budgets);
+  const handleClose = () => {
+    setOpen(null);
+    setShowForm(false);
+  };
 
   return (
     <Box>
@@ -95,10 +97,10 @@ export function BudgetList({ group }: Props) {
         </div>
       </Filters>
 
-      <Collapse in={!budgets?.length} timeout="auto" unmountOnExit>
+      <Collapse in={showForm || !budgets?.length} timeout="auto" unmountOnExit>
         <Empty
           showIcon
-          loading={false}
+          loading={isLoading}
           hasData={showForm}
           emptyState={
             <Fragment>
@@ -113,7 +115,7 @@ export function BudgetList({ group }: Props) {
           iconSx={{ fontSize: 52 }}
         >
           <CardContent>
-            <BudgetForm onClose={() => setOpen(null)} />
+            <BudgetForm initial={{ group_id: group?.id }} onClose={() => setShowForm(false)} />
           </CardContent>
         </Empty>
       </Collapse>
@@ -127,16 +129,19 @@ export function BudgetList({ group }: Props) {
                   {formatCurrency(item.amount, group?.currency)}
                 </Typography>
               }
-              subheader={<BudgetBreakdown />}
+              subheader={
+                <BudgetBreakdown amount={item.amount} currency={group?.currency} used={50} />
+              }
               avatar={
                 <Avatar
-                  aria-label="feedback icon"
+                  aria-label="month"
                   sx={(theme) => ({
                     width: 56,
                     height: 56,
                     color: theme.palette.text.primary,
                     bgcolor: theme.palette.grey[100],
                     ...theme.applyStyles("dark", {
+                      color: theme.palette.common.white,
                       bgcolor: theme.palette.grey[800],
                     }),
                   })}
@@ -148,19 +153,17 @@ export function BudgetList({ group }: Props) {
                 </Avatar>
               }
               action={
-                <IconButton onClick={() => handleClick(item.period)} aria-label="expand">
-                  {isOpen(item.period) ? (
-                    <CloseOutlined fontSize="small" />
-                  ) : (
-                    <EditOutlined fontSize="small" />
-                  )}
-                </IconButton>
+                <BudgetActions budgetId={item.id} onOpenEdit={() => handleClick(item.period)} />
               }
             />
           </Card>
           <Collapse in={isOpen(item.period)} timeout="auto" unmountOnExit>
             <CardContent>
-              <BudgetForm onClose={() => setOpen(null)} />
+              <BudgetForm
+                budgetId={item.id}
+                onClose={handleClose}
+                initial={{ group_id: group?.id, period: item.period, amount: item.amount }}
+              />
             </CardContent>
           </Collapse>
         </Fragment>

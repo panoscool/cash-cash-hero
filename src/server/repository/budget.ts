@@ -1,21 +1,30 @@
 import dbConnect from "@/config/db-connect";
-import BudgetModel, { IBudget } from "@/server/models/budget";
+import BudgetModel from "@/server/models/budget";
 
-export async function listByGroupAndYear(groupId: string, year: string) {
+export async function create(groupId: string, period: string, amount: number) {
+  await dbConnect();
+  return await BudgetModel.create({ group_id: groupId, period, amount });
+}
+
+export async function updateById(id: string, period: string, amount: number) {
+  await dbConnect();
+  return await BudgetModel.updateOne({ _id: { $eq: id } }, { $set: { period, amount } });
+}
+
+export async function deleteById(id: string) {
+  await dbConnect();
+  return await BudgetModel.deleteOne({ _id: { $eq: id } });
+}
+
+export async function getById(id: string) {
+  await dbConnect();
+  return await BudgetModel.findOne({ _id: { $eq: id } });
+}
+
+export async function getByGroupAndYear(groupId: string, period: string) {
   await dbConnect();
   return await BudgetModel.find({
     group_id: { $eq: groupId },
-    period: { $regex: `^${year}-` },
+    period: { $regex: new RegExp(`^${period?.replace(/-.*/, "")}`) },
   }).sort({ period: 1 });
-}
-
-export async function upsert(groupId: string, period: string, amount: number): Promise<IBudget> {
-  await dbConnect();
-  const doc = await BudgetModel.findOneAndUpdate(
-    { group_id: groupId, period },
-    { $set: { amount } },
-    { upsert: true, new: true }
-  );
-  // doc is non-null because new:true with upsert
-  return doc!;
 }

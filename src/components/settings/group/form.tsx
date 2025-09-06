@@ -25,7 +25,6 @@ const INITIAL_VALUES: GroupSchemaType = {
     expenses: true,
     incomes: false,
     balance: false,
-    budget: false,
   },
   active: true,
 };

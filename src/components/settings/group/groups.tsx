@@ -60,7 +60,13 @@ export function Groups() {
         {loadingGroup ? <Loading /> : <Settlements group={group} />}
       </FormDialog>
 
-      <FormDialog title="Budgets" maxWidth="xs" open={isOpen("budgets")} onClose={handleClose}>
+      <FormDialog
+        fullWidth
+        maxWidth="sm"
+        title="Budgets"
+        open={isOpen("budgets")}
+        onClose={handleClose}
+      >
         {loadingGroup ? <Loading /> : <BudgetList group={group} />}
       </FormDialog>
     </Card>

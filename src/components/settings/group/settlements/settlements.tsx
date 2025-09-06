@@ -71,25 +71,23 @@ export function Settlements({ group }: { group: TGroupExtended }) {
         </div>
       </Filters>
 
-      <Box sx={{ width: { md: 520 } }}>
-        <Empty
-          showIcon
-          sx={{ mt: 4, mb: 4 }}
-          loading={isLoading}
-          hasData={!!totalRecords}
-          emptyState={
-            <Fragment>
-              <Typography>No settlements found</Typography>
-              <Typography variant="body2" color="text.secondary" textAlign="center">
-                There are no settlements for the selected period. Try changing the filter or check
-                back later.
-              </Typography>
-            </Fragment>
-          }
-        >
-          <SettlementsCard data={settlements} currency={group?.currency} />
-        </Empty>
-      </Box>
+      <Empty
+        showIcon
+        sx={{ mt: 4, mb: 4 }}
+        loading={isLoading}
+        hasData={!!totalRecords}
+        emptyState={
+          <Fragment>
+            <Typography>No settlements found</Typography>
+            <Typography variant="body2" color="text.secondary" textAlign="center">
+              There are no settlements for the selected period. Try changing the filter or check
+              back later.
+            </Typography>
+          </Fragment>
+        }
+      >
+        <SettlementsCard data={settlements} currency={group?.currency} />
+      </Empty>
     </Box>
   );
 }

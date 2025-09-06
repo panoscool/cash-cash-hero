@@ -34,12 +34,12 @@ export async function getByGroupIdAndPeriod(groupId: string, period: string) {
   return await SettlementModel.findOne(query).lean();
 }
 
-export async function getByGroupIdAndYear(groupId: string, period?: string) {
+export async function getByGroupIdAndYear(groupId: string, period: string) {
   await dbConnect();
 
   const query: FilterQuery<TSettlement> = {
     group_id: { $eq: groupId },
-    ...(period && { period: { $regex: new RegExp(`^${period.replace(/-.*/, "")}`) } }),
+    period: { $regex: new RegExp(`^${period?.replace(/-.*/, "")}`) },
   };
 
   return await SettlementModel.find(query).sort({ period: -1 }).lean();
@@ -96,11 +96,7 @@ export async function updateMembersByIds(
   );
 }
 
-export async function updateAllByGroupIdAndPeriod(
-  groupId: string,
-  period: string,
-  members: SettlementWithoutId[]
-) {
+export async function upsert(groupId: string, period: string, members: SettlementWithoutId[]) {
   await dbConnect();
 
   return await SettlementModel.updateOne(

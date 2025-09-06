@@ -4,22 +4,44 @@ import * as Repository from "@/server/repository/budget";
 import * as GroupService from "@/server/services/group";
 import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
 import { hasAccess } from "@/lib/utils/user";
+import { BudgetSchemaType } from "@/lib/schema/budget";
 
-export async function listBudgets(userId: string, groupId: string, year: string) {
-  const group = await GroupService.getGroup(userId, groupId);
+export async function createBudget(userId: string, data: BudgetSchemaType) {
+  const { group_id, period, amount } = data;
+
+  const group = await GroupService.getGroup(userId, group_id);
   if (!group) throw notFoundError("Group not found");
   if (!hasAccess(userId, [group.user_id])) throw forbiddenError("Not allowed");
-  return await Repository.listByGroupAndYear(groupId, year);
+  return await Repository.create(group_id, period, amount);
 }
 
-export async function upsertBudget(
-  userId: string,
-  groupId: string,
-  period: string,
-  amount: number
-) {
+export async function updateBudget(userId: string, id: string, data: BudgetSchemaType) {
+  const foundBudget = await Repository.getById(id);
+  if (!foundBudget) throw notFoundError("Budget not found");
+
+  const group = await GroupService.getGroup(userId, foundBudget.group_id);
+  if (!group) throw notFoundError("Group not found");
+
+  if (!hasAccess(userId, [group.user_id])) throw forbiddenError("Not allowed");
+
+  return Repository.updateById(id, data.period, data.amount);
+}
+
+export async function deleteBudget(userId: string, id: string) {
+  const foundBudget = await Repository.getById(id);
+  if (!foundBudget) throw notFoundError("Budget not found");
+
+  const group = await GroupService.getGroup(userId, foundBudget.group_id);
+  if (!group) throw notFoundError("Group not found");
+
+  if (!hasAccess(userId, [group.user_id])) throw forbiddenError("Not allowed");
+
+  return Repository.deleteById(id);
+}
+
+export async function getBudgets(userId: string, groupId: string, year: string) {
   const group = await GroupService.getGroup(userId, groupId);
   if (!group) throw notFoundError("Group not found");
   if (!hasAccess(userId, [group.user_id])) throw forbiddenError("Not allowed");
-  return await Repository.upsert(groupId, period, amount);
+  return await Repository.getByGroupAndYear(groupId, year);
 }

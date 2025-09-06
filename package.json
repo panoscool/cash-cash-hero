@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "db:init": "./init-mongo-replica.sh"
+    "clear-cache": "./scripts/clear-cache.sh",
+    "db:init": "./scripts/init-mongo-replica.sh"
   },
   "dependencies": {
     "@emoji-mart/data": "^1.2.1",
@@ -48,7 +49,7 @@
     "@types/node": "^24.3.1",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.9",
-    "eslint": "^9.34.0",
+    "eslint": "^9.35.0",
     "eslint-config-next": "15.5.2",
     "typescript": "^5.9.2"
   },

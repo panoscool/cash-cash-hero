@@ -9,14 +9,14 @@ import UserTotals from "@/components/dashboard/charts/user-totals";
 import { Filters } from "@/components/dashboard/filters";
 import { OverallTotals } from "@/components/dashboard/overall-totals";
 import Loading from "@/components/loading";
-import { useQs } from "@/hooks/use-qs";
+import { useQS } from "@/hooks/use-qs";
 import { useGroups } from "@/hooks/use-service";
 import { getFiltersWithDefaults } from "@/lib/utils/filters";
 import { Container, Skeleton } from "@mui/material";
 import { Suspense } from "react";
 
 export default function DashboardPage() {
-  const { query } = useQs<Record<string, string>>();
+  const { query } = useQS<Record<string, string>>();
   const { data: groups = [], isLoading } = useGroups();
 
   const { from, to, group_id, period } = query;

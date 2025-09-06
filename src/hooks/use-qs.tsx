@@ -1,14 +1,24 @@
 import { FILTER_TYPES, PARSE_OPTIONS, STRINGIFY_OPTIONS } from "@/lib/utils/query-params";
-import { usePathname, useSearchParams } from "next/navigation";
+import type { Route } from "next";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import qs, { ParseOptions, ParsedQuery } from "query-string";
 import { useCallback, useMemo } from "react";
 
 type TQueryValue = string | number | boolean | Date | null | undefined;
 type TQueryParams = Record<string, TQueryValue | TQueryValue[]>;
-type TReturn<T> = { qs: (obj: TQueryParams) => string; query: T };
 type TParsedParams = ParsedQuery<string | number | boolean>;
 
-export function useQs<T extends TParsedParams>(types: ParseOptions["types"] = {}): TReturn<T> {
+type TReturn<T> = {
+  query: T;
+  url: {
+    build: (obj: TQueryParams) => string;
+    push: (obj: TQueryParams, options?: { scroll?: boolean }) => void;
+    replace: (obj: TQueryParams, options?: { scroll?: boolean }) => void;
+  };
+};
+
+export function useQS<T extends TParsedParams>(types: ParseOptions["types"] = {}): TReturn<T> {
+  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -21,7 +31,7 @@ export function useQs<T extends TParsedParams>(types: ParseOptions["types"] = {}
     [searchParams, types]
   );
 
-  const buildQs = useCallback(
+  const buildUrl = useCallback(
     (obj: TQueryParams) => {
       const updatedQuery: TQueryParams = { ...query };
 
@@ -47,10 +57,24 @@ export function useQs<T extends TParsedParams>(types: ParseOptions["types"] = {}
 
       const newQuery = qs.stringify(updatedQuery, { ...STRINGIFY_OPTIONS });
 
-      return `${pathname}?${newQuery}`;
+      return `${pathname}?${newQuery}` as Route;
     },
     [query, pathname, types]
   );
 
-  return { qs: buildQs, query };
+  const updateUrl = useCallback(
+    (obj: TQueryParams, options?: { scroll?: boolean }, method: "push" | "replace" = "push") => {
+      const newPath = buildUrl(obj) as Route;
+      router[method](newPath, options);
+    },
+    [buildUrl, router]
+  );
+
+  const push = (obj: TQueryParams, options?: { scroll?: boolean }) =>
+    updateUrl(obj, options, "push");
+
+  const replace = (obj: TQueryParams, options?: { scroll?: boolean }) =>
+    updateUrl(obj, options, "replace");
+
+  return { url: { build: buildUrl, push, replace }, query };
 }

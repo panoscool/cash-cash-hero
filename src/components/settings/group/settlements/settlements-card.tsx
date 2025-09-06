@@ -1,8 +1,7 @@
 "use client";
 
-import { refreshData } from "@/hooks/use-service";
+import { useAction } from "@/hooks/use-action";
 import { TSettle, TSettlementExtended } from "@/lib/types/settlements";
-import { handleError } from "@/lib/utils/errors/handle-error";
 import { areMembersSettled } from "@/lib/utils/settlement";
 import { updateSettlementsAction } from "@/server/actions/settlement";
 import { ExpandLessRounded, ExpandMoreRounded } from "@mui/icons-material";
@@ -18,8 +17,7 @@ import {
 } from "@mui/material";
 import dayjs from "dayjs";
 import Link from "next/link";
-import { enqueueSnackbar } from "notistack";
-import { Fragment, useState, useTransition } from "react";
+import { Fragment, useState } from "react";
 import { FeedbackIcon } from "./feedback-icon";
 import { SettlementsList } from "./settlements-list";
 
@@ -29,8 +27,8 @@ type Props = {
 };
 
 export function SettlementsCard({ data, currency }: Props) {
+  const [isPending, runAction] = useAction();
   const [open, setOpen] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
 
   const isOpen = (period: string) => period === open;
 
@@ -43,22 +41,7 @@ export function SettlementsCard({ data, currency }: Props) {
       return;
     }
 
-    startTransition(() => {
-      updateSettlementsAction(data)
-        .then((res) => {
-          if (res.status === "SUCCESS") {
-            refreshData(["settlements", "settlement"]);
-            enqueueSnackbar(res.message, { variant: "success" });
-          }
-          if (res.status === "ERROR") {
-            enqueueSnackbar(res.message, { variant: "error" });
-          }
-        })
-        .catch((err) => {
-          const { message } = handleError(err);
-          enqueueSnackbar(message, { variant: "error" });
-        });
-    });
+    runAction(updateSettlementsAction, [data], { refreshKeys: ["settlements", "settlement"] });
   };
 
   return (

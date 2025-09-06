@@ -36,7 +36,7 @@ export async function linkOrRegisterUserWithProvider(provider: string, oAuthUser
       UserService.updateUser(user._id, { picture });
     }
 
-    await Repository.createOrUpdate({
+    await Repository.upsert({
       provider,
       provider_account_id: id,
       user_id: user._id,
