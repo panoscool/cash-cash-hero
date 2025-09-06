@@ -5,7 +5,11 @@ import { CURRENCIES, ENTRY_TYPES } from "@/constants";
 import { useAppContext } from "@/context/app-context";
 import { useIsMobile } from "@/hooks/use-breakpoint";
 import { useCategories, useCurrencyExchange, useGroup, useGroups } from "@/hooks/use-service";
-import { TransactionSchema, TransactionSchemaType } from "@/lib/schema/transaction";
+import {
+  TransactionFormType,
+  TransactionSchema,
+  TransactionSchemaType,
+} from "@/lib/schema/transaction";
 import { TTransaction } from "@/lib/types/transaction";
 import { sortedCategories } from "@/lib/utils/category";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
@@ -44,7 +48,7 @@ import { ToggleGroup } from "../toggle-group";
 import { CurrencyExchangeTooltip } from "./currency-exchange-tooltip";
 import { useActions } from "./use-actions";
 
-const INITIAL_VALUES: TransactionSchemaType = {
+const INITIAL_VALUES: TransactionFormType = {
   user_id: "",
   group_id: "",
   type: "expense",

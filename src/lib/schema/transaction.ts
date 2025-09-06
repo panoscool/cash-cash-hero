@@ -46,3 +46,4 @@ export const TransactionSchema = z.object({
 });
 
 export type TransactionSchemaType = z.infer<typeof TransactionSchema>;
+export type TransactionFormType = z.input<typeof TransactionSchema>;

@@ -1,4 +1,4 @@
-import { TransactionSchemaType } from "@/lib/schema/transaction";
+import { TransactionFormType, TransactionSchemaType } from "@/lib/schema/transaction";
 import { TMemberExtended } from "@/lib/types/group";
 import {
   TSplitResult,
@@ -11,7 +11,7 @@ import { ITransaction } from "@/server/models/transaction";
 import { PercentageSplit } from "../types/settlements";
 import { filterBySearch, normalizeSearch, SearchFieldConfig } from "./filter-by-search";
 
-export const mapTransactionToFormValues = (transaction: TTransaction): TransactionSchemaType => ({
+export const mapTransactionToFormValues = (transaction: TTransaction): TransactionFormType => ({
   user_id: transaction.user_id,
   date: transaction.date,
   group_id: transaction.group_id,

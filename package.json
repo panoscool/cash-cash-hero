@@ -6,9 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
-    "clear-cache": "./scripts/clear-cache.sh",
-    "db:init": "./scripts/init-mongo-replica.sh"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@emoji-mart/data": "^1.2.1",
