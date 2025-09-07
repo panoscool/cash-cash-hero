@@ -12,7 +12,7 @@ import { Empty } from "../empty";
 import { FormDialog } from "../form-dialog";
 import { ExpensesSplits } from "./expenses-split";
 import { TransactionsFilters } from "./filters";
-import { TransactionForm } from "./form";
+import { TransactionForm } from "./form/form";
 import { DialogData, ListItemCard } from "./list-item-card";
 import { formatCurrency } from "@/lib/utils/format-number";
 import { normalizeSearch } from "@/lib/utils/filter-by-search";

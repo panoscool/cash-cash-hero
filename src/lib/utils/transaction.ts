@@ -1,4 +1,4 @@
-import { TransactionFormType, TransactionSchemaType } from "@/lib/schema/transaction";
+import { TransactionFormType } from "@/lib/schema/transaction";
 import { TMemberExtended } from "@/lib/types/group";
 import {
   TSplitResult,

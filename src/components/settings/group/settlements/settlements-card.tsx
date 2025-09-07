@@ -1,6 +1,6 @@
 "use client";
 
-import { useAction } from "@/hooks/use-action";
+import { useAction } from "@/hooks/use-server-action";
 import { TSettle, TSettlementExtended } from "@/lib/types/settlements";
 import { areMembersSettled } from "@/lib/utils/settlement";
 import { updateSettlementsAction } from "@/server/actions/settlement";
@@ -37,11 +37,9 @@ export function SettlementsCard({ data, currency }: Props) {
   };
 
   const settleMember = (data: TSettle) => {
-    if (!confirm(`Are you sure you want to ${data.settle ? "unsettle" : "settle"} this member?`)) {
-      return;
+    if (confirm(`Are you sure you want to ${data.settle ? "unsettle" : "settle"} this member?`)) {
+      runAction(updateSettlementsAction, [data], { refreshKeys: ["settlements", "settlement"] });
     }
-
-    runAction(updateSettlementsAction, [data], { refreshKeys: ["settlements", "settlement"] });
   };
 
   return (

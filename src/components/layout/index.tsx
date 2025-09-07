@@ -3,7 +3,7 @@
 import { useAppContext } from "@/context/app-context";
 import { styled } from "@mui/material/styles";
 import { FormDialog } from "../form-dialog";
-import { TransactionForm } from "../transactions/form";
+import { TransactionForm } from "../transactions/form/form";
 import { MainContent } from "./main-content";
 import { SideDrawer } from "./sidebar/drawer";
 import { SidebarNav } from "./sidebar/sidebar-nav";

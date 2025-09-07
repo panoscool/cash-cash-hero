@@ -2,7 +2,7 @@
 
 import { InputDate } from "@/components/form-fields/input-date";
 import { InputField } from "@/components/form-fields/input-field";
-import { useAction } from "@/hooks/use-action";
+import { useAction } from "@/hooks/use-server-action";
 import { BudgetFormType, BudgetSchema, BudgetSchemaType } from "@/lib/schema/budget";
 import { createBudgetAction, updateBudgetAction } from "@/server/actions/budget";
 import { zodResolver } from "@hookform/resolvers/zod";

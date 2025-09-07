@@ -1,7 +1,9 @@
 "use client";
 
 import { useAppContext } from "@/context/app-context";
+import { useAction } from "@/hooks/use-server-action";
 import { TGroup } from "@/lib/types/group";
+import { deleteGroupAction } from "@/server/actions/group";
 import {
   DeleteRounded,
   EditRounded,
@@ -12,7 +14,6 @@ import {
 } from "@mui/icons-material";
 import { Box, IconButton, Menu, MenuItem, Tooltip } from "@mui/material";
 import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
-import { useActions } from "./use-actions";
 
 export type TEntity = "group" | "members" | "settlements" | "budgets";
 
@@ -23,11 +24,27 @@ type Props = {
 
 export function GroupActions({ group, setDialogOpen }: Props) {
   const { user } = useAppContext();
-  const { onDeleteGroup } = useActions(() => setDialogOpen({ id: null, entity: null }));
+  const [isPending, runAction] = useAction();
   const popupState = usePopupState({ variant: "popover", popupId: "group-menu-options" });
   const isShared = group.type === "shared";
   const isOwner = group.user_id === user?.id;
   const groupId = group.id;
+
+  const handleDialogOpen = (entity: TEntity) => {
+    popupState.close();
+    setDialogOpen({ id: groupId, entity });
+  };
+
+  const handleDeleteGroup = () => {
+    popupState.close();
+    if (
+      confirm("Are you sure you want to delete this group and all the associated transactions?")
+    ) {
+      runAction(deleteGroupAction, [groupId], {
+        onSuccess: () => setDialogOpen({ id: null, entity: null }),
+      });
+    }
+  };
 
   return (
     <Box
@@ -37,19 +54,19 @@ export function GroupActions({ group, setDialogOpen }: Props) {
       {isShared && (
         <>
           <Tooltip title="Members">
-            <IconButton onClick={() => setDialogOpen({ id: groupId, entity: "members" })}>
+            <IconButton onClick={() => handleDialogOpen("members")}>
               <PeopleOutlined />
             </IconButton>
           </Tooltip>
           <Tooltip title="Settlements">
-            <IconButton onClick={() => setDialogOpen({ id: groupId, entity: "settlements" })}>
+            <IconButton onClick={() => handleDialogOpen("settlements")}>
               <RequestPageOutlined />
             </IconButton>
           </Tooltip>
         </>
       )}
       <Tooltip title="Budget">
-        <IconButton onClick={() => setDialogOpen({ id: groupId, entity: "budgets" })}>
+        <IconButton onClick={() => handleDialogOpen("budgets")}>
           <SavingsOutlined />
         </IconButton>
       </Tooltip>
@@ -74,10 +91,7 @@ export function GroupActions({ group, setDialogOpen }: Props) {
         }}
       >
         <MenuItem
-          onClick={() => {
-            popupState.close();
-            setDialogOpen({ id: groupId, entity: "group" });
-          }}
+          onClick={() => handleDialogOpen("group")}
           disabled={!isOwner}
           sx={{ display: "flex", alignItems: "center", gap: 1 }}
         >
@@ -85,11 +99,8 @@ export function GroupActions({ group, setDialogOpen }: Props) {
           Edit
         </MenuItem>
         <MenuItem
-          onClick={() => {
-            popupState.close();
-            onDeleteGroup(groupId);
-          }}
-          disabled={!isOwner}
+          onClick={handleDeleteGroup}
+          disabled={!isOwner || isPending}
           sx={{ display: "flex", alignItems: "center", gap: 1, color: "error.main" }}
         >
           <DeleteRounded fontSize="small" />

@@ -2,7 +2,7 @@ import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // typedRoutes: true, -> MUI not compatible, throws error component does not exist on type
+  // typedRoutes: true, -> Throws error on dynamic routes
   reactStrictMode: true,
   images: {
     remotePatterns: [

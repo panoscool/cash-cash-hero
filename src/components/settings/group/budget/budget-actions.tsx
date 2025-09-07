@@ -1,6 +1,6 @@
 "use client";
 
-import { useAction } from "@/hooks/use-action";
+import { useAction } from "@/hooks/use-server-action";
 import { deleteBudgetAction } from "@/server/actions/budget";
 import { DeleteRounded, EditRounded, MoreVertRounded } from "@mui/icons-material";
 import { Box, IconButton, Menu, MenuItem } from "@mui/material";
@@ -13,7 +13,7 @@ type Props = {
 
 export function BudgetActions({ budgetId, onOpenEdit }: Props) {
   const [isPending, runAction] = useAction();
-  const popupState = usePopupState({ variant: "popover", popupId: "group-menu-options" });
+  const popupState = usePopupState({ variant: "popover", popupId: "budget-menu-options" });
 
   const handleAction = (action: "edit" | "delete") => {
     popupState.close();
@@ -22,7 +22,9 @@ export function BudgetActions({ budgetId, onOpenEdit }: Props) {
         onOpenEdit();
         break;
       case "delete":
-        runAction(deleteBudgetAction, [budgetId], { refreshKeys: ["budgets"] });
+        if (confirm("Are you sure you want to delete this budget?")) {
+          runAction(deleteBudgetAction, [budgetId], { refreshKeys: ["budgets"] });
+        }
         break;
       default:
         break;

@@ -1,20 +1,12 @@
 "use client";
 
-import { CalculatorDialog } from "@/components/calculator/calculator-dialog";
 import { CURRENCIES, ENTRY_TYPES } from "@/constants";
-import { useAppContext } from "@/context/app-context";
-import { useIsMobile } from "@/hooks/use-breakpoint";
-import { useCategories, useCurrencyExchange, useGroup, useGroups } from "@/hooks/use-service";
-import {
-  TransactionFormType,
-  TransactionSchema,
-  TransactionSchemaType,
-} from "@/lib/schema/transaction";
-import { TTransaction } from "@/lib/types/transaction";
+import { TransactionFormType } from "@/lib/schema/transaction";
+import { TCategory } from "@/lib/types/category";
+import { FloatRateResponse } from "@/lib/types/common";
+import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { sortedCategories } from "@/lib/utils/category";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
-import { mapTransactionToFormValues } from "@/lib/utils/transaction";
-import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CalculateOutlined,
   CurrencyExchangeRounded,
@@ -22,7 +14,6 @@ import {
 } from "@mui/icons-material";
 import {
   Box,
-  Button,
   Card,
   Grid,
   IconButton,
@@ -34,72 +25,39 @@ import {
   Typography,
 } from "@mui/material";
 import dayjs from "dayjs";
-import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { InputAutocomplete } from "../form-fields/input-autocomplete";
+import { InputAutocomplete } from "../../form-fields/input-autocomplete";
 import {
   RenderCategory,
   RenderCurrency,
   RenderGroup,
-} from "../form-fields/input-autocomplete-render-option";
-import { InputDate } from "../form-fields/input-date";
-import { InputField } from "../form-fields/input-field";
-import { ToggleGroup } from "../toggle-group";
-import { CurrencyExchangeTooltip } from "./currency-exchange-tooltip";
-import { useActions } from "./use-actions";
+} from "../../form-fields/input-autocomplete-render-option";
+import { InputDate } from "../../form-fields/input-date";
+import { InputField } from "../../form-fields/input-field";
+import { ToggleGroup } from "../../toggle-group";
+import { CurrencyExchangeTooltip } from "../currency-exchange-tooltip";
 
-const INITIAL_VALUES: TransactionFormType = {
-  user_id: "",
-  group_id: "",
-  type: "expense",
-  date: dayjs().format("YYYY-MM-DD"),
-  category: { name: "", icon: "" },
-  amount: "",
-  currency: "AED",
-  description: "",
+export type TDialog = Record<"calculator" | "currency_exchange", boolean>;
+
+type Props = {
+  groups: TGroup[];
+  categories: TCategory[];
+  group: TGroupExtended | null;
+  exchange: FloatRateResponse[string];
+  form: ReturnType<typeof useForm<TransactionFormType>>;
+  isDialogOpen: TDialog;
+  setIsDialogOpen: React.Dispatch<React.SetStateAction<TDialog>>;
 };
 
-type Props = { transaction?: TTransaction; onClose?: () => void };
-
-export function TransactionForm({ transaction, onClose }: Props) {
-  const isMobile = useIsMobile();
-  const { user: currentUser } = useAppContext();
-  const [isCalcOpen, setIsCalcOpen] = useState(false);
-  const [isExchangeRateOpen, setIsExchangeRateOpen] = useState(false);
-  const { action, isPending, onSubmitCreate, onSubmitUpdate, onDeleteTransaction } = useActions(
-    transaction?.id,
-    onClose
-  );
-
-  const form = useForm({
-    resolver: zodResolver(TransactionSchema),
-    values: transaction
-      ? mapTransactionToFormValues(transaction)
-      : { ...INITIAL_VALUES, user_id: currentUser?.id || "" },
-  });
+export function FormFields(props: Props) {
+  const { form, group, groups, categories, exchange, isDialogOpen, setIsDialogOpen } = props;
 
   const formValues = form.watch();
 
-  const { data: groups = [] } = useGroups({ active: true });
-  const { data: categories = [] } = useCategories(formValues.type);
-  const { data: group } = useGroup(
-    { groupId: formValues.group_id || groups?.[0]?.id, extended: true },
-    (d) => form.setValue("group_id", d.id)
-  );
-  const { data: exchange } = useCurrencyExchange(formValues?.original_currency, group?.currency);
-
-  const isEditing = !!transaction?.id;
-  const isGroupShared = group?.type === "shared";
-  const isExpense = formValues.type === "expense";
-
-  const filteredCurrencies = CURRENCIES.filter((currency) => currency.value !== group?.currency);
-  const filteredTypes = ENTRY_TYPES.filter((type) => group?.features[`${type}s`]);
-  const members = group?.members?.sort(
-    (a, b) => Number(b.expense_split_percentage) - Number(a.expense_split_percentage)
-  );
-
   const onToggleExchangeRate = () => {
-    setIsExchangeRateOpen(!isExchangeRateOpen);
+    const isOpen = isDialogOpen?.currency_exchange;
+
+    setIsDialogOpen((prev) => ({ ...prev, currency_exchange: !isOpen }));
     if (!formValues.original_amount) {
       form.setValue("amount", "");
       form.setValue("original_amount", "");
@@ -107,52 +65,22 @@ export function TransactionForm({ transaction, onClose }: Props) {
     }
   };
 
-  const buildTransaction = (data: TransactionSchemaType) => {
-    const category = categories?.find((cat) => cat.name === data.category.name);
-
-    return {
-      ...data,
-      category: {
-        name: data.category.name,
-        icon: category?.icon,
-      },
-      // Ideally the conversion should be done in the backend but this is to give visibility
-      // to the user for the exchange rate
-      ...(data.original_amount &&
-        Number(data.original_amount) > 0 && {
-          original_currency: data.original_currency,
-          original_amount: data.original_amount,
-          exchange_rate: exchange.rate,
-        }),
-      // Sending the split data from the ui in case later I provide the option to the user to modify
-      // the split percentage, otherwise I can get the data inside the server directly from the group
-      ...(isGroupShared && {
-        expense_split: members?.map((m) => ({
-          user_id: m.user_id,
-          percentage: Number(m.expense_split_percentage),
-        })),
-      }),
-    };
+  const onOpenCalculator = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setIsDialogOpen((prev) => ({ ...prev, calculator: true }));
   };
 
-  const onSubmit = (data: TransactionSchemaType) => {
-    const apiData = buildTransaction(data);
-
-    if (isEditing) {
-      onSubmitUpdate(apiData);
-    } else {
-      onSubmitCreate(apiData);
-    }
-  };
+  const isGroupShared = group?.type === "shared";
+  const isExpense = formValues.type === "expense";
+  const isCurrencyExchangeOpen = isDialogOpen.currency_exchange;
+  const filteredCurrencies = CURRENCIES.filter((currency) => currency.value !== group?.currency);
+  const filteredTypes = ENTRY_TYPES.filter((type) => group?.features[`${type}s`]);
+  const members = group?.members?.sort(
+    (a, b) => Number(b.expense_split_percentage) - Number(a.expense_split_percentage)
+  );
 
   return (
-    <Grid
-      container
-      spacing={2}
-      component="form"
-      autoComplete="off"
-      onSubmit={form.handleSubmit(onSubmit)}
-    >
+    <Grid container spacing={2}>
       <Grid size={12} sx={{ mb: 2 }}>
         <Controller
           name="type"
@@ -264,17 +192,10 @@ export function TransactionForm({ transaction, onClose }: Props) {
                 error={Boolean(formState.errors.amount)}
                 slotProps={{
                   input: {
-                    readOnly: isExchangeRateOpen,
+                    readOnly: isCurrencyExchangeOpen,
                     endAdornment: (
                       <InputAdornment position="start">
-                        <IconButton
-                          type="button"
-                          edge="end"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsCalcOpen(true);
-                          }}
-                        >
+                        <IconButton type="button" edge="end" onClick={onOpenCalculator}>
                           <CalculateOutlined />
                         </IconButton>
                       </InputAdornment>
@@ -285,13 +206,15 @@ export function TransactionForm({ transaction, onClose }: Props) {
             )}
           />
           <Tooltip
-            title={isExchangeRateOpen ? undefined : "Group is required to use currency exchange"}
+            title={
+              isCurrencyExchangeOpen ? undefined : "Group is required to use currency exchange"
+            }
           >
             <div>
               <ToggleButton
                 disabled={!group?.currency}
-                selected={isExchangeRateOpen}
-                value={isExchangeRateOpen}
+                selected={isCurrencyExchangeOpen}
+                value={isCurrencyExchangeOpen}
                 onClick={onToggleExchangeRate}
               >
                 <CurrencyExchangeRounded />
@@ -301,7 +224,7 @@ export function TransactionForm({ transaction, onClose }: Props) {
         </Box>
       </Grid>
 
-      {isExchangeRateOpen && (
+      {isCurrencyExchangeOpen && (
         <Grid
           container
           size={12}
@@ -376,14 +299,7 @@ export function TransactionForm({ transaction, onClose }: Props) {
                     input: {
                       endAdornment: (
                         <InputAdornment position="start">
-                          <IconButton
-                            type="button"
-                            edge="end"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setIsCalcOpen(true);
-                            }}
-                          >
+                          <IconButton type="button" edge="end" onClick={onOpenCalculator}>
                             <CalculateOutlined />
                           </IconButton>
                         </InputAdornment>
@@ -440,46 +356,6 @@ export function TransactionForm({ transaction, onClose }: Props) {
           )}
         />
       </Grid>
-
-      <Box sx={{ display: "flex", justifyContent: "flex-end", flex: 1, gap: 1, mt: 2 }}>
-        {isEditing && (
-          <Button
-            type="button"
-            color="error"
-            variant="outlined"
-            fullWidth={isMobile}
-            disabled={isPending}
-            loading={isPending && action === "delete"}
-            onClick={onDeleteTransaction}
-          >
-            Delete
-          </Button>
-        )}
-        <Button
-          type="submit"
-          variant="contained"
-          fullWidth={isMobile}
-          disabled={isPending}
-          loading={isPending && (action === "create" || action === "update")}
-        >
-          {isEditing ? "Update" : "Create"}
-        </Button>
-      </Box>
-
-      <CalculatorDialog
-        open={isCalcOpen}
-        onClose={() => setIsCalcOpen(false)}
-        onConfirm={(amount: string | null) => {
-          if (amount) {
-            if (isExchangeRateOpen) {
-              form.setValue("amount", amount);
-            } else {
-              form.setValue("amount", amount);
-            }
-          }
-          setIsCalcOpen(false);
-        }}
-      />
     </Grid>
   );
 }

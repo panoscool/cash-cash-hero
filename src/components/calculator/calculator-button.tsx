@@ -12,15 +12,15 @@ const Button = styled(MuiButton, {
   }),
 
   ...(btn === "digit" && {
-    backgroundColor: theme.palette.grey[100],
     color: theme.palette.text.primary,
+    backgroundColor: theme.palette.grey[100],
     "&:hover": {
       backgroundColor: theme.palette.grey[200],
     },
 
     ...theme.applyStyles("dark", {
-      backgroundColor: theme.palette.grey[800],
       color: theme.palette.common.white,
+      backgroundColor: theme.palette.grey[800],
       "&:hover": {
         backgroundColor: theme.palette.grey[700],
       },
