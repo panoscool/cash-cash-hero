@@ -18,6 +18,7 @@ import { handleError } from "@/lib/utils/errors/handle-error";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { forgotPassword, resetPassword, signin, signup } from "../services/auth";
+import type { Route } from "next";
 
 export const signupAction = async (
   unsafeData: RegisterSchemaType
@@ -117,5 +118,6 @@ export async function signoutAction() {
 
 export async function oAuthSignIn(provider: OAuthProvider) {
   const oAuthClient = getOAuthClient(provider);
-  redirect(oAuthClient.createAuthUrl(await cookies()));
+  const oAuthRedirect = oAuthClient.createAuthUrl(await cookies()) as Route;
+  redirect(oAuthRedirect);
 }

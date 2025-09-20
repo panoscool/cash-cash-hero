@@ -2,6 +2,8 @@ import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // typedRoutes: true, -> Throws error on dynamic routes
+  reactStrictMode: true,
   images: {
     remotePatterns: [
       {

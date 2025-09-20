@@ -9,11 +9,13 @@ import { GroupsHeader } from "./groups-header";
 import GroupsTable from "./groups-table";
 import { MembersForm } from "./members/members-form";
 import { Settlements } from "./settlements/settlements";
+import { TEntity } from "./group-actions";
+import { BudgetList } from "./budget/budget-list";
 
 export function Groups() {
-  const [dialogOpen, setDialogOpen] = useState<{ id: string | null; form: string | null }>({
+  const [dialogOpen, setDialogOpen] = useState<{ id: string | null; entity: TEntity | null }>({
     id: null,
-    form: null,
+    entity: null,
   });
 
   const { data: groups, isLoading } = useGroups();
@@ -23,10 +25,10 @@ export function Groups() {
   });
 
   const handleClose = () => {
-    setDialogOpen({ id: null, form: null });
+    setDialogOpen({ id: null, entity: null });
   };
 
-  const isOpen = (form: string) => dialogOpen.form === form;
+  const isOpen = (entity: TEntity) => dialogOpen.entity === entity;
 
   return (
     <Card variant="outlined" sx={{ py: 4, px: 2, mb: 2 }}>
@@ -50,12 +52,22 @@ export function Groups() {
         {loadingGroup ? <Loading /> : <GroupForm group={group} onClose={handleClose} />}
       </FormDialog>
 
-      <FormDialog open={isOpen("members")} title="Members" onClose={handleClose}>
+      <FormDialog title="Members" open={isOpen("members")} onClose={handleClose}>
         {loadingGroup ? <Loading /> : <MembersForm group={group} onClose={handleClose} />}
       </FormDialog>
 
-      <FormDialog open={isOpen("settlements")} title="Settlements" onClose={handleClose}>
+      <FormDialog title="Settlements" open={isOpen("settlements")} onClose={handleClose}>
         {loadingGroup ? <Loading /> : <Settlements group={group} />}
+      </FormDialog>
+
+      <FormDialog
+        fullWidth
+        maxWidth="sm"
+        title="Budgets"
+        open={isOpen("budgets")}
+        onClose={handleClose}
+      >
+        {loadingGroup ? <Loading /> : <BudgetList group={group} />}
       </FormDialog>
     </Card>
   );

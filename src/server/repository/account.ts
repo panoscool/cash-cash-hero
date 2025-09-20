@@ -2,7 +2,7 @@ import dbConnect from "@/config/db-connect";
 import AccountModel, { IAccount } from "@/server/models/account";
 import { ClientSession } from "mongoose";
 
-export async function createOrUpdate(accountData: Partial<IAccount>) {
+export async function upsert(accountData: Partial<IAccount>) {
   const { provider, provider_account_id, user_id, picture } = accountData;
 
   await dbConnect();

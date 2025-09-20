@@ -3,11 +3,13 @@
 import { InputField } from "@/components/form-fields/input-field";
 import { InputSelect } from "@/components/form-fields/input-select";
 import { ENTRY_TYPES } from "@/constants";
+import { useAction } from "@/hooks/use-server-action";
 import { useIsMobile } from "@/hooks/use-breakpoint";
 import { CategorySchema, CategorySchemaType } from "@/lib/schema/category";
 import { TCategory } from "@/lib/types/category";
 import { mapCategoryToFormValues } from "@/lib/utils/category";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
+import { createCategoryAction, updateCategoryAction } from "@/server/actions/category";
 import data from "@emoji-mart/data";
 import Picker from "@emoji-mart/react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,7 +17,6 @@ import { Box, Button, Grid, MenuItem, Popover, Typography, useColorScheme } from
 import { styled } from "@mui/material/styles";
 import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
 import { Controller, useForm } from "react-hook-form";
-import { useActions } from "./use-actions";
 
 const Icon = styled("span")(({ theme }) => ({
   color: theme.palette.text.primary,
@@ -54,8 +55,8 @@ type Props = { category?: TCategory; onClose?: () => void };
 export function CategoryForm({ category, onClose }: Props) {
   const isMobile = useIsMobile();
   const { mode } = useColorScheme();
+  const [isPending, runAction] = useAction();
   const popupState = usePopupState({ variant: "popover", popupId: "emoji-menu" });
-  const { isPending, onSubmitCreate, onSubmitUpdate } = useActions(onClose);
 
   const form = useForm<CategorySchemaType>({
     resolver: zodResolver(CategorySchema),
@@ -66,9 +67,12 @@ export function CategoryForm({ category, onClose }: Props) {
 
   const onSubmit = (data: CategorySchemaType) => {
     if (isEditing) {
-      onSubmitUpdate(category.id, data);
+      runAction(updateCategoryAction, [category.id, data], {
+        onSuccess: onClose,
+        refreshKeys: ["categories"],
+      });
     } else {
-      onSubmitCreate(data);
+      runAction(createCategoryAction, [data], { onSuccess: onClose, refreshKeys: ["categories"] });
     }
   };
 

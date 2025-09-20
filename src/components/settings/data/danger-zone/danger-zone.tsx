@@ -7,7 +7,7 @@ const CardBox = styled(Card)(({ theme }) => ({
   paddingBlock: theme.spacing(4),
   paddingInline: theme.spacing(2),
   marginBottom: theme.spacing(2),
-  border: `1px solid ${theme.palette.error.main}`,
+  outline: `1px solid ${theme.palette.error.main}`,
 }));
 
 const Ul = styled("ul")(({ theme }) => ({

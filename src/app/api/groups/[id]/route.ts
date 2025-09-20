@@ -6,10 +6,8 @@ import { getGroup, getGroupExtended } from "@/server/services/group";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
-type Params = { id: string };
-
-export async function GET(request: NextRequest, props: { params: Promise<Params> }) {
-  const params = await props.params;
+export async function GET(request: NextRequest, ctx: RouteContext<"/api/groups/[id]">) {
+  const params = await ctx.params;
   const query = Object.fromEntries(request.nextUrl.searchParams);
 
   try {

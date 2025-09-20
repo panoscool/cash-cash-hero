@@ -1,6 +1,6 @@
 "use client";
 
-import { useQs } from "@/hooks/use-qs";
+import { useQS } from "@/hooks/use-qs";
 import { useTransactionsStats } from "@/hooks/use-service";
 import { TTransactionUserTotal } from "@/lib/types/transaction";
 import { formatCurrency } from "@/lib/utils/format-number";
@@ -13,7 +13,7 @@ import dynamic from "next/dynamic";
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 function TotalPerUser({ group }: { group: TGroup }) {
-  const { query } = useQs();
+  const { query } = useQS();
   const { mode, systemMode } = useColorScheme();
   const { data: transactions = [] } = useTransactionsStats<TTransactionUserTotal[]>(
     {

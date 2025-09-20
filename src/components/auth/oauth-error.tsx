@@ -1,10 +1,9 @@
-import { useQs } from "@/hooks/use-qs";
+import { useQS } from "@/hooks/use-qs";
 import { Alert } from "@mui/material";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 export const OAuthErrorAlert = () => {
-  const router = useRouter();
-  const { qs } = useQs();
+  const { url } = useQS();
   const searchParams = useSearchParams();
   const OAuthError = searchParams.get("OAuthError");
 
@@ -15,7 +14,7 @@ export const OAuthErrorAlert = () => {
       severity="error"
       sx={{ mb: 4 }}
       onClose={() => {
-        router.replace(qs({ OAuthError: undefined }));
+        url.replace({ OAuthError: undefined });
       }}
     >
       {OAuthError}

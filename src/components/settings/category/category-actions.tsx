@@ -1,9 +1,10 @@
 "use client";
 
+import { useAction } from "@/hooks/use-server-action";
+import { deleteCategoryAction } from "@/server/actions/category";
 import { DeleteRounded, EditRounded, MoreVertRounded } from "@mui/icons-material";
 import { Box, IconButton, Menu, MenuItem } from "@mui/material";
 import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
-import { useActions } from "./use-actions";
 
 type Props = {
   categoryId: string;
@@ -11,8 +12,22 @@ type Props = {
 };
 
 export function CategoryActions({ categoryId, setDialogOpen }: Props) {
-  const { onDeleteCategory } = useActions(() => setDialogOpen({ id: null, form: null }));
+  const [isPending, runAction] = useAction();
   const popupState = usePopupState({ variant: "popover", popupId: "category-menu-options" });
+
+  const handleDialogOpen = () => {
+    popupState.close();
+    setDialogOpen({ id: categoryId, form: "category" });
+  };
+
+  const handleDeleteCategory = () => {
+    popupState.close();
+    if (confirm("Are you sure you want to delete this category?")) {
+      runAction(deleteCategoryAction, [categoryId], {
+        onSuccess: () => setDialogOpen({ id: null, form: null }),
+      });
+    }
+  };
 
   return (
     <Box>
@@ -36,21 +51,13 @@ export function CategoryActions({ categoryId, setDialogOpen }: Props) {
           e.preventDefault();
         }}
       >
-        <MenuItem
-          onClick={() => {
-            popupState.close();
-            setDialogOpen({ id: categoryId, form: "category" });
-          }}
-          sx={{ display: "flex", alignItems: "center", gap: 1 }}
-        >
+        <MenuItem onClick={handleDialogOpen} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <EditRounded fontSize="small" />
           Edit
         </MenuItem>
         <MenuItem
-          onClick={() => {
-            popupState.close();
-            onDeleteCategory(categoryId);
-          }}
+          disabled={isPending}
+          onClick={handleDeleteCategory}
           sx={{ display: "flex", alignItems: "center", gap: 1, color: "error.main" }}
         >
           <DeleteRounded fontSize="small" />

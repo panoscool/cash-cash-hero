@@ -11,7 +11,7 @@ import { Card, MenuItem, useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { ChartFilters, ChartTitle } from "../chart-helpers";
+import { ChartFilters, ChartTitle } from "../comp-styles";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 

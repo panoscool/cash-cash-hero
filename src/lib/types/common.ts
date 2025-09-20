@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import { ENTRY_TYPES } from "../../constants";
 
 export type LooseAutocomplete<T extends string> = T | (string & NonNullable<unknown>);
@@ -5,7 +6,7 @@ export type LooseAutocomplete<T extends string> = T | (string & NonNullable<unkn
 export type ServerActionResponse = {
   status: LooseAutocomplete<"SUCCESS" | "ERROR">;
   message: string;
-  redirect?: string;
+  redirect?: Route;
   reason?: LooseAutocomplete<"rate_limited" | "otp_sent" | "invalid_otp">;
   expiresIn?: number;
 };

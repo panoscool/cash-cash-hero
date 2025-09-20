@@ -1,7 +1,7 @@
 "use client";
 
 import { ENTRY_TYPES } from "@/constants";
-import { useQs } from "@/hooks/use-qs";
+import { useQS } from "@/hooks/use-qs";
 import { TCategory } from "@/lib/types/category";
 import { TGroup, TGroupExtended } from "@/lib/types/group";
 import { getGroupedCategories, sortedCategories } from "@/lib/utils/category";
@@ -18,7 +18,6 @@ import InputAdornment from "@mui/material/InputAdornment";
 import { styled } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import dayjs from "dayjs";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Emoji } from "../emoji";
 import { InputDate } from "../form-fields/input-date";
@@ -52,8 +51,7 @@ type Filter = {
 };
 
 export function TransactionsFilters({ group, categories, search, setSearch }: Props) {
-  const router = useRouter();
-  const { query, qs } = useQs<Filter>();
+  const { query, url } = useQS<Filter>();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [filters, setFilters] = useState<Filter>({
     period: query.period ?? dayjs().format("YYYY-MM"),
@@ -83,14 +81,13 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
   };
 
   const onFiltersApply = () => {
-    router.push(
-      qs({
-        period: filters.period,
-        member: filters.member,
-        type: filters.type,
-        category: filters.category,
-      })
-    );
+    url.push({
+      period: filters.period,
+      member: filters.member,
+      type: filters.type,
+      category: filters.category,
+    });
+
     setIsDrawerOpen(false);
   };
 

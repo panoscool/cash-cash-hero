@@ -2,20 +2,18 @@
 
 import { InputField } from "@/components/form-fields/input-field";
 import { useAppContext } from "@/context/app-context";
-import { refreshData } from "@/hooks/use-service";
+import { useAction } from "@/hooks/use-server-action";
 import { GroupMemberSchemaType, GroupMembersSchema } from "@/lib/schema/group";
 import { TGroupExtended } from "@/lib/types/group";
 import { FullUser } from "@/lib/types/user";
 import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
-import { handleError } from "@/lib/utils/errors/handle-error";
 import { hasAccess } from "@/lib/utils/user";
 import { addOrUpdateGroupMembersAction } from "@/server/actions/group";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CloseRounded } from "@mui/icons-material";
 import { Alert, Box, Button, Grid, IconButton, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import { enqueueSnackbar } from "notistack";
-import { useEffect, useMemo, useTransition } from "react";
+import { useEffect, useMemo } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { PercentageFeedback } from "./percentage-feedback";
 
@@ -68,7 +66,7 @@ type Props = { group: TGroupExtended; onClose?: () => void };
 
 export function MembersForm({ group, onClose }: Props) {
   const { user: currentUser } = useAppContext();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, runAction] = useAction();
 
   const members = useMemo(
     () => getInitValues(currentUser, group?.members),
@@ -99,22 +97,9 @@ export function MembersForm({ group, onClose }: Props) {
   };
 
   const onSubmit = (data: { members: GroupMemberSchemaType[] }) => {
-    startTransition(() => {
-      addOrUpdateGroupMembersAction(group.id, data.members)
-        .then((res) => {
-          if (res.status === "SUCCESS") {
-            onClose?.();
-            refreshData(["groups", "group"]);
-            enqueueSnackbar(res.message, { variant: "success" });
-          }
-          if (res.status === "ERROR") {
-            enqueueSnackbar(res.message, { variant: "error" });
-          }
-        })
-        .catch((err) => {
-          const { message } = handleError(err);
-          enqueueSnackbar(message, { variant: "error" });
-        });
+    runAction(addOrUpdateGroupMembersAction, [group.id, data.members], {
+      refreshKeys: ["groups", "group"],
+      onSuccess: onClose,
     });
   };
 

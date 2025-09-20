@@ -1,5 +1,6 @@
 "use client";
 
+// import { Budget } from "@/components/dashboard/budget";
 import AmountAndCount from "@/components/dashboard/charts/amount-totals";
 import AverageCount from "@/components/dashboard/charts/average-totals";
 import CategoryTotals from "@/components/dashboard/charts/categories-totals";
@@ -8,14 +9,14 @@ import UserTotals from "@/components/dashboard/charts/user-totals";
 import { Filters } from "@/components/dashboard/filters";
 import { OverallTotals } from "@/components/dashboard/overall-totals";
 import Loading from "@/components/loading";
-import { useQs } from "@/hooks/use-qs";
+import { useQS } from "@/hooks/use-qs";
 import { useGroups } from "@/hooks/use-service";
 import { getFiltersWithDefaults } from "@/lib/utils/filters";
 import { Container, Skeleton } from "@mui/material";
 import { Suspense } from "react";
 
 export default function DashboardPage() {
-  const { query } = useQs<Record<string, string>>();
+  const { query } = useQS<Record<string, string>>();
   const { data: groups = [], isLoading } = useGroups();
 
   const { from, to, group_id, period } = query;
@@ -43,6 +44,10 @@ export default function DashboardPage() {
       <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
         <OverallTotals group={foundGroup} filters={filters} />
       </Suspense>
+
+      {/* <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
+        <Budget group={foundGroup} filters={filters} />
+      </Suspense> */}
 
       <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
         <MultiGroup group={foundGroup} filters={filters} />

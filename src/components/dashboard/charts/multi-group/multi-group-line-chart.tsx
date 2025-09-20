@@ -10,7 +10,7 @@ import { Card, MenuItem, useColorScheme } from "@mui/material";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { ChartFilters, ChartTitle } from "../chart-helpers";
+import { ChartFilters, ChartTitle } from "../comp-styles";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -85,7 +85,7 @@ const MultiGroupChart = ({ data = [], group }: Props) => {
             sx={{ width: 120 }}
             onChange={(e) => setMetric(e.target.value as Metric)}
           >
-            {GROUP_FEATURES.filter((opt) => opt !== "budget").map((option) => (
+            {GROUP_FEATURES.map((option) => (
               <MenuItem key={option} value={option}>
                 {option.charAt(0).toUpperCase() + option.slice(1)}
               </MenuItem>

@@ -6,15 +6,16 @@ import { InputField } from "@/components/form-fields/input-field";
 import { InputSelect } from "@/components/form-fields/input-select";
 import { InputSwitch } from "@/components/form-fields/input-switch";
 import { CURRENCIES, GROUP_FEATURES, GROUP_TYPES } from "@/constants";
+import { useAction } from "@/hooks/use-server-action";
 import { useIsMobile } from "@/hooks/use-breakpoint";
 import { FEATURE_OPTIONS, GroupSchema, GroupSchemaType } from "@/lib/schema/group";
 import { TGroup } from "@/lib/types/group";
 import { mapGroupToFormValues } from "@/lib/utils/group";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
+import { createGroupAction, updateGroupAction } from "@/server/actions/group";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Button, Grid, MenuItem, Typography } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
-import { useActions } from "./use-actions";
 
 const INITIAL_VALUES: GroupSchemaType = {
   name: "",
@@ -25,7 +26,6 @@ const INITIAL_VALUES: GroupSchemaType = {
     expenses: true,
     incomes: false,
     balance: false,
-    budget: false,
   },
   active: true,
 };
@@ -34,7 +34,7 @@ type Props = { group?: TGroup; onClose?: () => void };
 
 export function GroupForm({ group, onClose }: Props) {
   const isMobile = useIsMobile();
-  const { isPending, onSubmitCreate, onSubmitUpdate } = useActions(onClose);
+  const [isPending, runAction] = useAction();
 
   const form = useForm({
     resolver: zodResolver(GroupSchema),
@@ -45,9 +45,12 @@ export function GroupForm({ group, onClose }: Props) {
 
   const onSubmit = (data: GroupSchemaType) => {
     if (isEditing) {
-      onSubmitUpdate(group.id, data);
+      runAction(updateGroupAction, [group.id, data], {
+        onSuccess: onClose,
+        refreshKeys: ["groups", "group"],
+      });
     } else {
-      onSubmitCreate(data);
+      runAction(createGroupAction, [data], { onSuccess: onClose, refreshKeys: ["groups"] });
     }
   };
 
@@ -151,8 +154,10 @@ export function GroupForm({ group, onClose }: Props) {
       </Grid>
 
       <Grid size={12}>
-        <Typography variant="h6">Features</Typography>
-        <Typography color="text.secondary" sx={{ mb: 1 }}>
+        <Typography variant="h6" sx={{ mt: 1 }}>
+          Features
+        </Typography>
+        <Typography color="text.secondary" sx={{ mb: 2 }}>
           Choose which features to enable for this group
         </Typography>
 

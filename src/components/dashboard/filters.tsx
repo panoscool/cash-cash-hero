@@ -1,6 +1,6 @@
 "use client";
 
-import { useQs } from "@/hooks/use-qs";
+import { useQS } from "@/hooks/use-qs";
 import { TPeriod } from "@/lib/types/common";
 import { TGroup } from "@/lib/types/group";
 import { formatDate, getAvailablePeriods } from "@/lib/utils/date";
@@ -9,7 +9,6 @@ import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { Card, Grid, MenuItem, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import dayjs from "dayjs";
-import { useRouter } from "next/navigation";
 import { InputDate } from "../form-fields/input-date";
 import { InputSelect } from "../form-fields/input-select";
 
@@ -24,8 +23,7 @@ const BoxContainer = styled(Card)(({ theme }) => ({
 }));
 
 export function Filters({ groups }: { groups: TGroup[] }) {
-  const router = useRouter();
-  const { query, qs } = useQs<Record<string, string>>();
+  const { query, url } = useQS<Record<string, string>>();
 
   const { group_id, from, to, period } = getFiltersWithDefaults({
     ...query,
@@ -33,13 +31,13 @@ export function Filters({ groups }: { groups: TGroup[] }) {
   });
 
   const handleSelectChange = (input: "period" | "group_id", value: string) => {
-    router.replace(qs({ [input]: value }), { scroll: false });
+    url.replace({ [input]: value }, { scroll: false });
   };
 
   const updateQuery = (from: string, to: string, period: TPeriod) => {
     const availablePeriods = getAvailablePeriods(from, to);
     const newPeriod = adjustCurrentPeriod(period, availablePeriods);
-    router.replace(qs({ from, to, period: newPeriod }));
+    url.replace({ from, to, period: newPeriod }, { scroll: false });
   };
 
   const handleDateChange = (input: "from" | "to", date: dayjs.Dayjs | null) => {

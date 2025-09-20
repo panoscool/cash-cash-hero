@@ -1,8 +1,9 @@
 import { AddRounded } from "@mui/icons-material";
 import { Button, Stack, Typography } from "@mui/material";
+import { TEntity } from "./group-actions";
 
 type Props = {
-  setDialogOpen: (value: { id: string | null; form: string | null }) => void;
+  setDialogOpen: (value: { id: string | null; entity: TEntity | null }) => void;
 };
 
 export function GroupsHeader({ setDialogOpen }: Props) {
@@ -18,7 +19,7 @@ export function GroupsHeader({ setDialogOpen }: Props) {
       <Button
         data-tour="add-group"
         variant="outlined"
-        onClick={() => setDialogOpen({ id: null, form: "group" })}
+        onClick={() => setDialogOpen({ id: null, entity: "group" })}
         startIcon={<AddRounded />}
         sx={{ paddingBlock: "7px" }}
       >

@@ -1,7 +1,7 @@
 "use client";
 
 import { InputField } from "@/components/form-fields/input-field";
-import { useQs } from "@/hooks/use-qs";
+import { useQS } from "@/hooks/use-qs";
 import { RegisterSchema, RegisterSchemaType } from "@/lib/schema/auth";
 import { signupAction } from "@/server/actions/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,7 +19,7 @@ import { sendGAEvent } from "@next/third-parties/google";
 
 export default function SignUp() {
   const router = useRouter();
-  const { qs, query } = useQs<{ otp_sent?: boolean }>();
+  const { url, query } = useQS<{ otp_sent?: boolean }>();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<RegisterSchemaType>({
@@ -37,7 +37,7 @@ export default function SignUp() {
       signupAction(values)
         .then((data) => {
           if (data && data.reason === "otp_sent") {
-            router.replace(qs({ otp_sent: true }));
+            url.replace({ otp_sent: true });
           }
           if (data && data.redirect) {
             sendGAEvent("event", "signup", { method: "email" });

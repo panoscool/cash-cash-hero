@@ -1,6 +1,6 @@
 "use client";
 
-import { useSettlement } from "@/hooks/use-service";
+import { useSettlements } from "@/hooks/use-service";
 import { TGroupExtended } from "@/lib/types/group";
 import { TSettle, TSettlementExtended } from "@/lib/types/settlements";
 import { TTransactionGrouped } from "@/lib/types/transaction";
@@ -43,7 +43,7 @@ export function ExpensesSplits({ group }: Props) {
 
   const currentPeriod = searchParams.get("period") || dayjs().format("YYYY-MM");
 
-  const { data: settlements, mutate } = useSettlement<TSettlementExtended[]>({
+  const { data: settlements, mutate } = useSettlements<TSettlementExtended[]>({
     groupId: group_id,
     period: currentPeriod,
   });

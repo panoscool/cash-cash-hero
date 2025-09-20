@@ -6,7 +6,7 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import dayjs from "dayjs";
-import { GroupActions } from "./group-actions";
+import { GroupActions, TEntity } from "./group-actions";
 
 const headers: { key: string; label: string; align?: "left" | "right" }[] = [
   { key: "name", label: "Name", align: "left" },
@@ -19,7 +19,7 @@ const headers: { key: string; label: string; align?: "left" | "right" }[] = [
 
 type Props = {
   groups: TGroup[];
-  setDialogOpen: (dialog: { id: string | null; form: string | null }) => void;
+  setDialogOpen: (dialog: { id: string | null; entity: TEntity | null }) => void;
 };
 
 export default function GroupsTable({ groups, setDialogOpen }: Props) {

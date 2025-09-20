@@ -74,7 +74,7 @@ export async function syncSettlementMembers(groupId: string, date: string) {
   const period = dayjs(date).format("YYYY-MM");
   const expenses = await TxtRepository.getExpensesByGroupIdAndPeriod(groupId, period);
   const members = buildSettlementMembers(expenses as unknown as TExpense[]);
-  return Repository.updateAllByGroupIdAndPeriod(groupId, period, members);
+  return Repository.upsert(groupId, period, members);
 }
 
 export async function deleteSettlements(groupId: string) {
