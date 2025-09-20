@@ -154,8 +154,10 @@ export function GroupForm({ group, onClose }: Props) {
       </Grid>
 
       <Grid size={12}>
-        <Typography variant="h6">Features</Typography>
-        <Typography color="text.secondary" sx={{ mb: 1 }}>
+        <Typography variant="h6" sx={{ mt: 1 }}>
+          Features
+        </Typography>
+        <Typography color="text.secondary" sx={{ mb: 2 }}>
           Choose which features to enable for this group
         </Typography>
 

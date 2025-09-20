@@ -74,3 +74,8 @@ export const getDateFormat = (period: TPeriod): TDateFormat => {
 
   return dateFormat;
 };
+
+/** Convert YYYY-MM-DD to YYYY-MM  */
+export const dateToPeriod = (date: string) => {
+  return date.slice(0, 7);
+};

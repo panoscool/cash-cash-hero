@@ -61,8 +61,8 @@ export function TransactionForm({ transaction, onClose }: Props) {
 
   const formValues = form.watch();
 
-  const { data: groups = [] } = useGroups({ active: true });
-  const { data: categories = [] } = useCategories(formValues.type);
+  const { data: groups = [], isLoading: isGroupsLoading } = useGroups({ active: true });
+  const { data: categories = [], isLoading: isCategoriesLoading } = useCategories(formValues.type);
   const { data: group } = useGroup(getGroupOptions(formValues, groups), (d) =>
     form.setValue("group_id", d.id)
   );
@@ -149,6 +149,7 @@ export function TransactionForm({ transaction, onClose }: Props) {
         categories={categories}
         isDialogOpen={isDialogOpen}
         setIsDialogOpen={setIsDialogOpen}
+        loading={{ groups: isGroupsLoading, categories: isCategoriesLoading }}
       />
 
       <Box sx={{ display: "flex", justifyContent: "flex-end", flex: 1, gap: 1, mt: 2 }}>

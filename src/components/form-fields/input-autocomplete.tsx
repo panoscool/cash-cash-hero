@@ -1,8 +1,8 @@
 import Autocomplete, { AutocompleteProps } from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
-import { useId } from "react";
+import { Fragment, useId } from "react";
 import { InputField } from "./input-field";
-import { type TextFieldProps } from "@mui/material";
+import { CircularProgress, type TextFieldProps } from "@mui/material";
 
 type Option = { key?: string; value: string; label: string };
 
@@ -13,6 +13,7 @@ type Props<T extends Option> = {
   getOptionLabel: (option: T) => string;
   renderOptionComponent: React.ComponentType<{ option: T }>;
   inputProps?: TextFieldProps;
+  loading?: boolean;
 } & Omit<
   AutocompleteProps<T, false, boolean, false>,
   | "value"
@@ -27,10 +28,10 @@ type Props<T extends Option> = {
 export function InputAutocomplete<T extends Option>(props: Props<T>) {
   const id = useId();
 
-  const { value, options, renderOptionComponent: Component, inputProps, ...rest } = props;
+  const { value, options, loading, renderOptionComponent: Component, inputProps, ...rest } = props;
 
   const foundOption = options?.find((o) => o.value === value) ?? null;
-  const resolvedValue = typeof value === "string" ? foundOption : (value ?? null);
+  const resolvedValue = typeof value === "string" ? foundOption : value ?? null;
 
   const filterOptions = (optionValue: string, inputValue: string) => {
     return optionValue.toLowerCase().includes(inputValue.toLowerCase());
@@ -64,6 +65,15 @@ export function InputAutocomplete<T extends Option>(props: Props<T>) {
             htmlInput: {
               ...params.inputProps,
               autoComplete: "new-password", // disable autocomplete and autofill
+            },
+            input: {
+              ...params.InputProps,
+              endAdornment: (
+                <Fragment>
+                  {loading ? <CircularProgress color="inherit" size={16} /> : null}
+                  {params.InputProps.endAdornment}
+                </Fragment>
+              ),
             },
           }}
         />

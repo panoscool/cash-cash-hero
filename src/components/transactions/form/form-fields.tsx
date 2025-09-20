@@ -47,10 +47,12 @@ type Props = {
   form: ReturnType<typeof useForm<TransactionFormType>>;
   isDialogOpen: TDialog;
   setIsDialogOpen: React.Dispatch<React.SetStateAction<TDialog>>;
+  loading: { groups: boolean; categories: boolean };
 };
 
 export function FormFields(props: Props) {
-  const { form, group, groups, categories, exchange, isDialogOpen, setIsDialogOpen } = props;
+  const { form, group, groups, categories, exchange, isDialogOpen, setIsDialogOpen, loading } =
+    props;
 
   const formValues = form.watch();
 
@@ -104,6 +106,7 @@ export function FormFields(props: Props) {
             <InputAutocomplete
               disableClearable
               value={value}
+              loading={loading.groups}
               options={groups?.map((group) => ({
                 value: group.id,
                 label: group.name,
@@ -135,6 +138,7 @@ export function FormFields(props: Props) {
             <InputAutocomplete
               disableClearable
               value={value}
+              loading={loading.categories}
               options={sortedCategories(categories)?.map((category) => ({
                 key: category.icon,
                 value: category.name,

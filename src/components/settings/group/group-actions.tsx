@@ -10,7 +10,6 @@ import {
   MoreVertRounded,
   PeopleOutlined,
   RequestPageOutlined,
-  SavingsOutlined,
 } from "@mui/icons-material";
 import { Box, IconButton, Menu, MenuItem, Tooltip } from "@mui/material";
 import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
@@ -65,11 +64,11 @@ export function GroupActions({ group, setDialogOpen }: Props) {
           </Tooltip>
         </>
       )}
-      <Tooltip title="Budget">
+      {/* <Tooltip title="Budget">
         <IconButton onClick={() => handleDialogOpen("budgets")}>
           <SavingsOutlined />
         </IconButton>
-      </Tooltip>
+      </Tooltip> */}
 
       <IconButton
         edge="end"
