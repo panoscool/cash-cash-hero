@@ -136,7 +136,7 @@ export function GroupForm({ group, onClose }: Props) {
               label="Description"
               value={value}
               onChange={onChange}
-              placeholder="Add a group description..."
+              placeholder="Add description..."
               error={Boolean(formState.errors.description)}
             />
           )}

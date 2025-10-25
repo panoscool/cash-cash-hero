@@ -354,7 +354,7 @@ export function FormFields(props: Props) {
               value={value}
               label="Description"
               onChange={onChange}
-              placeholder="Description"
+              placeholder="Add description..."
               error={Boolean(formState.errors.description)}
             />
           )}
