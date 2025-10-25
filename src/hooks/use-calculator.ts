@@ -133,9 +133,28 @@ export const reducer: Reducer<State, Action> = (state, action) => {
           currentOperand: null,
         };
       }
+
       if (state.currentOperand == null) {
+        if (state.operation != null) {
+          return {
+            ...state,
+            operation: null,
+            currentOperand: state.previousOperand,
+            previousOperand: null,
+          };
+        }
+
+        if (state.previousOperand != null) {
+          if (state.previousOperand.length === 1) {
+            return { ...state, previousOperand: null };
+          }
+          const nextPrev = state.previousOperand.slice(0, -1);
+          const isValidNumber = nextPrev !== "" && !isNaN(parseFloat(nextPrev));
+          return { ...state, previousOperand: isValidNumber ? nextPrev : null };
+        }
         return state;
       }
+
       if (state.currentOperand.length === 1) {
         return { ...state, currentOperand: null };
       }
