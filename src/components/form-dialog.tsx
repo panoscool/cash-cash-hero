@@ -36,7 +36,7 @@ export function FormDialog({ children, title, open, onClose, ...rest }: DialogPr
     <Dialog fullScreen={isMobile} open={open} {...rest}>
       <DialogTitle>{title}</DialogTitle>
       <CloseDialog onClose={handleClose} />
-      <DialogContent>{children}</DialogContent>
+      <DialogContent sx={{ pt: 1 }}>{children}</DialogContent>
     </Dialog>
   );
 }

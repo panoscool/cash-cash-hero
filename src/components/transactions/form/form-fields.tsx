@@ -83,7 +83,7 @@ export function FormFields(props: Props) {
 
   return (
     <Grid container spacing={2}>
-      <Grid size={12} sx={{ mb: 2 }}>
+      <Grid size={12} sx={{ mb: 1 }}>
         <Controller
           name="type"
           control={form.control}
