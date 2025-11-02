@@ -31,7 +31,7 @@ export async function getByGroupIdAndPeriod(groupId: string, period: string) {
     period: { $eq: period },
   };
 
-  return await SettlementModel.findOne(query).lean();
+  return await SettlementModel.findOne(query);
 }
 
 export async function getByGroupIdAndYear(groupId: string, period: string) {
@@ -42,7 +42,7 @@ export async function getByGroupIdAndYear(groupId: string, period: string) {
     period: { $regex: new RegExp(`^${period?.replace(/-.*/, "")}`) },
   };
 
-  return await SettlementModel.find(query).sort({ period: -1 }).lean();
+  return await SettlementModel.find(query).sort({ period: -1 });
 }
 
 export async function updateById(

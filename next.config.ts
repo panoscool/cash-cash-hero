@@ -4,6 +4,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // typedRoutes: true, -> Throws error on dynamic routes
   reactStrictMode: true,
+  reactCompiler: true,
   images: {
     remotePatterns: [
       {
