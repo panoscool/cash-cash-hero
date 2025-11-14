@@ -3,8 +3,8 @@ import Card from "@mui/material/Card";
 import FormControl from "@mui/material/FormControl";
 import FormHelperText from "@mui/material/FormHelperText";
 import FormLabel from "@mui/material/FormLabel";
+import Switch, { type SwitchProps } from "@mui/material/Switch";
 import { styled } from "@mui/material/styles";
-import Switch, { SwitchProps } from "@mui/material/Switch";
 import { useId } from "react";
 
 const CardSwitch = styled(Card)(({ theme }) => ({
@@ -37,12 +37,22 @@ interface Props extends SwitchProps {
   helperText?: string;
 }
 
-export function InputSwitch({ label, description, helperText, error, ...props }: Props) {
+export function InputSwitch({
+  label,
+  description,
+  helperText,
+  error,
+  ...props
+}: Props) {
   const id = useId();
   const labelId = `switch-${id}-label`;
 
   return (
-    <FormControl required={props.required} disabled={props.disabled} error={error}>
+    <FormControl
+      required={props.required}
+      disabled={props.disabled}
+      error={error}
+    >
       <CardSwitch variant="outlined">
         <Box sx={{ display: "flex", flexDirection: "column" }}>
           <FormLabel htmlFor={labelId}>{label}</FormLabel>

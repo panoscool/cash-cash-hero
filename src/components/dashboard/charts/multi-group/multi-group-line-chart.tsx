@@ -1,15 +1,15 @@
 "use client";
 
-import { InputSelect } from "@/components/form-fields/input-select";
-import { GROUP_FEATURES } from "@/constants";
-import { TAmountPerGroup } from "@/lib/types/dashboard";
-import { TGroup } from "@/lib/types/group";
-import { getColorMode } from "@/lib/utils/colors";
-import { formatCurrency } from "@/lib/utils/format-number";
 import { Card, MenuItem, useColorScheme } from "@mui/material";
-import { ApexOptions } from "apexcharts";
+import type { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { InputSelect } from "@/components/form-fields/input-select";
+import { GROUP_FEATURES } from "@/constants";
+import type { TAmountPerGroup } from "@/lib/types/dashboard";
+import type { TGroup } from "@/lib/types/group";
+import { getColorMode } from "@/lib/utils/colors";
+import { formatCurrency } from "@/lib/utils/format-number";
 import { ChartFilters, ChartTitle } from "../comp-styles";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
@@ -25,7 +25,9 @@ const MultiGroupChart = ({ data = [], group }: Props) => {
   const { mode, systemMode } = useColorScheme();
   const [metric, setMetric] = useState<Metric>("expenses");
 
-  const groupNames = [...new Set(data.flatMap((d) => d.groups.map((g) => g.group_name)))];
+  const groupNames = [
+    ...new Set(data.flatMap((d) => d.groups.map((g) => g.group_name))),
+  ];
 
   const options: ApexOptions = {
     theme: {
@@ -66,7 +68,9 @@ const MultiGroupChart = ({ data = [], group }: Props) => {
       name: groupName,
       data: data.map((d) => {
         const group = d.groups.find((g) => g.group_name === groupName);
-        return group ? { x: d.period, y: group[metric] } : { x: d.period, y: 0 };
+        return group
+          ? { x: d.period, y: group[metric] }
+          : { x: d.period, y: 0 };
       }),
     })),
   };
@@ -93,7 +97,12 @@ const MultiGroupChart = ({ data = [], group }: Props) => {
           </InputSelect>
         </div>
       </ChartFilters>
-      <DynamicChart type="bar" height={350} options={options} series={options.series} />
+      <DynamicChart
+        type="bar"
+        height={350}
+        options={options}
+        series={options.series}
+      />
     </Card>
   );
 };

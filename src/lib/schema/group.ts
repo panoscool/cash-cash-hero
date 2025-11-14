@@ -1,6 +1,6 @@
-import { GROUP_TYPES } from "@/constants";
-import { type UseFormWatch } from "react-hook-form";
+import type { UseFormWatch } from "react-hook-form";
 import { z } from "zod";
+import { GROUP_TYPES } from "@/constants";
 
 export const GroupFeaturesSchema = z
   .object({

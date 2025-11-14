@@ -8,7 +8,12 @@ type CountdownArgs = {
 };
 
 export function useCountdown(args: CountdownArgs) {
-  const { duration, onComplete, interval = 1000, storageKey = "countdown" } = args;
+  const {
+    duration,
+    onComplete,
+    interval = 1000,
+    storageKey = "countdown",
+  } = args;
 
   const [timeLeft, setTimeLeft] = useState(0);
   const [isRunning, setIsRunning] = useState(false);

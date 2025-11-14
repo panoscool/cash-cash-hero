@@ -1,6 +1,7 @@
+import mongoose from "mongoose";
 import dbConnect from "@/config/db-connect";
-import { ParsedUser, RegisterSchemaType } from "@/lib/schema/auth";
-import { PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
+import type { ParsedUser, RegisterSchemaType } from "@/lib/schema/auth";
+import type { PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
 import UserModel from "@/server/models/user";
 import * as AccountRepository from "@/server/repository/account";
 import * as CategoryRepository from "@/server/repository/category";
@@ -8,7 +9,6 @@ import * as GroupRepository from "@/server/repository/group";
 import * as SettlementRepository from "@/server/repository/settlement";
 import * as TransactionRepository from "@/server/repository/transaction";
 import * as CloudinaryService from "@/server/services/cloudinary";
-import mongoose from "mongoose";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -19,7 +19,10 @@ export async function create(user: Partial<ParsedUser> | RegisterSchemaType) {
   return await UserModel.create(user);
 }
 
-export async function updateById(id: string, user: UserSchemaType | Partial<PasswordSchemaType>) {
+export async function updateById(
+  id: string,
+  user: UserSchemaType | Partial<PasswordSchemaType>,
+) {
   await dbConnect();
   return await UserModel.updateOne(GET_BY_ID(id), { $set: user });
 }
@@ -48,7 +51,7 @@ export async function getMinimalUserByEmail(email: string) {
   await dbConnect();
   return await UserModel.findOne(
     { email: { $eq: email } },
-    { _id: 1, role: 1, email: 1, picture: 1 }
+    { _id: 1, role: 1, email: 1, picture: 1 },
   );
 }
 

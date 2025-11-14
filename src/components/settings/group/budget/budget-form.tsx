@@ -1,14 +1,21 @@
 "use client";
 
-import { InputDate } from "@/components/form-fields/input-date";
-import { InputField } from "@/components/form-fields/input-field";
-import { useAction } from "@/hooks/use-server-action";
-import { BudgetFormType, BudgetSchema, BudgetSchemaType } from "@/lib/schema/budget";
-import { createBudgetAction, updateBudgetAction } from "@/server/actions/budget";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Grid } from "@mui/material";
 import dayjs from "dayjs";
 import { Controller, useForm } from "react-hook-form";
+import { InputDate } from "@/components/form-fields/input-date";
+import { InputField } from "@/components/form-fields/input-field";
+import { useAction } from "@/hooks/use-server-action";
+import {
+  type BudgetFormType,
+  BudgetSchema,
+  type BudgetSchemaType,
+} from "@/lib/schema/budget";
+import {
+  createBudgetAction,
+  updateBudgetAction,
+} from "@/server/actions/budget";
 import { FormActions } from "./form-actions";
 
 type Props = {
@@ -64,7 +71,9 @@ export function BudgetForm({ onClose, initial, budgetId }: Props) {
               onChange={(d) => onChange(dayjs(d).format("YYYY-MM"))}
               views={["year", "month"]}
               format="MMMM"
-              slotProps={{ textField: { error: Boolean(formState.errors.period) } }}
+              slotProps={{
+                textField: { error: Boolean(formState.errors.period) },
+              }}
               helperText={formState.errors.period?.message}
             />
           )}

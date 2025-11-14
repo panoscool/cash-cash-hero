@@ -1,5 +1,5 @@
 import { sendOtpEmail } from "@/server/services/mail";
-import { deleteOTP, createOTP, getOTP, getTTL, validateOTP } from "./core/otp";
+import { createOTP, deleteOTP, getOTP, getTTL, validateOTP } from "./core/otp";
 
 type OtpResult =
   | { ok: true }
@@ -10,7 +10,10 @@ type OtpResult =
       expiresIn: number;
     };
 
-export async function verifyOrSendOtp(email: string, otp?: string): Promise<OtpResult> {
+export async function verifyOrSendOtp(
+  email: string,
+  otp?: string,
+): Promise<OtpResult> {
   // If no OTP provided: generate or rate-limit
   if (!otp) {
     const existingOtp = await getOTP(email);

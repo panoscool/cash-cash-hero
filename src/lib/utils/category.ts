@@ -1,9 +1,11 @@
 import { DEFAULT_CATEGORIES } from "@/constants";
-import { CategorySchemaType } from "@/lib/schema/category";
-import { GroupedCategories, TCategory } from "@/lib/types/category";
-import { ICategory } from "@/server/models/category";
+import type { CategorySchemaType } from "@/lib/schema/category";
+import type { GroupedCategories, TCategory } from "@/lib/types/category";
+import type { ICategory } from "@/server/models/category";
 
-export const mapCategoryToFormValues = (category: TCategory): CategorySchemaType => ({
+export const mapCategoryToFormValues = (
+  category: TCategory,
+): CategorySchemaType => ({
   name: category.name,
   type: category.type,
   icon: category.icon,

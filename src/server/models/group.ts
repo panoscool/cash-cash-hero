@@ -1,6 +1,13 @@
+import {
+  type Document,
+  type Model,
+  model,
+  models,
+  Schema,
+  Types,
+} from "mongoose";
 import { GROUP_TYPES } from "@/constants";
-import { GroupType } from "@/lib/types/group";
-import { Document, model, Model, models, Schema, Types } from "mongoose";
+import type { GroupType } from "@/lib/types/group";
 
 export interface IMember {
   user_id: string;
@@ -29,9 +36,18 @@ export interface IGroup extends Document<string> {
 
 const GroupSchema: Schema = new Schema(
   {
-    _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
+    _id: {
+      type: String,
+      required: true,
+      default: () => new Types.ObjectId().toString(),
+    },
     user_id: { type: String, required: true },
-    type: { type: String, required: true, enum: GROUP_TYPES, default: "personal" },
+    type: {
+      type: String,
+      required: true,
+      enum: GROUP_TYPES,
+      default: "personal",
+    },
     name: { type: String, required: true, trim: true, lowercase: true },
     currency: { type: String, required: false, default: "EUR" },
     description: { type: String, required: false },
@@ -59,7 +75,7 @@ const GroupSchema: Schema = new Schema(
       createdAt: "created_at",
       updatedAt: "updated_at",
     },
-  }
+  },
 );
 
 // Compound index to ensure unique group names

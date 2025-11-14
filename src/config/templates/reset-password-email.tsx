@@ -98,7 +98,8 @@ export const ResetPasswordEmail = ({ resetUrl }: Props) => (
                   marginTop: 16,
                 }}
               >
-                We received a request to reset your password. Click the button below to continue.
+                We received a request to reset your password. Click the button
+                below to continue.
               </p>
 
               <table
@@ -183,7 +184,8 @@ export const ResetPasswordEmail = ({ resetUrl }: Props) => (
                   marginTop: 16,
                 }}
               >
-                If you didn&#x27;t request the password reset, you can safely ignore this email.
+                If you didn&#x27;t request the password reset, you can safely
+                ignore this email.
               </p>
 
               <p

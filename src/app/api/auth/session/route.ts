@@ -1,5 +1,5 @@
-import { updateUserSessionExpiration } from "@/lib/auth/core/session/update-session-expiration";
 import { type NextRequest, NextResponse } from "next/server";
+import { updateUserSessionExpiration } from "@/lib/auth/core/session/update-session-expiration";
 
 export async function POST(request: NextRequest) {
   const sessionId = request.cookies.get("session-id")?.value;
@@ -11,7 +11,8 @@ export async function POST(request: NextRequest) {
   try {
     await updateUserSessionExpiration({
       get: (key) => request.cookies.get(key),
-      set: (key, value, options) => request.cookies.set({ name: key, value, ...options }),
+      set: (key, value, options) =>
+        request.cookies.set({ name: key, value, ...options }),
     });
 
     return new NextResponse(null, { status: 204 });

@@ -1,5 +1,5 @@
-import Transactions from "@/components/transactions/transactions";
 import type { Metadata } from "next";
+import Transactions from "@/components/transactions/transactions";
 
 export const metadata: Metadata = {
   title: "Transactions",

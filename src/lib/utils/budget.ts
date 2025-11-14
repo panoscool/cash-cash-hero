@@ -1,5 +1,5 @@
-import { IBudget } from "@/server/models/budget";
-import { TBudget } from "../types/budget";
+import type { IBudget } from "@/server/models/budget";
+import type { TBudget } from "../types/budget";
 
 export const mapBudgetForResponse = (budget: IBudget): TBudget => ({
   id: budget._id,

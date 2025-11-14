@@ -1,14 +1,14 @@
 "use client";
 
-import { useAppContext } from "@/context/app-context";
 import { styled } from "@mui/material/styles";
+import { useAppContext } from "@/context/app-context";
 import { FormDialog } from "../form-dialog";
+import OnboardingTour from "../onboarding/tour";
 import { TransactionForm } from "../transactions/form/form";
 import { MainContent } from "./main-content";
 import { SideDrawer } from "./sidebar/drawer";
 import { SidebarNav } from "./sidebar/sidebar-nav";
 import { TopBar } from "./top-bar";
-import OnboardingTour from "../onboarding/tour";
 
 const Content = styled("div")(({ theme }) => ({
   paddingTop: theme.spacing(2),
@@ -31,7 +31,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       {/* Onboarding tour mounts globally for private area */}
       <OnboardingTour />
 
-      <FormDialog open={dialogOpen} title="Add transaction" onClose={() => setDialogOpen(false)}>
+      <FormDialog
+        open={dialogOpen}
+        title="Add transaction"
+        onClose={() => setDialogOpen(false)}
+      >
         <TransactionForm />
       </FormDialog>
     </Content>

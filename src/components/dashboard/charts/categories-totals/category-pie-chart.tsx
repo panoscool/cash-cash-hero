@@ -1,12 +1,12 @@
 "use client";
 
-import { TAmountCategory } from "@/lib/types/dashboard";
+import { useColorScheme } from "@mui/material";
+import type { ApexOptions } from "apexcharts";
+import dynamic from "next/dynamic";
+import type { TAmountCategory } from "@/lib/types/dashboard";
 import { getColorMode, stringToColorHEX } from "@/lib/utils/colors";
 import { formatCurrency } from "@/lib/utils/format-number";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
-import { useColorScheme } from "@mui/material";
-import { ApexOptions } from "apexcharts";
-import dynamic from "next/dynamic";
 import { ChartTitle } from "../comp-styles";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
@@ -64,7 +64,12 @@ const CategoryPieChart = ({ data, currency }: Props) => {
         subtitle="Total expenses per category"
         filters="group, date range"
       />
-      <DynamicChart type="pie" height={280} options={options} series={options.series} />
+      <DynamicChart
+        type="pie"
+        height={280}
+        options={options}
+        series={options.series}
+      />
     </div>
   );
 };

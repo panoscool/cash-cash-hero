@@ -1,12 +1,5 @@
 "use client";
 
-import { ENTRY_TYPES } from "@/constants";
-import { useQS } from "@/hooks/use-qs";
-import { TCategory } from "@/lib/types/category";
-import { TGroup, TGroupExtended } from "@/lib/types/group";
-import { getGroupedCategories, sortedCategories } from "@/lib/utils/category";
-import { isGroupExtended } from "@/lib/utils/group";
-import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { FilterListRounded, SearchRounded } from "@mui/icons-material";
 import { Drawer } from "@mui/material";
 import Box from "@mui/material/Box";
@@ -19,6 +12,13 @@ import { styled } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import dayjs from "dayjs";
 import { useState } from "react";
+import { ENTRY_TYPES } from "@/constants";
+import { useQS } from "@/hooks/use-qs";
+import type { TCategory } from "@/lib/types/category";
+import type { TGroup, TGroupExtended } from "@/lib/types/group";
+import { getGroupedCategories, sortedCategories } from "@/lib/utils/category";
+import { isGroupExtended } from "@/lib/utils/group";
+import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { Emoji } from "../emoji";
 import { InputDate } from "../form-fields/input-date";
 import { InputField } from "../form-fields/input-field";
@@ -50,7 +50,12 @@ type Filter = {
   category: string[];
 };
 
-export function TransactionsFilters({ group, categories, search, setSearch }: Props) {
+export function TransactionsFilters({
+  group,
+  categories,
+  search,
+  setSearch,
+}: Props) {
   const { query, url } = useQS<Filter>();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [filters, setFilters] = useState<Filter>({
@@ -124,7 +129,11 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
         </Button>
       </Box>
 
-      <Drawer anchor="right" open={isDrawerOpen} onClose={() => setIsDrawerOpen(false)}>
+      <Drawer
+        anchor="right"
+        open={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+      >
         <DrawerContent>
           <Typography variant="h6" fontWeight="bold" pb={2}>
             Filters
@@ -138,7 +147,9 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
               maxDate={dayjs()}
               views={["year", "month"]}
               value={dayjs(filters.period)}
-              onChange={(date) => onFiltersChange("period", dayjs(date).format("YYYY-MM"))}
+              onChange={(date) =>
+                onFiltersChange("period", dayjs(date).format("YYYY-MM"))
+              }
             />
 
             {shouldShowMembers && (
@@ -178,20 +189,27 @@ export function TransactionsFilters({ group, categories, search, setSearch }: Pr
             <Typography pt={shouldShowTypes ? 2 : 3}>Categories</Typography>
             <FormGroup>
               {ENTRY_TYPES.map((type) => {
-                return sortedCategories(groupedCategories[type])?.map((category) => (
-                  <FormControlLabel
-                    key={`category-${category.id}`}
-                    control={<Checkbox />}
-                    checked={filters.category.includes(category.name)}
-                    onChange={() => onFiltersChange("category", category.name)}
-                    label={
-                      <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                        <Emoji symbol={category.icon} sx={{ fontSize: 20 }} />
-                        <span>{capitalizeFirstLetter(category.name)}</span>
-                      </Box>
-                    }
-                  />
-                ));
+                return sortedCategories(groupedCategories[type])?.map(
+                  (category) => (
+                    <FormControlLabel
+                      key={`category-${category.id}`}
+                      control={<Checkbox />}
+                      checked={filters.category.includes(category.name)}
+                      onChange={() =>
+                        onFiltersChange("category", category.name)
+                      }
+                      label={
+                        <Box
+                          component="span"
+                          sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                        >
+                          <Emoji symbol={category.icon} sx={{ fontSize: 20 }} />
+                          <span>{capitalizeFirstLetter(category.name)}</span>
+                        </Box>
+                      }
+                    />
+                  ),
+                );
               })}
             </FormGroup>
           </Box>

@@ -1,5 +1,5 @@
-import { Typography, Tooltip, TypographyProps } from "@mui/material";
-import { useRef, useState, useEffect } from "react";
+import { Tooltip, Typography, type TypographyProps } from "@mui/material";
+import { useEffect, useRef, useState } from "react";
 
 type Props = TypographyProps & {
   text: string;

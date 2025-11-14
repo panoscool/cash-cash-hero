@@ -1,4 +1,4 @@
-import { GroupMemberSchemaType } from "@/lib/schema/group";
+import type { GroupMemberSchemaType } from "@/lib/schema/group";
 
 type ValidationResult = {
   isValid: boolean;
@@ -7,11 +7,12 @@ type ValidationResult = {
 
 export const validateTotalPercentage = (
   members: GroupMemberSchemaType[],
-  tolerance = 0.01
+  tolerance = 0.01,
 ): ValidationResult => {
   const totalPercentage = members.reduce(
-    (acc, { expense_split_percentage }) => acc + (Number(expense_split_percentage) || 0),
-    0
+    (acc, { expense_split_percentage }) =>
+      acc + (Number(expense_split_percentage) || 0),
+    0,
   );
 
   const difference = totalPercentage - 100;

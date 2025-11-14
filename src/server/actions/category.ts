@@ -1,13 +1,13 @@
 "use server";
 
 import { requireUser } from "@/lib/data/require-user";
-import { CategorySchema, CategorySchemaType } from "@/lib/schema/category";
-import { ServerActionResponse } from "@/lib/types/common";
+import { CategorySchema, type CategorySchemaType } from "@/lib/schema/category";
+import type { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import * as CategoryServices from "@/server/services/category";
 
 export async function createCategoryAction(
-  values: CategorySchemaType
+  values: CategorySchemaType,
 ): Promise<ServerActionResponse> {
   const { success, data } = CategorySchema.safeParse(values);
 
@@ -28,7 +28,7 @@ export async function createCategoryAction(
 
 export async function updateCategoryAction(
   id: string,
-  values: CategorySchemaType
+  values: CategorySchemaType,
 ): Promise<ServerActionResponse> {
   const { success, data } = CategorySchema.safeParse(values);
 
@@ -47,7 +47,9 @@ export async function updateCategoryAction(
   }
 }
 
-export async function deleteCategoryAction(id: string): Promise<ServerActionResponse> {
+export async function deleteCategoryAction(
+  id: string,
+): Promise<ServerActionResponse> {
   if (!id) {
     return { status: "ERROR", message: "Category ID is required" };
   }

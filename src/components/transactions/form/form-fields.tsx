@@ -1,12 +1,5 @@
 "use client";
 
-import { CURRENCIES, ENTRY_TYPES } from "@/constants";
-import { TransactionFormType } from "@/lib/schema/transaction";
-import { TCategory } from "@/lib/types/category";
-import { FloatRateResponse } from "@/lib/types/common";
-import { TGroup, TGroupExtended } from "@/lib/types/group";
-import { sortedCategories } from "@/lib/utils/category";
-import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import {
   CalculateOutlined,
   CurrencyExchangeRounded,
@@ -25,7 +18,14 @@ import {
   Typography,
 } from "@mui/material";
 import dayjs from "dayjs";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, type useForm } from "react-hook-form";
+import { CURRENCIES, ENTRY_TYPES } from "@/constants";
+import type { TransactionFormType } from "@/lib/schema/transaction";
+import type { TCategory } from "@/lib/types/category";
+import type { FloatRateResponse } from "@/lib/types/common";
+import type { TGroup, TGroupExtended } from "@/lib/types/group";
+import { sortedCategories } from "@/lib/utils/category";
+import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { InputAutocomplete } from "../../form-fields/input-autocomplete";
 import {
   RenderCategory,
@@ -51,8 +51,16 @@ type Props = {
 };
 
 export function FormFields(props: Props) {
-  const { form, group, groups, categories, exchange, isDialogOpen, setIsDialogOpen, loading } =
-    props;
+  const {
+    form,
+    group,
+    groups,
+    categories,
+    exchange,
+    isDialogOpen,
+    setIsDialogOpen,
+    loading,
+  } = props;
 
   const formValues = form.watch();
 
@@ -75,10 +83,15 @@ export function FormFields(props: Props) {
   const isGroupShared = group?.type === "shared";
   const isExpense = formValues.type === "expense";
   const isCurrencyExchangeOpen = isDialogOpen.currency_exchange;
-  const filteredCurrencies = CURRENCIES.filter((currency) => currency.value !== group?.currency);
-  const filteredTypes = ENTRY_TYPES.filter((type) => group?.features[`${type}s`]);
+  const filteredCurrencies = CURRENCIES.filter(
+    (currency) => currency.value !== group?.currency,
+  );
+  const filteredTypes = ENTRY_TYPES.filter(
+    (type) => group?.features[`${type}s`],
+  );
   const members = group?.members?.sort(
-    (a, b) => Number(b.expense_split_percentage) - Number(a.expense_split_percentage)
+    (a, b) =>
+      Number(b.expense_split_percentage) - Number(a.expense_split_percentage),
   );
 
   return (
@@ -92,7 +105,10 @@ export function FormFields(props: Props) {
               exclusive
               value={value}
               onChange={onChange}
-              options={filteredTypes.map((type) => ({ value: type, label: type }))}
+              options={filteredTypes.map((type) => ({
+                value: type,
+                label: type,
+              }))}
             />
           )}
         />
@@ -124,7 +140,9 @@ export function FormFields(props: Props) {
                 }
                 onChange(newValue?.value);
               }}
-              renderOptionComponent={({ option }) => <RenderGroup option={option} />}
+              renderOptionComponent={({ option }) => (
+                <RenderGroup option={option} />
+              )}
             />
           )}
         />
@@ -149,9 +167,13 @@ export function FormFields(props: Props) {
                 placeholder: "Select a category",
                 error: Boolean(formState.errors.category),
               }}
-              getOptionLabel={(option) => `${option.key}  ${capitalizeFirstLetter(option.label)}`}
+              getOptionLabel={(option) =>
+                `${option.key}  ${capitalizeFirstLetter(option.label)}`
+              }
               onChange={(_, newValue) => onChange(newValue?.value)}
-              renderOptionComponent={({ option }) => <RenderCategory option={option} />}
+              renderOptionComponent={({ option }) => (
+                <RenderCategory option={option} />
+              )}
             />
           )}
         />
@@ -199,7 +221,11 @@ export function FormFields(props: Props) {
                     readOnly: isCurrencyExchangeOpen,
                     endAdornment: (
                       <InputAdornment position="start">
-                        <IconButton type="button" edge="end" onClick={onOpenCalculator}>
+                        <IconButton
+                          type="button"
+                          edge="end"
+                          onClick={onOpenCalculator}
+                        >
                           <CalculateOutlined />
                         </IconButton>
                       </InputAdornment>
@@ -211,7 +237,9 @@ export function FormFields(props: Props) {
           />
           <Tooltip
             title={
-              isCurrencyExchangeOpen ? undefined : "Group is required to use currency exchange"
+              isCurrencyExchangeOpen
+                ? undefined
+                : "Group is required to use currency exchange"
             }
           >
             <div>
@@ -245,7 +273,10 @@ export function FormFields(props: Props) {
           })}
         >
           <Grid size={12}>
-            <Typography fontWeight="bold" sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Typography
+              fontWeight="bold"
+              sx={{ display: "flex", alignItems: "center", gap: 1 }}
+            >
               Currency exchange
               <Tooltip
                 title={
@@ -275,11 +306,15 @@ export function FormFields(props: Props) {
                   }}
                   getOptionLabel={(option) => option.value}
                   onChange={(_, newValue) => onChange(newValue?.value)}
-                  renderOptionComponent={({ option }) => <RenderCurrency option={option} />}
+                  renderOptionComponent={({ option }) => (
+                    <RenderCurrency option={option} />
+                  )}
                 />
               )}
             />
-            <Typography variant="caption">exchange to: {group?.currency || "-"}</Typography>
+            <Typography variant="caption">
+              exchange to: {group?.currency || "-"}
+            </Typography>
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <Controller
@@ -294,8 +329,12 @@ export function FormFields(props: Props) {
                   onChange={(e) => {
                     onChange(e.target.value);
                     if (!isNaN(Number(e.target.value))) {
-                      const convertedAmount = exchange.rate * Number(e.target.value);
-                      form.setValue("amount", convertedAmount.toFixed(2).toString());
+                      const convertedAmount =
+                        exchange.rate * Number(e.target.value);
+                      form.setValue(
+                        "amount",
+                        convertedAmount.toFixed(2).toString(),
+                      );
                     }
                   }}
                   error={Boolean(formState.errors.original_amount)}
@@ -303,7 +342,11 @@ export function FormFields(props: Props) {
                     input: {
                       endAdornment: (
                         <InputAdornment position="start">
-                          <IconButton type="button" edge="end" onClick={onOpenCalculator}>
+                          <IconButton
+                            type="button"
+                            edge="end"
+                            onClick={onOpenCalculator}
+                          >
                             <CalculateOutlined />
                           </IconButton>
                         </InputAdornment>
@@ -326,7 +369,11 @@ export function FormFields(props: Props) {
             name="user_id"
             control={form.control}
             render={({ field: { onChange, value }, formState }) => (
-              <Select value={value} onChange={onChange} error={Boolean(formState.errors.user_id)}>
+              <Select
+                value={value}
+                onChange={onChange}
+                error={Boolean(formState.errors.user_id)}
+              >
                 {members?.map((member) => (
                   <MenuItem key={member.user_id} value={member.user_id}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>

@@ -19,7 +19,8 @@ export const UpdateTransactions = () => {
           Update transactions
         </Typography>
         <Typography mb={3}>
-          Select the group and replace the old category with a new one for all transactions.
+          Select the group and replace the old category with a new one for all
+          transactions.
         </Typography>
       </div>
 

@@ -1,9 +1,5 @@
 "use client";
 
-import { useAppContext } from "@/context/app-context";
-import { useAction } from "@/hooks/use-server-action";
-import { TGroup } from "@/lib/types/group";
-import { deleteGroupAction } from "@/server/actions/group";
 import {
   DeleteRounded,
   EditRounded,
@@ -12,19 +8,33 @@ import {
   RequestPageOutlined,
 } from "@mui/icons-material";
 import { Box, IconButton, Menu, MenuItem, Tooltip } from "@mui/material";
-import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
+import {
+  bindMenu,
+  bindTrigger,
+  usePopupState,
+} from "material-ui-popup-state/hooks";
+import { useAppContext } from "@/context/app-context";
+import { useAction } from "@/hooks/use-server-action";
+import type { TGroup } from "@/lib/types/group";
+import { deleteGroupAction } from "@/server/actions/group";
 
 export type TEntity = "group" | "members" | "settlements" | "budgets";
 
 type Props = {
   group: TGroup;
-  setDialogOpen: (dialog: { id: string | null; entity: TEntity | null }) => void;
+  setDialogOpen: (dialog: {
+    id: string | null;
+    entity: TEntity | null;
+  }) => void;
 };
 
 export function GroupActions({ group, setDialogOpen }: Props) {
   const { user } = useAppContext();
   const [isPending, runAction] = useAction();
-  const popupState = usePopupState({ variant: "popover", popupId: "group-menu-options" });
+  const popupState = usePopupState({
+    variant: "popover",
+    popupId: "group-menu-options",
+  });
   const isShared = group.type === "shared";
   const isOwner = group.user_id === user?.id;
   const groupId = group.id;
@@ -37,7 +47,9 @@ export function GroupActions({ group, setDialogOpen }: Props) {
   const handleDeleteGroup = () => {
     popupState.close();
     if (
-      confirm("Are you sure you want to delete this group and all the associated transactions?")
+      confirm(
+        "Are you sure you want to delete this group and all the associated transactions?",
+      )
     ) {
       runAction(deleteGroupAction, [groupId], {
         onSuccess: () => setDialogOpen({ id: null, entity: null }),
@@ -100,7 +112,12 @@ export function GroupActions({ group, setDialogOpen }: Props) {
         <MenuItem
           onClick={handleDeleteGroup}
           disabled={!isOwner || isPending}
-          sx={{ display: "flex", alignItems: "center", gap: 1, color: "error.main" }}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            color: "error.main",
+          }}
         >
           <DeleteRounded fontSize="small" />
           Delete

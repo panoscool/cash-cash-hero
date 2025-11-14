@@ -1,11 +1,11 @@
-import { PasswordSchemaType } from "@/lib/schema/user";
-import { updateUserPasswordAction } from "@/server/actions/user";
 import { Card, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { PasswordForm } from "./form";
 import { enqueueSnackbar } from "notistack";
+import { useTransition } from "react";
+import type { PasswordSchemaType } from "@/lib/schema/user";
 import { handleError } from "@/lib/utils/errors/handle-error";
+import { updateUserPasswordAction } from "@/server/actions/user";
+import { PasswordForm } from "./form";
 
 export function ProfilePasswordForm() {
   const router = useRouter();
@@ -35,7 +35,9 @@ export function ProfilePasswordForm() {
       <Typography variant="h5" fontWeight="bold">
         Password
       </Typography>
-      <Typography mb={2}>Change your password to keep your account secure.</Typography>
+      <Typography mb={2}>
+        Change your password to keep your account secure.
+      </Typography>
 
       <PasswordForm isPending={isPending} onUpdate={onSubmit} />
     </Card>

@@ -1,8 +1,8 @@
 "use client";
 
-import { Action, Actions, ActionType } from "@/lib/types/calculator";
-import MuiButton, { ButtonProps } from "@mui/material/Button";
+import MuiButton, { type ButtonProps } from "@mui/material/Button";
 import { styled } from "@mui/material/styles";
+import { type Action, Actions, type ActionType } from "@/lib/types/calculator";
 
 const Button = styled(MuiButton, {
   shouldForwardProp: (prop) => prop !== "span" && prop !== "btn",
@@ -36,8 +36,14 @@ type Props = ButtonProps & {
 };
 
 const actionPayloadType = {
-  digit: (value: string) => ({ type: Actions.ADD_DIGIT, payload: { digit: value } }),
-  operation: (value: string) => ({ type: Actions.OPERATION, payload: { operation: value } }),
+  digit: (value: string) => ({
+    type: Actions.ADD_DIGIT,
+    payload: { digit: value },
+  }),
+  operation: (value: string) => ({
+    type: Actions.OPERATION,
+    payload: { operation: value },
+  }),
   percent: () => ({ type: Actions.PERCENT }),
   toggle: () => ({ type: Actions.TOGGLE_SIGN }),
   evaluate: () => ({ type: Actions.EVALUATE }),
@@ -45,7 +51,13 @@ const actionPayloadType = {
   clear: () => ({ type: Actions.CLEAR }),
 } satisfies Record<ActionType, (value: string) => Action>;
 
-export const CalculatorButton = ({ dispatch, value, btn, span, ...rest }: Props) => {
+export const CalculatorButton = ({
+  dispatch,
+  value,
+  btn,
+  span,
+  ...rest
+}: Props) => {
   const handleClick = () => {
     dispatch(actionPayloadType[btn](value));
   };

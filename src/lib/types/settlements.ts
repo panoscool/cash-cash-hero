@@ -1,5 +1,5 @@
-import { TMemberExtended } from "./group";
-import { TExpense, TTransactionGrouped } from "./transaction";
+import type { TMemberExtended } from "./group";
+import type { TExpense, TTransactionGrouped } from "./transaction";
 
 export type SplitStrategy = "percentage" | "fixed_amount";
 

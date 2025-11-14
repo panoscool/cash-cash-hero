@@ -1,29 +1,34 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Box, Button } from "@mui/material";
+import dayjs from "dayjs";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { CalculatorDialog } from "@/components/calculator/calculator-dialog";
 import { useAppContext } from "@/context/app-context";
 import { useIsMobile } from "@/hooks/use-breakpoint";
 import { useAction } from "@/hooks/use-server-action";
-import { useCategories, useCurrencyExchange, useGroup, useGroups } from "@/hooks/use-service";
 import {
-  TransactionFormType,
+  useCategories,
+  useCurrencyExchange,
+  useGroup,
+  useGroups,
+} from "@/hooks/use-service";
+import {
+  type TransactionFormType,
   TransactionSchema,
-  TransactionSchemaType,
+  type TransactionSchemaType,
 } from "@/lib/schema/transaction";
-import { TGroup } from "@/lib/types/group";
-import { TTransaction } from "@/lib/types/transaction";
+import type { TGroup } from "@/lib/types/group";
+import type { TTransaction } from "@/lib/types/transaction";
 import { mapTransactionToFormValues } from "@/lib/utils/transaction";
 import {
   createTransactionAction,
   deleteTransactionAction,
   updateTransactionAction,
 } from "@/server/actions/transaction";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Button } from "@mui/material";
-import dayjs from "dayjs";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { FormFields, TDialog } from "./form-fields";
+import { FormFields, type TDialog } from "./form-fields";
 
 const INITIAL_VALUES: TransactionFormType = {
   user_id: "",
@@ -46,7 +51,9 @@ export function TransactionForm({ transaction, onClose }: Props) {
   const isMobile = useIsMobile();
   const [isPending, runAction] = useAction();
   const { user: currentUser, setDialogOpen } = useAppContext();
-  const [action, setAction] = useState<"create" | "update" | "delete">("create");
+  const [action, setAction] = useState<"create" | "update" | "delete">(
+    "create",
+  );
   const [isDialogOpen, setIsDialogOpen] = useState<TDialog>({
     currency_exchange: false,
     calculator: false,
@@ -61,18 +68,25 @@ export function TransactionForm({ transaction, onClose }: Props) {
 
   const formValues = form.watch();
 
-  const { data: groups = [], isLoading: isGroupsLoading } = useGroups({ active: true });
-  const { data: categories = [], isLoading: isCategoriesLoading } = useCategories(formValues.type);
+  const { data: groups = [], isLoading: isGroupsLoading } = useGroups({
+    active: true,
+  });
+  const { data: categories = [], isLoading: isCategoriesLoading } =
+    useCategories(formValues.type);
   const { data: group } = useGroup(getGroupOptions(formValues, groups), (d) =>
-    form.setValue("group_id", d.id)
+    form.setValue("group_id", d.id),
   );
-  const { data: exchange } = useCurrencyExchange(formValues?.original_currency, group?.currency);
+  const { data: exchange } = useCurrencyExchange(
+    formValues?.original_currency,
+    group?.currency,
+  );
 
   const isEditing = !!transaction?.id;
   const isGroupShared = group?.type === "shared";
 
   const members = group?.members?.sort(
-    (a, b) => Number(b.expense_split_percentage) - Number(a.expense_split_percentage)
+    (a, b) =>
+      Number(b.expense_split_percentage) - Number(a.expense_split_percentage),
   );
 
   const handleCalcClose = (amount: string | null) => {
@@ -91,7 +105,12 @@ export function TransactionForm({ transaction, onClose }: Props) {
       onClose?.();
       setDialogOpen(false);
     },
-    refreshKeys: ["transactions", "transactions-statistics", "statistics", "settlement"],
+    refreshKeys: [
+      "transactions",
+      "transactions-statistics",
+      "statistics",
+      "settlement",
+    ],
   };
 
   const handleDelete = () => {
@@ -132,7 +151,11 @@ export function TransactionForm({ transaction, onClose }: Props) {
 
     if (isEditing) {
       setAction("update");
-      runAction(updateTransactionAction, [transaction.id, apiData], actionOptions);
+      runAction(
+        updateTransactionAction,
+        [transaction.id, apiData],
+        actionOptions,
+      );
     } else {
       setAction("create");
       runAction(createTransactionAction, [apiData], actionOptions);
@@ -140,7 +163,11 @@ export function TransactionForm({ transaction, onClose }: Props) {
   };
 
   return (
-    <Box component="form" autoComplete="off" onSubmit={form.handleSubmit(onSubmit)}>
+    <Box
+      component="form"
+      autoComplete="off"
+      onSubmit={form.handleSubmit(onSubmit)}
+    >
       <FormFields
         form={form}
         group={group}
@@ -152,7 +179,15 @@ export function TransactionForm({ transaction, onClose }: Props) {
         loading={{ groups: isGroupsLoading, categories: isCategoriesLoading }}
       />
 
-      <Box sx={{ display: "flex", justifyContent: "flex-end", flex: 1, gap: 1, mt: 2 }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "flex-end",
+          flex: 1,
+          gap: 1,
+          mt: 2,
+        }}
+      >
         {isEditing && (
           <Button
             type="button"
@@ -180,7 +215,9 @@ export function TransactionForm({ transaction, onClose }: Props) {
       <CalculatorDialog
         open={isDialogOpen.calculator}
         onConfirm={handleCalcClose}
-        onClose={() => setIsDialogOpen((prev) => ({ ...prev, calculator: false }))}
+        onClose={() =>
+          setIsDialogOpen((prev) => ({ ...prev, calculator: false }))
+        }
       />
     </Box>
   );

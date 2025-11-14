@@ -1,16 +1,16 @@
 "use client";
 
+import { Card, MenuItem, useColorScheme } from "@mui/material";
+import type { ApexOptions } from "apexcharts";
+import dynamic from "next/dynamic";
+import { useState } from "react";
 import { InputSelect } from "@/components/form-fields/input-select";
 import { GROUP_FEATURES } from "@/constants";
-import { TAmountCategory } from "@/lib/types/dashboard";
-import { TGroup } from "@/lib/types/group";
+import type { TAmountCategory } from "@/lib/types/dashboard";
+import type { TGroup } from "@/lib/types/group";
 import { getColorMode, stringToColorHEX } from "@/lib/utils/colors";
 import { formatCurrency } from "@/lib/utils/format-number";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
-import { Card, MenuItem, useColorScheme } from "@mui/material";
-import { ApexOptions } from "apexcharts";
-import dynamic from "next/dynamic";
-import { useState } from "react";
 import { ChartFilters, ChartTitle } from "../comp-styles";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
@@ -72,9 +72,7 @@ function CategoryBarChart({ data, group }: Props) {
     yaxis: {
       labels: {
         show: true,
-        formatter: function (val: number) {
-          return formatCurrency(val, group?.currency);
-        },
+        formatter: (val: number) => formatCurrency(val, group?.currency),
       },
     },
     xaxis: {
@@ -107,7 +105,9 @@ function CategoryBarChart({ data, group }: Props) {
             sx={{ width: 120 }}
             onChange={(e) => setMetric(e.target.value as Metric)}
           >
-            {GROUP_FEATURES.filter((opt) => !["budget", "balance"].includes(opt)).map((option) => (
+            {GROUP_FEATURES.filter(
+              (opt) => !["budget", "balance"].includes(opt),
+            ).map((option) => (
               <MenuItem key={option} value={option}>
                 {option.charAt(0).toUpperCase() + option.slice(1)}
               </MenuItem>

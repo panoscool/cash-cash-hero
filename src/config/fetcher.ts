@@ -11,12 +11,25 @@ type TMimeTypes =
   | "multipart/form-data"
   | "application/x-www-form-urlencoded";
 
-type THttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS" | "HEAD";
+type THttpMethod =
+  | "GET"
+  | "POST"
+  | "PUT"
+  | "PATCH"
+  | "DELETE"
+  | "OPTIONS"
+  | "HEAD";
 type TMethodsWithBodyRequired = Extract<THttpMethod, "POST" | "PUT" | "PATCH">;
 type TMethodsWithBodyOptional = Extract<THttpMethod, "DELETE">;
 type TMethodsWithoutBody = Extract<THttpMethod, "GET" | "OPTIONS" | "HEAD">;
 
-type TQueryValue = string | number | boolean | null | undefined | Array<string | number | boolean>;
+type TQueryValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | Array<string | number | boolean>;
 type TQueryParams = Record<string, TQueryValue>;
 
 type TBaseHeaders = {
@@ -46,7 +59,7 @@ class FetchError extends Error {
   constructor(
     public message: string,
     public status: number,
-    public info?: unknown
+    public info?: unknown,
   ) {
     super(message);
     this.name = "FetchError";
@@ -55,7 +68,11 @@ class FetchError extends Error {
 
 // --- Helpers
 
-const buildUrl = (baseUrl: string, path: string, params?: TQueryParams): string => {
+const buildUrl = (
+  baseUrl: string,
+  path: string,
+  params?: TQueryParams,
+): string => {
   const url = new URL(path, baseUrl);
 
   if (params) {
@@ -79,7 +96,7 @@ const buildUrl = (baseUrl: string, path: string, params?: TQueryParams): string 
 
 const normalizeHeaders = (
   baseHeaders: TBaseHeaders = {},
-  requestHeaders: TBaseHeaders = {}
+  requestHeaders: TBaseHeaders = {},
 ): Headers => {
   const headers = new Headers();
 
@@ -100,8 +117,13 @@ const normalizeHeaders = (
 
 // --- Fetch Client Factory
 
-export const createFetchClient = (baseUrl: string, defaultHeaders: TBaseHeaders = {}) => {
-  return async function fetchClient<TResponse = any>(options: TRequestOptions): Promise<TResponse> {
+export const createFetchClient = (
+  baseUrl: string,
+  defaultHeaders: TBaseHeaders = {},
+) => {
+  return async function fetchClient<TResponse = any>(
+    options: TRequestOptions,
+  ): Promise<TResponse> {
     const { method, path, params, headers = {}, signal } = options;
 
     const url =
@@ -133,7 +155,11 @@ export const createFetchClient = (baseUrl: string, defaultHeaders: TBaseHeaders 
     }
 
     if (!response.ok) {
-      throw new FetchError(json?.error || response.statusText, response.status, json);
+      throw new FetchError(
+        json?.error || response.statusText,
+        response.status,
+        json,
+      );
     }
 
     return json as TResponse;

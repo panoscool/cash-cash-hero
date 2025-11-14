@@ -5,7 +5,10 @@ import { sendViaResend } from "@/config/event";
 import { OtpEmail } from "@/config/templates/otp-email";
 import { ResetPasswordEmail } from "@/config/templates/reset-password-email";
 
-export async function sendResetPasswordTokenEmail(email: string, token: string) {
+export async function sendResetPasswordTokenEmail(
+  email: string,
+  token: string,
+) {
   const link = `${env.NEXT_PUBLIC_BASE_URL}/reset-password?token=${token}`;
 
   await sendViaResend({

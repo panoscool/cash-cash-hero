@@ -1,6 +1,10 @@
-import { Evaluate } from "@/lib/types/calculator";
+import type { Evaluate } from "@/lib/types/calculator";
 
-export const evaluate = ({ currentOperand, previousOperand, operation }: Evaluate): string => {
+export const evaluate = ({
+  currentOperand,
+  previousOperand,
+  operation,
+}: Evaluate): string => {
   const previous = parseFloat(previousOperand || "0");
   const current = parseFloat(currentOperand || "0");
 

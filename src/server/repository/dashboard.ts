@@ -1,9 +1,12 @@
 import dbConnect from "@/config/db-connect";
-import { TDateRange, TPeriod } from "@/lib/types/common";
+import type { TDateRange, TPeriod } from "@/lib/types/common";
 import { getDateFormat } from "@/lib/utils/date";
 import TransactionModel from "@/server/models/transaction";
 
-export async function getTotalAmountPerCategory(groupId: string, date: TDateRange) {
+export async function getTotalAmountPerCategory(
+  groupId: string,
+  date: TDateRange,
+) {
   await dbConnect();
   const results = await TransactionModel.aggregate([
     {
@@ -58,7 +61,7 @@ export async function getTotalAmountPerCategory(groupId: string, date: TDateRang
 export async function getTransactionsAmountAndCount(
   groupId: string,
   date: TDateRange,
-  period: TPeriod
+  period: TPeriod,
 ) {
   await dbConnect();
   const dateFormat = getDateFormat(period);
@@ -137,7 +140,10 @@ export async function getTransactionsAmountAndCount(
   return results;
 }
 
-export async function getTransactionsAmountAndCountWeek(groupId: string, date: TDateRange) {
+export async function getTransactionsAmountAndCountWeek(
+  groupId: string,
+  date: TDateRange,
+) {
   await dbConnect();
   const results = await TransactionModel.aggregate([
     {
@@ -160,7 +166,9 @@ export async function getTransactionsAmountAndCountWeek(groupId: string, date: T
     {
       $group: {
         _id: {
-          period: { $concat: [{ $toString: "$year" }, "-W", { $toString: "$week" }] },
+          period: {
+            $concat: [{ $toString: "$year" }, "-W", { $toString: "$week" }],
+          },
           type: "$type",
         },
         total_amount: { $sum: "$amount" },
@@ -219,7 +227,10 @@ export async function getTransactionsAmountAndCountWeek(groupId: string, date: T
   return results;
 }
 
-export async function getTransactionsAmountAndCountQuarter(groupId: string, date: TDateRange) {
+export async function getTransactionsAmountAndCountQuarter(
+  groupId: string,
+  date: TDateRange,
+) {
   await dbConnect();
   const results = await TransactionModel.aggregate([
     {
@@ -242,7 +253,9 @@ export async function getTransactionsAmountAndCountQuarter(groupId: string, date
     {
       $group: {
         _id: {
-          period: { $concat: [{ $toString: "$year" }, "-Q", { $toString: "$quarter" }] },
+          period: {
+            $concat: [{ $toString: "$year" }, "-Q", { $toString: "$quarter" }],
+          },
           type: "$type",
         },
         total_amount: { $sum: "$amount" },
@@ -301,7 +314,11 @@ export async function getTransactionsAmountAndCountQuarter(groupId: string, date
   return results;
 }
 
-export async function getTransactionsAverage(groupId: string, date: TDateRange, period: TPeriod) {
+export async function getTransactionsAverage(
+  groupId: string,
+  date: TDateRange,
+  period: TPeriod,
+) {
   await dbConnect();
   const dateFormat = getDateFormat(period);
 
@@ -344,7 +361,10 @@ export async function getTransactionsAverage(groupId: string, date: TDateRange, 
   return results;
 }
 
-export async function getTransactionsAverageWeek(groupId: string, date: TDateRange) {
+export async function getTransactionsAverageWeek(
+  groupId: string,
+  date: TDateRange,
+) {
   await dbConnect();
   const results = await TransactionModel.aggregate([
     {
@@ -367,7 +387,9 @@ export async function getTransactionsAverageWeek(groupId: string, date: TDateRan
     {
       $group: {
         _id: {
-          period: { $concat: [{ $toString: "$year" }, "-W", { $toString: "$week" }] },
+          period: {
+            $concat: [{ $toString: "$year" }, "-W", { $toString: "$week" }],
+          },
           type: "$type",
         },
         total_amount: { $sum: "$amount" },
@@ -391,7 +413,10 @@ export async function getTransactionsAverageWeek(groupId: string, date: TDateRan
   return results;
 }
 
-export async function getTransactionsAverageQuarter(groupId: string, date: TDateRange) {
+export async function getTransactionsAverageQuarter(
+  groupId: string,
+  date: TDateRange,
+) {
   await dbConnect();
   const results = await TransactionModel.aggregate([
     {
@@ -414,7 +439,9 @@ export async function getTransactionsAverageQuarter(groupId: string, date: TDate
     {
       $group: {
         _id: {
-          period: { $concat: [{ $toString: "$year" }, "-Q", { $toString: "$quarter" }] },
+          period: {
+            $concat: [{ $toString: "$year" }, "-Q", { $toString: "$quarter" }],
+          },
           type: "$type",
         },
         total_amount: { $sum: "$amount" },
@@ -473,7 +500,10 @@ export async function getTransactionsByType(groupId: string, date: TDateRange) {
   return results;
 }
 
-export async function getExpensesSplitAnalysis(groupId: string, date: TDateRange) {
+export async function getExpensesSplitAnalysis(
+  groupId: string,
+  date: TDateRange,
+) {
   await dbConnect();
   const results = await TransactionModel.aggregate([
     {
@@ -507,7 +537,10 @@ export async function getExpensesSplitAnalysis(groupId: string, date: TDateRange
         _id: "$expense_split.user_id",
         total_amount: {
           $sum: {
-            $multiply: ["$amount", { $divide: ["$expense_split.percentage", 100] }],
+            $multiply: [
+              "$amount",
+              { $divide: ["$expense_split.percentage", 100] },
+            ],
           },
         },
       },
@@ -539,7 +572,11 @@ export async function getExpensesSplitAnalysis(groupId: string, date: TDateRange
   return results;
 }
 
-export async function getTransactionsForGroups(userId: string, date: TDateRange, period: TPeriod) {
+export async function getTransactionsForGroups(
+  userId: string,
+  date: TDateRange,
+  period: TPeriod,
+) {
   await dbConnect();
   const dateFormat = getDateFormat(period);
 
@@ -616,7 +653,10 @@ export async function getTransactionsForGroups(userId: string, date: TDateRange,
   return results;
 }
 
-export async function getTransactionsForGroupsWeek(userId: string, date: TDateRange) {
+export async function getTransactionsForGroupsWeek(
+  userId: string,
+  date: TDateRange,
+) {
   await dbConnect();
   const results = await TransactionModel.aggregate([
     {
@@ -715,7 +755,10 @@ export async function getTransactionsForGroupsWeek(userId: string, date: TDateRa
   return results;
 }
 
-export async function getTransactionsForGroupsQuarter(userId: string, date: TDateRange) {
+export async function getTransactionsForGroupsQuarter(
+  userId: string,
+  date: TDateRange,
+) {
   await dbConnect();
   const results = await TransactionModel.aggregate([
     {
@@ -804,7 +847,11 @@ export async function getTransactionsForGroupsQuarter(userId: string, date: TDat
   return results;
 }
 
-export async function getTotalsPerUserAndGroup(userId: string, groupId: string, date: TDateRange) {
+export async function getTotalsPerUserAndGroup(
+  userId: string,
+  groupId: string,
+  date: TDateRange,
+) {
   await dbConnect();
   const results = await TransactionModel.aggregate([
     {

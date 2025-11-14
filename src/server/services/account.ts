@@ -1,6 +1,6 @@
 import "server-only";
 
-import { ParsedUser } from "@/lib/schema/auth";
+import type { ParsedUser } from "@/lib/schema/auth";
 import { conflictError } from "@/lib/utils/errors/type-error";
 import * as Repository from "../repository/account";
 import * as UserService from "./user";
@@ -9,11 +9,16 @@ export async function getAccountByUserId(userId: string) {
   return await Repository.getByUserId(userId);
 }
 
-export async function linkOrRegisterUserWithProvider(provider: string, oAuthUser: ParsedUser) {
+export async function linkOrRegisterUserWithProvider(
+  provider: string,
+  oAuthUser: ParsedUser,
+) {
   const { id, email, name, picture } = oAuthUser;
 
   let isNewUser = false;
-  let user: Awaited<ReturnType<typeof UserService.getMinimalUserByEmail>> | null = null;
+  let user: Awaited<
+    ReturnType<typeof UserService.getMinimalUserByEmail>
+  > | null = null;
 
   try {
     user = await UserService.getMinimalUserByEmail(email);
@@ -28,7 +33,9 @@ export async function linkOrRegisterUserWithProvider(provider: string, oAuthUser
     const existingAccount = await Repository.getByProviderId(provider, id);
 
     if (existingAccount && existingAccount.user_id !== user._id) {
-      throw conflictError("This account is already linked to a different user.");
+      throw conflictError(
+        "This account is already linked to a different user.",
+      );
     }
 
     // Update user picture if it is not set

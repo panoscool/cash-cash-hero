@@ -1,12 +1,12 @@
 "use client";
 
-import { TSplitAnalysis } from "@/lib/types/dashboard";
-import { formatCurrency } from "@/lib/utils/format-number";
-import dynamic from "next/dynamic";
-import { ChartTitle } from "../comp-styles";
 import { Card, useColorScheme } from "@mui/material";
+import dynamic from "next/dynamic";
+import type { TSplitAnalysis } from "@/lib/types/dashboard";
+import type { TGroup } from "@/lib/types/group";
 import { getColorMode } from "@/lib/utils/colors";
-import { TGroup } from "@/lib/types/group";
+import { formatCurrency } from "@/lib/utils/format-number";
+import { ChartTitle } from "../comp-styles";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -65,7 +65,12 @@ const SplitBarChart = ({ data, group }: Props) => {
         filters="group, date range"
       />
 
-      <DynamicChart type="bar" height={300} options={options} series={options.series} />
+      <DynamicChart
+        type="bar"
+        height={300}
+        options={options}
+        series={options.series}
+      />
     </Card>
   );
 };

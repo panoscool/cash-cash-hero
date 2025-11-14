@@ -1,10 +1,13 @@
 import "server-only";
 
-import { TransactionSchemaType } from "@/lib/schema/transaction";
-import { TQuery } from "@/lib/types/common";
+import type { TransactionSchemaType } from "@/lib/schema/transaction";
+import type { TQuery } from "@/lib/types/common";
 import { getMonthStartEnd } from "@/lib/utils/date";
 import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
-import { getExpenseMembers, mapTransactionForResponse } from "@/lib/utils/transaction";
+import {
+  getExpenseMembers,
+  mapTransactionForResponse,
+} from "@/lib/utils/transaction";
 import { hasAccess } from "@/lib/utils/user";
 import * as CategoryServices from "@/server/services/category";
 import * as GroupServices from "@/server/services/group";
@@ -12,7 +15,10 @@ import * as SettlementService from "@/server/services/settlement";
 import * as UserService from "@/server/services/user";
 import * as Repository from "../repository/transaction";
 
-export async function createTransaction(userId: string, data: TransactionSchemaType) {
+export async function createTransaction(
+  userId: string,
+  data: TransactionSchemaType,
+) {
   const group = await GroupServices.getGroup(userId, data.group_id);
   const shouldAddSplits = group.type === "shared" && data.type === "expense";
   const payerId = data?.user_id || userId;
@@ -32,7 +38,11 @@ export async function createTransaction(userId: string, data: TransactionSchemaT
   await SettlementService.syncSettlementMembers(group.id, data.date);
 }
 
-export async function updateTransaction(userId: string, id: string, data: TransactionSchemaType) {
+export async function updateTransaction(
+  userId: string,
+  id: string,
+  data: TransactionSchemaType,
+) {
   const transaction = await Repository.getById(id);
 
   if (!transaction) {
@@ -76,7 +86,10 @@ export async function deleteTransaction(userId: string, id: string) {
   await Repository.deleteById(id);
 
   // Update settlement if group is shared and transaction is an expense
-  await SettlementService.syncSettlementMembers(transaction.group_id, transaction.date);
+  await SettlementService.syncSettlementMembers(
+    transaction.group_id,
+    transaction.date,
+  );
 }
 
 export async function deleteTransactions(userId: string, groupId: string) {
@@ -113,7 +126,11 @@ export async function getTransactionsByUserId(userId: string, groupId: string) {
   return transactions.map(mapTransactionForResponse);
 }
 
-export async function getTransactionsGrouped(userId: string, groupId: string, params?: TQuery) {
+export async function getTransactionsGrouped(
+  userId: string,
+  groupId: string,
+  params?: TQuery,
+) {
   const { member, category, type, period } = params ?? {};
   const { from, to } = getMonthStartEnd(period);
 
@@ -139,7 +156,10 @@ export async function getTransactionsGrouped(userId: string, groupId: string, pa
   });
 }
 
-export async function getTotalAmountPerDayAndPeriod(groupId: string, params?: TQuery) {
+export async function getTotalAmountPerDayAndPeriod(
+  groupId: string,
+  params?: TQuery,
+) {
   const { member, category, type, period } = params ?? {};
   const { from, to } = getMonthStartEnd(period);
 
@@ -152,7 +172,10 @@ export async function getTotalAmountPerDayAndPeriod(groupId: string, params?: TQ
   });
 }
 
-export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params?: TQuery) {
+export async function getTotalAmountPerCategoryAndPeriod(
+  groupId: string,
+  params?: TQuery,
+) {
   const { member, category, type, period } = params ?? {};
   const { from, to } = getMonthStartEnd(period);
 
@@ -165,7 +188,10 @@ export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params
   });
 }
 
-export async function getTotalAmountPerTypeAndPeriod(groupId: string, params?: TQuery) {
+export async function getTotalAmountPerTypeAndPeriod(
+  groupId: string,
+  params?: TQuery,
+) {
   const { member, category, type, period } = params ?? {};
   const { from, to } = getMonthStartEnd(period);
 
@@ -178,17 +204,23 @@ export async function getTotalAmountPerTypeAndPeriod(groupId: string, params?: T
   });
 }
 
-export async function getTotalAmountPerUserAndPeriod(groupId: string, params?: TQuery) {
+export async function getTotalAmountPerUserAndPeriod(
+  groupId: string,
+  params?: TQuery,
+) {
   const { member, category, type, period } = params ?? {};
   const { from, to } = getMonthStartEnd(period);
 
-  const transactions = await Repository.getTotalAmountPerUserAndPeriod(groupId, {
-    from,
-    to,
-    member,
-    category,
-    type,
-  });
+  const transactions = await Repository.getTotalAmountPerUserAndPeriod(
+    groupId,
+    {
+      from,
+      to,
+      member,
+      category,
+      type,
+    },
+  );
 
   const members = transactions.map((item) => item.user_id);
   const users = (await UserService.getUsersByIds(members)) || [];
@@ -212,7 +244,7 @@ export async function updateCategoryInTransactions(
   userId: string,
   groupId: string,
   oldName: string,
-  newData: { name: string; icon?: string }
+  newData: { name: string; icon?: string },
 ) {
   const group = await GroupServices.getGroup(userId, groupId);
 
@@ -220,7 +252,9 @@ export async function updateCategoryInTransactions(
     throw notFoundError("Group not found");
   }
   if (!hasAccess(userId, [group.user_id])) {
-    throw forbiddenError("You are not allowed to update this group's transactions");
+    throw forbiddenError(
+      "You are not allowed to update this group's transactions",
+    );
   }
 
   await Repository.updateCategoryInTransactions(groupId, oldName, newData);

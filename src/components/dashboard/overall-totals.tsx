@@ -1,14 +1,14 @@
 "use client";
 
-import { useStatistics } from "@/hooks/use-service";
-import { TGroup } from "@/lib/types/group";
-import { formatCurrency } from "@/lib/utils/format-number";
+import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import TrendingDownIcon from "@mui/icons-material/TrendingDownOutlined";
 import TrendingUpIcon from "@mui/icons-material/TrendingUpOutlined";
-import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import { Box, Card, Grid } from "@mui/material";
 import Typography from "@mui/material/Typography";
-import { cloneElement, JSX } from "react";
+import { cloneElement, type JSX } from "react";
+import { useStatistics } from "@/hooks/use-service";
+import type { TGroup } from "@/lib/types/group";
+import { formatCurrency } from "@/lib/utils/format-number";
 
 type Props = {
   group?: TGroup;
@@ -56,7 +56,12 @@ function GridItem({ feature, value, currency, gridSize }: GridItemProps) {
   const { key, icon, color } = feature;
 
   return (
-    <Grid size={{ xs: 12, md: gridSize }} component={Card} variant="elevation" p={{ xs: 2, md: 4 }}>
+    <Grid
+      size={{ xs: 12, md: gridSize }}
+      component={Card}
+      variant="elevation"
+      p={{ xs: 2, md: 4 }}
+    >
       <Box sx={{ display: "flex", justifyContent: "space-between" }}>
         <div>
           <Typography variant="h5" fontWeight="bold">
@@ -82,7 +87,7 @@ export function OverallTotals({ filters, group }: Props) {
     },
     {
       suspense: true,
-    }
+    },
   );
 
   const enabledFeatures = FEATURES.filter((f) => group?.features?.[f.key]);

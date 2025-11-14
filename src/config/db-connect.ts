@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import type mongoose from "mongoose";
 import { env } from "./env";
 
 interface Cached {
@@ -13,7 +13,9 @@ declare global {
 const MONGODB_URI = env.MONGODB_URI!;
 
 if (!MONGODB_URI) {
-  throw new Error("Please define the MONGODB_URI environment variable inside .env.local");
+  throw new Error(
+    "Please define the MONGODB_URI environment variable inside .env.local",
+  );
 }
 
 // Ensure 'cached' is always of type 'Cached'

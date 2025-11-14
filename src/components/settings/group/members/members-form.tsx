@@ -1,20 +1,30 @@
 "use client";
 
-import { InputField } from "@/components/form-fields/input-field";
-import { useAppContext } from "@/context/app-context";
-import { useAction } from "@/hooks/use-server-action";
-import { GroupMemberSchemaType, GroupMembersSchema } from "@/lib/schema/group";
-import { TGroupExtended } from "@/lib/types/group";
-import { FullUser } from "@/lib/types/user";
-import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
-import { hasAccess } from "@/lib/utils/user";
-import { addOrUpdateGroupMembersAction } from "@/server/actions/group";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CloseRounded } from "@mui/icons-material";
-import { Alert, Box, Button, Grid, IconButton, Typography } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Button,
+  Grid,
+  IconButton,
+  Typography,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useEffect, useMemo } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { InputField } from "@/components/form-fields/input-field";
+import { useAppContext } from "@/context/app-context";
+import { useAction } from "@/hooks/use-server-action";
+import {
+  type GroupMemberSchemaType,
+  GroupMembersSchema,
+} from "@/lib/schema/group";
+import type { TGroupExtended } from "@/lib/types/group";
+import type { FullUser } from "@/lib/types/user";
+import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
+import { hasAccess } from "@/lib/utils/user";
+import { addOrUpdateGroupMembersAction } from "@/server/actions/group";
 import { PercentageFeedback } from "./percentage-feedback";
 
 const GridContainer = styled(Grid)(({ theme }) => ({
@@ -70,7 +80,7 @@ export function MembersForm({ group, onClose }: Props) {
 
   const members = useMemo(
     () => getInitValues(currentUser, group?.members),
-    [currentUser, group?.members]
+    [currentUser, group?.members],
   );
 
   const form = useForm({
@@ -109,7 +119,8 @@ export function MembersForm({ group, onClose }: Props) {
     return values[name];
   };
 
-  const isGroupOwner = (index: number) => getValue(index, "user_id") === group?.user_id;
+  const isGroupOwner = (index: number) =>
+    getValue(index, "user_id") === group?.user_id;
 
   const watchedMembers = form.watch("members");
   const canEdit = hasAccess(currentUser.id, [group?.user_id]);
@@ -123,8 +134,9 @@ export function MembersForm({ group, onClose }: Props) {
       )}
 
       <Typography color="text.secondary" sx={{ mb: 2 }}>
-        Manage your group members and define how expenses are split among them. To enable splitting,
-        at least two members must participate, and the total percentage must equal 100%.
+        Manage your group members and define how expenses are split among them.
+        To enable splitting, at least two members must participate, and the
+        total percentage must equal 100%.
       </Typography>
 
       <form autoComplete="off" onSubmit={form.handleSubmit(onSubmit)}>
@@ -132,13 +144,18 @@ export function MembersForm({ group, onClose }: Props) {
           <GridContainer container spacing={1} key={`${index}-${member.id}`}>
             <Grid size={{ xs: 12, md: 3 }}>
               <Box sx={{ display: { xs: "flex" }, gap: 1 }}>
-                <NonEditableField>{getValue(index, "name") || "-"}</NonEditableField>
+                <NonEditableField>
+                  {getValue(index, "name") || "-"}
+                </NonEditableField>
                 <Button
                   type="button"
                   variant="outlined"
                   onClick={() => remove(index)}
                   disabled={isPending || isGroupOwner(index) || !canEdit}
-                  sx={{ display: { xs: "flex", md: "none" }, borderRadius: "4px" }}
+                  sx={{
+                    display: { xs: "flex", md: "none" },
+                    borderRadius: "4px",
+                  }}
                 >
                   <CloseRounded />
                 </Button>
@@ -146,14 +163,18 @@ export function MembersForm({ group, onClose }: Props) {
             </Grid>
 
             <Grid size={{ xs: 12, md: 5 }}>
-              {!!getValue(index, "user_id") ? (
+              {getValue(index, "user_id") ? (
                 <NonEditableField>{getValue(index, "email")}</NonEditableField>
               ) : (
                 <Controller
                   control={form.control}
                   name={`members.${index}.email`}
                   render={({ field: { onChange, value } }) => (
-                    <InputField value={value} onChange={onChange} placeholder="Email" />
+                    <InputField
+                      value={value}
+                      onChange={onChange}
+                      placeholder="Email"
+                    />
                   )}
                 />
               )}
@@ -174,7 +195,10 @@ export function MembersForm({ group, onClose }: Props) {
               />
             </Grid>
 
-            <Grid size={{ xs: 12, md: 1 }} sx={{ display: { xs: "none", md: "block" } }}>
+            <Grid
+              size={{ xs: 12, md: 1 }}
+              sx={{ display: { xs: "none", md: "block" } }}
+            >
               <IconButton
                 type="button"
                 onClick={() => remove(index)}
@@ -190,7 +214,12 @@ export function MembersForm({ group, onClose }: Props) {
 
         {canEdit && (
           <Box sx={{ display: "flex", justifyContent: "space-between", mt: 2 }}>
-            <Button type="button" variant="outlined" disabled={isPending} onClick={addMember}>
+            <Button
+              type="button"
+              variant="outlined"
+              disabled={isPending}
+              onClick={addMember}
+            >
               Add
             </Button>
             <Button

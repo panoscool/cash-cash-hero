@@ -1,4 +1,4 @@
-import { EntryType } from "./common";
+import type { EntryType } from "./common";
 
 export type TCategory = {
   id: string;

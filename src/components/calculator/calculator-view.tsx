@@ -1,9 +1,9 @@
 "use client";
 
-import { useCalculatorKeyboard } from "@/hooks/use-calculator-keyboard";
-import { Action } from "@/lib/types/calculator";
-import { formatOperand } from "@/lib/utils/format-number";
 import { alpha, styled } from "@mui/material/styles";
+import { useCalculatorKeyboard } from "@/hooks/use-calculator-keyboard";
+import type { Action } from "@/lib/types/calculator";
+import { formatOperand } from "@/lib/utils/format-number";
 import { buttonConfig, CalculatorButton } from "./calculator-button";
 
 const CalculatorGrid = styled("div")(({ theme }) => ({

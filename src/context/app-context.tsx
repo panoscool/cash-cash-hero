@@ -1,14 +1,14 @@
 "use client";
 
-import { FullUser } from "@/lib/types/user";
-import { localGet, localSet } from "@/lib/utils/browser/local-storage";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { createContext, useContext, useEffect, useState } from "react";
 import * as Sentry from "@sentry/nextjs";
-import { SWRConfig } from "swr";
 import dayjs from "dayjs";
 import localeData from "dayjs/plugin/localeData";
+import { createContext, useContext, useEffect, useState } from "react";
+import { SWRConfig } from "swr";
+import type { FullUser } from "@/lib/types/user";
+import { localGet, localSet } from "@/lib/utils/browser/local-storage";
 import "dayjs/locale/en-gb";
 
 dayjs.extend(localeData);
@@ -22,7 +22,10 @@ type TAppProvider = {
 type TAppContext = {
   user: FullUser;
   drawerOpen: boolean;
-  toggleDrawer: (event: React.KeyboardEvent | React.MouseEvent, open?: boolean) => void;
+  toggleDrawer: (
+    event: React.KeyboardEvent | React.MouseEvent,
+    open?: boolean,
+  ) => void;
   dialogOpen: boolean;
   setDialogOpen: (open: boolean) => void;
 };
@@ -63,7 +66,10 @@ export const AppContextProvider = ({ children, user }: TAppProvider) => {
     }
   }, []);
 
-  const toggleDrawer = (event: React.KeyboardEvent | React.MouseEvent, open?: boolean) => {
+  const toggleDrawer = (
+    event: React.KeyboardEvent | React.MouseEvent,
+    open?: boolean,
+  ) => {
     if (
       event.type === "keydown" &&
       ((event as React.KeyboardEvent).key === "Tab" ||

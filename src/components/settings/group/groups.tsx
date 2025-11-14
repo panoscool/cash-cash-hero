@@ -1,19 +1,22 @@
+import { Card } from "@mui/material";
+import { useState } from "react";
 import { Empty } from "@/components/empty";
 import { FormDialog } from "@/components/form-dialog";
 import Loading from "@/components/loading";
 import { useGroup, useGroups } from "@/hooks/use-service";
-import { Card } from "@mui/material";
-import { useState } from "react";
+import { BudgetList } from "./budget/budget-list";
 import { GroupForm } from "./form";
+import type { TEntity } from "./group-actions";
 import { GroupsHeader } from "./groups-header";
 import GroupsTable from "./groups-table";
 import { MembersForm } from "./members/members-form";
 import { Settlements } from "./settlements/settlements";
-import { TEntity } from "./group-actions";
-import { BudgetList } from "./budget/budget-list";
 
 export function Groups() {
-  const [dialogOpen, setDialogOpen] = useState<{ id: string | null; entity: TEntity | null }>({
+  const [dialogOpen, setDialogOpen] = useState<{
+    id: string | null;
+    entity: TEntity | null;
+  }>({
     id: null,
     entity: null,
   });
@@ -49,14 +52,30 @@ export function Groups() {
         onClose={handleClose}
         title={dialogOpen.id ? "Edit group" : "Create group"}
       >
-        {loadingGroup ? <Loading /> : <GroupForm group={group} onClose={handleClose} />}
+        {loadingGroup ? (
+          <Loading />
+        ) : (
+          <GroupForm group={group} onClose={handleClose} />
+        )}
       </FormDialog>
 
-      <FormDialog title="Members" open={isOpen("members")} onClose={handleClose}>
-        {loadingGroup ? <Loading /> : <MembersForm group={group} onClose={handleClose} />}
+      <FormDialog
+        title="Members"
+        open={isOpen("members")}
+        onClose={handleClose}
+      >
+        {loadingGroup ? (
+          <Loading />
+        ) : (
+          <MembersForm group={group} onClose={handleClose} />
+        )}
       </FormDialog>
 
-      <FormDialog title="Settlements" open={isOpen("settlements")} onClose={handleClose}>
+      <FormDialog
+        title="Settlements"
+        open={isOpen("settlements")}
+        onClose={handleClose}
+      >
         {loadingGroup ? <Loading /> : <Settlements group={group} />}
       </FormDialog>
 

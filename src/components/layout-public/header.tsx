@@ -1,12 +1,12 @@
 "use client";
 
-import { links } from "@/components/home/common";
-import { Logo } from "@/components/logo";
 import { Box, Button } from "@mui/material";
 import MuiAppBar from "@mui/material/AppBar";
-import MuiToolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
+import MuiToolbar from "@mui/material/Toolbar";
 import Link from "next/link";
+import { links } from "@/components/home/common";
+import { Logo } from "@/components/logo";
 
 const AppBar = styled(MuiAppBar)(({ theme }) => ({
   backdropFilter: "blur(10px)",
@@ -32,7 +32,12 @@ export const AppHeader = () => {
         <Box sx={{ flexGrow: 1 }} />
         <Box sx={{ display: "flex", gap: 2 }}>
           {links.map((link) => (
-            <Button key={link.href} variant={link.variant} component={Link} href={link.href}>
+            <Button
+              key={link.href}
+              variant={link.variant}
+              component={Link}
+              href={link.href}
+            >
               {link.text}
             </Button>
           ))}

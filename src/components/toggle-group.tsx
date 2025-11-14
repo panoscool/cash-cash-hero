@@ -1,4 +1,8 @@
-import { ToggleButtonGroup, ToggleButton, ToggleButtonGroupProps } from "@mui/material";
+import {
+  ToggleButton,
+  ToggleButtonGroup,
+  type ToggleButtonGroupProps,
+} from "@mui/material";
 
 type Props = ToggleButtonGroupProps & {
   onChange: (value: string) => void;

@@ -1,6 +1,13 @@
+import {
+  type Document,
+  type Model,
+  model,
+  models,
+  Schema,
+  Types,
+} from "mongoose";
 import { ENTRY_TYPES } from "@/constants";
-import { EntryType } from "@/lib/types/common";
-import { Document, Model, Schema, Types, model, models } from "mongoose";
+import type { EntryType } from "@/lib/types/common";
 
 export interface ICategory extends Document<string> {
   user_id: string;
@@ -13,7 +20,11 @@ export interface ICategory extends Document<string> {
 
 const CategorySchema: Schema = new Schema(
   {
-    _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
+    _id: {
+      type: String,
+      required: true,
+      default: () => new Types.ObjectId().toString(),
+    },
     user_id: { type: String, required: true },
     name: { type: String, required: true, trim: true, lowercase: true },
     type: { type: String, required: true, enum: ENTRY_TYPES },
@@ -24,12 +35,13 @@ const CategorySchema: Schema = new Schema(
       createdAt: "created_at",
       updatedAt: "updated_at",
     },
-  }
+  },
 );
 
 // Compound index to ensure unique category names
 CategorySchema.index({ user_id: 1, name: 1, type: 1 }, { unique: true });
 
-const CategoryModel: Model<ICategory> = models.Category ?? model("Category", CategorySchema);
+const CategoryModel: Model<ICategory> =
+  models.Category ?? model("Category", CategorySchema);
 
 export default CategoryModel;

@@ -1,6 +1,6 @@
-import { useIsMobile } from "@/hooks/use-breakpoint";
 import { CloseRounded, SaveRounded } from "@mui/icons-material";
 import { Button, IconButton, Stack, Tooltip } from "@mui/material";
+import { useIsMobile } from "@/hooks/use-breakpoint";
 
 type Props = {
   isPending: boolean;
@@ -16,7 +16,12 @@ export const FormActions = ({ isPending, onClose }: Props) => {
         <Button fullWidth type="button" variant="outlined" onClick={onClose}>
           Cancel
         </Button>
-        <Button fullWidth type="submit" variant="contained" disabled={isPending}>
+        <Button
+          fullWidth
+          type="submit"
+          variant="contained"
+          disabled={isPending}
+        >
           Save
         </Button>
       </Stack>
@@ -25,12 +30,22 @@ export const FormActions = ({ isPending, onClose }: Props) => {
 
   return (
     <Stack direction="row" spacing={1}>
-      <IconButton type="button" onClick={onClose} aria-label="Cancel" edge="start">
+      <IconButton
+        type="button"
+        onClick={onClose}
+        aria-label="Cancel"
+        edge="start"
+      >
         <Tooltip title="Cancel">
           <CloseRounded />
         </Tooltip>
       </IconButton>
-      <IconButton type="submit" aria-label="Save" edge="start" disabled={isPending}>
+      <IconButton
+        type="submit"
+        aria-label="Save"
+        edge="start"
+        disabled={isPending}
+      >
         <Tooltip title="Save">
           <SaveRounded />
         </Tooltip>

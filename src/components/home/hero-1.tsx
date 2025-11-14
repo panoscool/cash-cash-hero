@@ -1,10 +1,10 @@
 "use client";
 
-import { formatCurrency } from "@/lib/utils/format-number";
 import { ArrowForwardRounded } from "@mui/icons-material";
 import { Box, Button, Grid, Paper, Stack, Typography } from "@mui/material";
 import { alpha, keyframes, styled } from "@mui/material/styles";
 import Link from "next/link";
+import { formatCurrency } from "@/lib/utils/format-number";
 
 const spinSlow = keyframes`
   0% { transform: rotate(0deg); }
@@ -60,12 +60,14 @@ const ChartPlaceholder = styled(Box)(({ theme }) => ({
   }),
 }));
 
-const Bar = styled(Box)<{ height: string; color: string }>(({ height, color }) => ({
-  width: 32,
-  height,
-  backgroundColor: color,
-  borderRadius: "4px 4px 0 0",
-}));
+const Bar = styled(Box)<{ height: string; color: string }>(
+  ({ height, color }) => ({
+    width: 32,
+    height,
+    backgroundColor: color,
+    borderRadius: "4px 4px 0 0",
+  }),
+);
 
 export const HeroSection1 = () => {
   const scrollTo = (id: string) => {
@@ -97,7 +99,13 @@ export const HeroSection1 = () => {
         }}
       />
 
-      <Box maxWidth="lg" mx="auto" px={{ xs: 2, md: 4 }} position="relative" zIndex={1}>
+      <Box
+        maxWidth="lg"
+        mx="auto"
+        px={{ xs: 2, md: 4 }}
+        position="relative"
+        zIndex={1}
+      >
         <Grid container columns={12} spacing={6} alignItems="center">
           {/* Left */}
           <Grid size={{ xs: 12, lg: 6 }}>
@@ -122,10 +130,15 @@ export const HeroSection1 = () => {
             </Typography>
 
             <Typography variant="body1" color="text.secondary" mb={4}>
-              Track expenses, split bills, and analyze your spending patterns all in one place. The
-              smart way to manage money with friends, family, or roommates.
+              Track expenses, split bills, and analyze your spending patterns
+              all in one place. The smart way to manage money with friends,
+              family, or roommates.
             </Typography>
-            <Stack direction="row" spacing={2} justifyContent={{ xs: "center", md: "flex-start" }}>
+            <Stack
+              direction="row"
+              spacing={2}
+              justifyContent={{ xs: "center", md: "flex-start" }}
+            >
               <Button
                 size="large"
                 variant="contained"
@@ -135,7 +148,11 @@ export const HeroSection1 = () => {
               >
                 Start for free
               </Button>
-              <Button size="large" variant="outlined" onClick={() => scrollTo("how-it-works")}>
+              <Button
+                size="large"
+                variant="outlined"
+                onClick={() => scrollTo("how-it-works")}
+              >
                 See how it works
               </Button>
             </Stack>
@@ -146,9 +163,24 @@ export const HeroSection1 = () => {
             <FloatCard>
               <StatBar sx={{ bgcolor: "background.paper" }}>
                 <Box display="flex" gap={1}>
-                  <Box width={12} height={12} borderRadius="50%" bgcolor="#f87171" />
-                  <Box width={12} height={12} borderRadius="50%" bgcolor="#facc15" />
-                  <Box width={12} height={12} borderRadius="50%" bgcolor="#4ade80" />
+                  <Box
+                    width={12}
+                    height={12}
+                    borderRadius="50%"
+                    bgcolor="#f87171"
+                  />
+                  <Box
+                    width={12}
+                    height={12}
+                    borderRadius="50%"
+                    bgcolor="#facc15"
+                  />
+                  <Box
+                    width={12}
+                    height={12}
+                    borderRadius="50%"
+                    bgcolor="#4ade80"
+                  />
                 </Box>
               </StatBar>
 
@@ -168,10 +200,26 @@ export const HeroSection1 = () => {
 
                 <Grid container columns={12} spacing={1} mt={2}>
                   {[
-                    { label: "Total Income", value: formatCurrency(3240), color: "#4ade80" },
-                    { label: "Total Expenses", value: formatCurrency(2140), color: "#f87171" },
-                    { label: "Balance", value: formatCurrency(1100), color: "#fbbf24" },
-                    { label: "Splits", value: formatCurrency(500), color: "#22d3ee" },
+                    {
+                      label: "Total Income",
+                      value: formatCurrency(3240),
+                      color: "#4ade80",
+                    },
+                    {
+                      label: "Total Expenses",
+                      value: formatCurrency(2140),
+                      color: "#f87171",
+                    },
+                    {
+                      label: "Balance",
+                      value: formatCurrency(1100),
+                      color: "#fbbf24",
+                    },
+                    {
+                      label: "Splits",
+                      value: formatCurrency(500),
+                      color: "#22d3ee",
+                    },
                   ].map((item, idx) => (
                     <Grid
                       key={idx}
@@ -188,7 +236,11 @@ export const HeroSection1 = () => {
                         <Typography variant="caption" color="text.secondary">
                           {item.label}
                         </Typography>
-                        <Typography variant="h6" fontWeight="bold" color={item.color}>
+                        <Typography
+                          variant="h6"
+                          fontWeight="bold"
+                          color={item.color}
+                        >
                           {item.value}
                         </Typography>
                       </Box>

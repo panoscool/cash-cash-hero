@@ -1,9 +1,5 @@
 "use client";
 
-import { useAction } from "@/hooks/use-server-action";
-import { TSettle, TSettlementExtended } from "@/lib/types/settlements";
-import { areMembersSettled } from "@/lib/utils/settlement";
-import { updateSettlementsAction } from "@/server/actions/settlement";
 import { ExpandLessRounded, ExpandMoreRounded } from "@mui/icons-material";
 import {
   Avatar,
@@ -18,6 +14,10 @@ import {
 import dayjs from "dayjs";
 import Link from "next/link";
 import { Fragment, useState } from "react";
+import { useAction } from "@/hooks/use-server-action";
+import type { TSettle, TSettlementExtended } from "@/lib/types/settlements";
+import { areMembersSettled } from "@/lib/utils/settlement";
+import { updateSettlementsAction } from "@/server/actions/settlement";
 import { FeedbackIcon } from "./feedback-icon";
 import { SettlementsList } from "./settlements-list";
 
@@ -37,8 +37,14 @@ export function SettlementsCard({ data, currency }: Props) {
   };
 
   const settleMember = (data: TSettle) => {
-    if (confirm(`Are you sure you want to ${data.settle ? "unsettle" : "settle"} this member?`)) {
-      runAction(updateSettlementsAction, [data], { refreshKeys: ["settlements", "settlement"] });
+    if (
+      confirm(
+        `Are you sure you want to ${data.settle ? "unsettle" : "settle"} this member?`,
+      )
+    ) {
+      runAction(updateSettlementsAction, [data], {
+        refreshKeys: ["settlements", "settlement"],
+      });
     }
   };
 
@@ -49,7 +55,11 @@ export function SettlementsCard({ data, currency }: Props) {
           <Card sx={{ mb: 1 }}>
             <CardHeader
               title={dayjs(item.period).format("MMMM")}
-              subheader={<span>{areMembersSettled(item.members) ? "Settled" : "Unsettled"}</span>}
+              subheader={
+                <span>
+                  {areMembersSettled(item.members) ? "Settled" : "Unsettled"}
+                </span>
+              }
               avatar={
                 <Avatar
                   aria-label="feedback icon"
@@ -72,8 +82,15 @@ export function SettlementsCard({ data, currency }: Props) {
                   >
                     View
                   </Button>
-                  <IconButton onClick={() => handleClick(item.period)} aria-label="expand">
-                    {isOpen(item.period) ? <ExpandLessRounded /> : <ExpandMoreRounded />}
+                  <IconButton
+                    onClick={() => handleClick(item.period)}
+                    aria-label="expand"
+                  >
+                    {isOpen(item.period) ? (
+                      <ExpandLessRounded />
+                    ) : (
+                      <ExpandMoreRounded />
+                    )}
                   </IconButton>
                 </>
               }
@@ -86,7 +103,11 @@ export function SettlementsCard({ data, currency }: Props) {
                 currency={currency}
                 isPending={isPending}
                 onSettle={(id: string, settle: boolean) =>
-                  settleMember({ settlement_id: item.id, member_ids: [id], settle })
+                  settleMember({
+                    settlement_id: item.id,
+                    member_ids: [id],
+                    settle,
+                  })
                 }
               />
             </CardContent>

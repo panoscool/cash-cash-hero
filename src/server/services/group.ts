@@ -1,22 +1,33 @@
 import "server-only";
 
-import { GroupMemberSchemaType, GroupSchemaType } from "@/lib/schema/group";
-import { badRequestError, forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
-import { hasAccess } from "@/lib/utils/user";
-import { mapGroupForResponse, mapUserDetailsToGroup } from "@/lib/utils/group";
-import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
-import * as Repository from "../repository/group";
-import * as UserService from "@/server/services/user";
-import * as TransactionService from "@/server/services/transaction";
-import * as SettlementService from "@/server/services/settlement";
-import { getUsersByEmail, getUsersByIds } from "./user";
 import { DEFAULT_GROUP } from "@/constants";
+import type {
+  GroupMemberSchemaType,
+  GroupSchemaType,
+} from "@/lib/schema/group";
+import { validateTotalPercentage } from "@/lib/utils/calculations/validate-percentage";
+import {
+  badRequestError,
+  forbiddenError,
+  notFoundError,
+} from "@/lib/utils/errors/type-error";
+import { mapGroupForResponse, mapUserDetailsToGroup } from "@/lib/utils/group";
+import { hasAccess } from "@/lib/utils/user";
+import * as SettlementService from "@/server/services/settlement";
+import * as TransactionService from "@/server/services/transaction";
+import * as UserService from "@/server/services/user";
+import * as Repository from "../repository/group";
+import { getUsersByEmail, getUsersByIds } from "./user";
 
 export async function getGroups(userId: string, active?: boolean) {
   const data = await Repository.getAllByUserId(userId, active);
   const userIds = data.map((group) => group.user_id);
-  const membersIds = data.flatMap((group) => group.members?.map((member) => member.user_id)) || [];
-  const combinedIds = [...userIds, ...membersIds].filter((id): id is string => id !== undefined);
+  const membersIds =
+    data.flatMap((group) => group.members?.map((member) => member.user_id)) ||
+    [];
+  const combinedIds = [...userIds, ...membersIds].filter(
+    (id): id is string => id !== undefined,
+  );
 
   if (!hasAccess(userId, combinedIds)) {
     throw forbiddenError("You are not allowed to access these groups");
@@ -53,7 +64,11 @@ export async function createGroup(userId: string, values: GroupSchemaType) {
   return await Repository.create(payload);
 }
 
-export async function updateGroup(userId: string, id: string, values: GroupSchemaType) {
+export async function updateGroup(
+  userId: string,
+  id: string,
+  values: GroupSchemaType,
+) {
   const foundGroup = await Repository.getById(id);
   if (!foundGroup) {
     throw notFoundError("Group not found");
@@ -62,7 +77,8 @@ export async function updateGroup(userId: string, id: string, values: GroupSchem
     throw forbiddenError("You are not allowed to update this group");
   }
 
-  const shouldInitializeMembers = values.type === "shared" && foundGroup.members?.length === 0;
+  const shouldInitializeMembers =
+    values.type === "shared" && foundGroup.members?.length === 0;
 
   const payload = {
     ...values,
@@ -93,7 +109,7 @@ export async function deleteGroup(userId: string, groupId: string) {
 export async function addOrUpdateMembers(
   userId: string,
   groupId: string,
-  members: GroupMemberSchemaType[]
+  members: GroupMemberSchemaType[],
 ) {
   const user = await UserService.getUserById(userId);
   const group = await Repository.getById(groupId);
@@ -111,7 +127,7 @@ export async function addOrUpdateMembers(
     throw badRequestError(
       `Total expense split percentage is ${
         difference > 0 ? "exceeds by" : "short by"
-      } ${Math.abs(difference)}%`
+      } ${Math.abs(difference)}%`,
     );
   }
 
@@ -123,11 +139,17 @@ export async function addOrUpdateMembers(
   }
 
   if (users.length !== members.length) {
-    const missingEmails = emails.filter((email) => !users.some((user) => user.email === email));
+    const missingEmails = emails.filter(
+      (email) => !users.some((user) => user.email === email),
+    );
     if (missingEmails.length > 0) {
-      throw notFoundError(`Users with the following emails not found: ${missingEmails.join(", ")}`);
+      throw notFoundError(
+        `Users with the following emails not found: ${missingEmails.join(", ")}`,
+      );
     } else {
-      throw badRequestError(`User ${user?.email} is already a member of this group`);
+      throw badRequestError(
+        `User ${user?.email} is already a member of this group`,
+      );
     }
   }
 
@@ -156,7 +178,9 @@ export async function getGroupExtended(userId: string, groupId: string) {
   }
 
   if (data?.members) {
-    const users = await getUsersByIds(data.members.map((member) => member.user_id));
+    const users = await getUsersByIds(
+      data.members.map((member) => member.user_id),
+    );
     if (!users) throw notFoundError("Users not found");
     return mapUserDetailsToGroup(mapGroupForResponse(data), users);
   }
@@ -169,5 +193,8 @@ export async function createDefaultGroup(userId: string) {
 
   if (existing && existing.length > 0) return;
 
-  return await Repository.createDefaultGroup({ ...DEFAULT_GROUP, user_id: userId });
+  return await Repository.createDefaultGroup({
+    ...DEFAULT_GROUP,
+    user_id: userId,
+  });
 }

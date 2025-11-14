@@ -1,12 +1,16 @@
 "use client";
 
-import { useAppContext } from "@/context/app-context";
-import { localGet, localSet } from "@/lib/utils/browser/local-storage";
-import { CloseRounded, NavigateBefore, NavigateNext } from "@mui/icons-material";
+import {
+  CloseRounded,
+  NavigateBefore,
+  NavigateNext,
+} from "@mui/icons-material";
 import { Box, Button, Paper, Popover, Stack, Typography } from "@mui/material";
-import { useIsMobile } from "@/hooks/use-breakpoint";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useAppContext } from "@/context/app-context";
+import { useIsMobile } from "@/hooks/use-breakpoint";
+import { localGet, localSet } from "@/lib/utils/browser/local-storage";
 
 type AnchorPlacement = "top" | "bottom" | "left" | "right";
 
@@ -51,7 +55,7 @@ export default function OnboardingTour() {
 
   const alreadyCompleted = useMemo(
     () => Boolean(localGet<boolean>(ONBOARDING_TOUR_KEY, false)),
-    []
+    [],
   );
 
   // Allow manual restart via ?tour=1
@@ -60,7 +64,10 @@ export default function OnboardingTour() {
   const [run, setRun] = useState<boolean>(forceRun || !alreadyCompleted);
   const [stepIndex, setStepIndex] = useState(0);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const [anchorPos, setAnchorPos] = useState<{ top: number; left: number } | null>(null);
+  const [anchorPos, setAnchorPos] = useState<{
+    top: number;
+    left: number;
+  } | null>(null);
   const [anchorRect, setAnchorRect] = useState<AnchorRect | null>(null);
   const waitTimer = useRef<number | null>(null);
 
@@ -166,7 +173,7 @@ export default function OnboardingTour() {
           "You can restart this tour anytime from /dashboard?tour=1. — Enjoy exploring your new workspace.",
       },
     ],
-    []
+    [],
   );
 
   // Ensure sidebar is visible for the groups and user-menu steps; auto-close on mobile afterwards
@@ -199,7 +206,10 @@ export default function OnboardingTour() {
         const search = new URLSearchParams(searchParams?.toString() ?? "");
         if (tab && search.get("tab") !== tab) search.set("tab", tab);
         const target = `/settings?${search.toString()}`;
-        if (!pathname?.startsWith("/settings") || (tab && searchParams?.get("tab") !== tab)) {
+        if (
+          !pathname?.startsWith("/settings") ||
+          (tab && searchParams?.get("tab") !== tab)
+        ) {
           router.replace(target);
           return;
         }
@@ -247,11 +257,19 @@ export default function OnboardingTour() {
         setAnchorEl(el);
         setAnchorPos(null);
         const rect = el.getBoundingClientRect();
-        setAnchorRect({ top: rect.top, left: rect.left, width: rect.width, height: rect.height });
+        setAnchorRect({
+          top: rect.top,
+          left: rect.left,
+          width: rect.width,
+          height: rect.height,
+        });
         if (waitTimer.current) window.clearTimeout(waitTimer.current);
         waitTimer.current = null;
       } else {
-        waitTimer.current = window.setTimeout(tryFind, 250) as unknown as number;
+        waitTimer.current = window.setTimeout(
+          tryFind,
+          250,
+        ) as unknown as number;
       }
     };
 
@@ -271,7 +289,12 @@ export default function OnboardingTour() {
 
     const update = () => {
       const rect = anchorEl.getBoundingClientRect();
-      setAnchorRect({ top: rect.top, left: rect.left, width: rect.width, height: rect.height });
+      setAnchorRect({
+        top: rect.top,
+        left: rect.left,
+        width: rect.width,
+        height: rect.height,
+      });
     };
     update();
     window.addEventListener("resize", update);
@@ -328,7 +351,8 @@ export default function OnboardingTour() {
   // On mobile, avoid left/right placements; for user-menu specifically prefer top
   const placement = (() => {
     if (step.kind !== "anchor") return undefined;
-    const isUserMenu = (step as AnchorStep).selector === "[data-tour='user-menu']";
+    const isUserMenu =
+      (step as AnchorStep).selector === "[data-tour='user-menu']";
     if (isMobile && isUserMenu) return "top" as AnchorPlacement;
     if (isMobile && (step.placement === "left" || step.placement === "right"))
       return "bottom" as AnchorPlacement;
@@ -337,8 +361,14 @@ export default function OnboardingTour() {
 
   const origins = step.kind === "anchor" ? toOrigins(placement) : undefined;
   const centerOrigins = {
-    anchorOrigin: { vertical: "center" as const, horizontal: "center" as const },
-    transformOrigin: { vertical: "center" as const, horizontal: "center" as const },
+    anchorOrigin: {
+      vertical: "center" as const,
+      horizontal: "center" as const,
+    },
+    transformOrigin: {
+      vertical: "center" as const,
+      horizontal: "center" as const,
+    },
   };
 
   return (
@@ -351,8 +381,14 @@ export default function OnboardingTour() {
           const vh = typeof window !== "undefined" ? window.innerHeight : 0;
           const holeTop = Math.max(0, Math.round(anchorRect.top) - pad);
           const holeLeft = Math.max(0, Math.round(anchorRect.left) - pad);
-          const holeWidth = Math.min(vw, Math.round(anchorRect.width) + pad * 2);
-          const holeHeight = Math.min(vh, Math.round(anchorRect.height) + pad * 2);
+          const holeWidth = Math.min(
+            vw,
+            Math.round(anchorRect.width) + pad * 2,
+          );
+          const holeHeight = Math.min(
+            vh,
+            Math.round(anchorRect.height) + pad * 2,
+          );
           return (
             <>
               {/* top strip */}
@@ -427,11 +463,19 @@ export default function OnboardingTour() {
         open={step.kind === "center" ? Boolean(anchorPos) : Boolean(anchorEl)}
         anchorEl={step.kind === "anchor" ? anchorEl : undefined}
         anchorReference={step.kind === "center" ? "anchorPosition" : "anchorEl"}
-        anchorPosition={step.kind === "center" ? (anchorPos ?? undefined) : undefined}
+        anchorPosition={
+          step.kind === "center" ? (anchorPos ?? undefined) : undefined
+        }
         onClose={handleClose}
-        anchorOrigin={step.kind === "anchor" ? origins?.anchorOrigin : centerOrigins.anchorOrigin}
+        anchorOrigin={
+          step.kind === "anchor"
+            ? origins?.anchorOrigin
+            : centerOrigins.anchorOrigin
+        }
         transformOrigin={
-          step.kind === "anchor" ? origins?.transformOrigin : centerOrigins.transformOrigin
+          step.kind === "anchor"
+            ? origins?.transformOrigin
+            : centerOrigins.transformOrigin
         }
       >
         <Paper
@@ -484,7 +528,12 @@ export default function OnboardingTour() {
               })}
             />
           )}
-          <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            gap={1}
+          >
             <Typography variant="subtitle1" fontWeight={700}>
               {step.title}
             </Typography>
@@ -499,7 +548,11 @@ export default function OnboardingTour() {
           <Typography variant="body2" sx={{ mt: 1, mb: 2 }}>
             {step.content}
           </Typography>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+          >
             <Typography variant="caption">
               Step {stepIndex + 1} of {steps.length}
             </Typography>

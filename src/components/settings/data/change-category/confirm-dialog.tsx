@@ -13,12 +13,20 @@ export const ConfirmDialog = ({ open, onClose }: Props) => {
   return (
     <Dialog maxWidth="xs" open={open} onClose={onClose}>
       <DialogContent sx={{ p: 4 }}>
-        <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", mb: 3 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            mb: 3,
+          }}
+        >
           <Typography variant="h5" color="error" fontWeight="bold">
             Confirm update
           </Typography>
           <Typography color="text.secondary" textAlign="center" sx={{ mb: 2 }}>
-            All the transactions in the specified group will be updated with the new category.
+            All the transactions in the specified group will be updated with the
+            new category.
           </Typography>
         </Box>
 
@@ -26,7 +34,12 @@ export const ConfirmDialog = ({ open, onClose }: Props) => {
           <Button fullWidth variant="outlined" onClick={onClose}>
             Cancel
           </Button>
-          <Button fullWidth variant="contained" color="error" onClick={handleDelete}>
+          <Button
+            fullWidth
+            variant="contained"
+            color="error"
+            onClick={handleDelete}
+          >
             Delete
           </Button>
         </Box>

@@ -1,4 +1,3 @@
-import { TGroup } from "@/lib/types/group";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -6,7 +5,8 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import dayjs from "dayjs";
-import { GroupActions, TEntity } from "./group-actions";
+import type { TGroup } from "@/lib/types/group";
+import { GroupActions, type TEntity } from "./group-actions";
 
 const headers: { key: string; label: string; align?: "left" | "right" }[] = [
   { key: "name", label: "Name", align: "left" },
@@ -19,7 +19,10 @@ const headers: { key: string; label: string; align?: "left" | "right" }[] = [
 
 type Props = {
   groups: TGroup[];
-  setDialogOpen: (dialog: { id: string | null; entity: TEntity | null }) => void;
+  setDialogOpen: (dialog: {
+    id: string | null;
+    entity: TEntity | null;
+  }) => void;
 };
 
 export default function GroupsTable({ groups, setDialogOpen }: Props) {
@@ -37,13 +40,22 @@ export default function GroupsTable({ groups, setDialogOpen }: Props) {
         </TableHead>
         <TableBody>
           {groups?.map((group) => (
-            <TableRow key={group.id} sx={{ "&:last-child td, &:last-child th": { border: 0 } }}>
-              <TableCell component="th" scope="row" sx={{ textTransform: "capitalize" }}>
+            <TableRow
+              key={group.id}
+              sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+            >
+              <TableCell
+                component="th"
+                scope="row"
+                sx={{ textTransform: "capitalize" }}
+              >
                 {group.name}
               </TableCell>
               <TableCell align="right">{group.type}</TableCell>
               <TableCell align="right">{group.currency}</TableCell>
-              <TableCell align="right">{group.members?.length || "-"}</TableCell>
+              <TableCell align="right">
+                {group.members?.length || "-"}
+              </TableCell>
               <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
                 {dayjs(group.created_at).format("DD MMM YYYY")}
               </TableCell>

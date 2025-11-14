@@ -1,6 +1,6 @@
-import Settings from "@/components/settings/settings";
 import { Container, Typography } from "@mui/material";
 import type { Metadata } from "next";
+import Settings from "@/components/settings/settings";
 
 export const metadata: Metadata = {
   title: "Settings",

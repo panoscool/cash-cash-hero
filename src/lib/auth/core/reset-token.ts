@@ -1,6 +1,6 @@
+import { z } from "zod";
 import { redisClient } from "@/config/redis";
 import { generateResetToken, hashSha256 } from "./crypto-utils";
-import { z } from "zod";
 
 // 15 minutes expiration
 const RESET_TOKEN_TTL = 60 * 15;
@@ -24,7 +24,9 @@ export async function createPasswordResetToken(data: ResetTokenData) {
   return token; // Return raw token to send in email
 }
 
-export async function validatePasswordResetToken(token: string): Promise<ResetTokenData | null> {
+export async function validatePasswordResetToken(
+  token: string,
+): Promise<ResetTokenData | null> {
   const hashedToken = hashSha256(token);
   const rawData = await redisClient.get(`reset:${hashedToken}`);
 

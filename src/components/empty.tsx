@@ -2,7 +2,7 @@
 
 import { ErrorOutline } from "@mui/icons-material";
 import { Box, CircularProgress } from "@mui/material";
-import { styled, SxProps, Theme } from "@mui/material/styles";
+import { type SxProps, styled, type Theme } from "@mui/material/styles";
 
 type Props = {
   loading: boolean;
@@ -37,7 +37,16 @@ const ErrorIcon = styled(ErrorOutline)(({ theme }) => ({
 }));
 
 export function Empty(props: Props) {
-  const { loading, hasData, emptyState, children, sx, iconSx, showIcon, loadingSize } = props;
+  const {
+    loading,
+    hasData,
+    emptyState,
+    children,
+    sx,
+    iconSx,
+    showIcon,
+    loadingSize,
+  } = props;
 
   if (loading) {
     return (

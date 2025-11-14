@@ -1,11 +1,11 @@
 "use client";
 
-import { InputField } from "@/components/form-fields/input-field";
-import { FullUser } from "@/lib/types/user";
-import { UserSchema, UserSchemaType } from "@/lib/schema/user";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Grid } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
+import { InputField } from "@/components/form-fields/input-field";
+import { UserSchema, type UserSchemaType } from "@/lib/schema/user";
+import type { FullUser } from "@/lib/types/user";
 
 type Props = {
   user: FullUser;

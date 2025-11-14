@@ -1,10 +1,10 @@
 "use client";
 
 import { Button, Divider, Stack } from "@mui/material";
-import { GoogleIcon } from "../icons/google";
-import { oAuthSignIn } from "@/server/actions/auth";
-import { useTransition } from "react";
 import { sendGAEvent } from "@next/third-parties/google";
+import { useTransition } from "react";
+import { oAuthSignIn } from "@/server/actions/auth";
+import { GoogleIcon } from "../icons/google";
 
 export function Social() {
   const [isPending, startTransition] = useTransition();

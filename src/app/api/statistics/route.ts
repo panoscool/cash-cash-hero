@@ -1,9 +1,14 @@
+import { type NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { requireUser } from "@/lib/data/require-user";
-import { DEFAULT_FROM, DEFAULT_PERIOD, DEFAULT_TO, PERIODS } from "@/lib/utils/date";
+import {
+  DEFAULT_FROM,
+  DEFAULT_PERIOD,
+  DEFAULT_TO,
+  PERIODS,
+} from "@/lib/utils/date";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import * as Services from "@/server/services/dashboard";
-import { NextResponse, type NextRequest } from "next/server";
-import { z } from "zod";
 
 const CHART = [
   "multi_group",
@@ -34,13 +39,25 @@ export async function GET(request: NextRequest) {
 
     switch (chart) {
       case "multi_group":
-        data = await Services.getTransactionsForGroups(user.id, { from, to }, period);
+        data = await Services.getTransactionsForGroups(
+          user.id,
+          { from, to },
+          period,
+        );
         break;
       case "amount_count":
-        data = await Services.getTransactionCountsPerPeriod(group_id, { from, to }, period);
+        data = await Services.getTransactionCountsPerPeriod(
+          group_id,
+          { from, to },
+          period,
+        );
         break;
       case "average":
-        data = await Services.getTransactionsAverage(group_id, { from, to }, period);
+        data = await Services.getTransactionsAverage(
+          group_id,
+          { from, to },
+          period,
+        );
         break;
       case "categories":
         data = await Services.getTotalAmountPerCategory(group_id, { from, to });
@@ -49,7 +66,10 @@ export async function GET(request: NextRequest) {
         data = await Services.getExpensesSplitAnalysis(group_id, { from, to });
         break;
       case "user_group_total":
-        data = await Services.getTotalsPerUserAndGroup(user.id, group_id, { from, to });
+        data = await Services.getTotalsPerUserAndGroup(user.id, group_id, {
+          from,
+          to,
+        });
         break;
       default:
         data = [];
@@ -58,7 +78,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(
       { data },
-      { status: 200, headers: { "Content-Type": "application/json" } }
+      { status: 200, headers: { "Content-Type": "application/json" } },
     );
   } catch (err) {
     const { type, message, status } = handleError(err);

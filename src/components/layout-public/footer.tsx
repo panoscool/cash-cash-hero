@@ -1,9 +1,9 @@
-import { Logo } from "@/components/logo";
-import ThemeModeSwitcher from "@/components/theme-mode/theme-mode-switcher";
 import { Box, Container, Divider, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import Image from "next/image";
 import Link from "next/link";
+import { Logo } from "@/components/logo";
+import ThemeModeSwitcher from "@/components/theme-mode/theme-mode-switcher";
 import { MAX_WIDTH } from "../home/common";
 
 const Footer = styled("footer")(({ theme }) => ({
@@ -81,14 +81,20 @@ export const PageFooter = () => {
                 <Typography variant="h6" fontWeight="bold">
                   Cash Cash Hero
                 </Typography>
-                <Typography color="text.secondary">Take control of your finances.</Typography>
+                <Typography color="text.secondary">
+                  Take control of your finances.
+                </Typography>
               </div>
             </Box>
           </Box>
           <div>
             <ThemeModeSwitcher type="icons" />
           </div>
-          <a href="https://buymeacoffee.com/panoscool" target="_blank" rel="noopener noreferrer">
+          <a
+            href="https://buymeacoffee.com/panoscool"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <Image
               src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png"
               alt="Buy Me A Coffee"

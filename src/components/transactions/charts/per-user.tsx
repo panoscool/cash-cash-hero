@@ -1,27 +1,29 @@
 "use client";
 
+import { useColorScheme } from "@mui/material";
+import type { ApexOptions } from "apexcharts";
+import dynamic from "next/dynamic";
 import { useQS } from "@/hooks/use-qs";
 import { useTransactionsStats } from "@/hooks/use-service";
-import { TTransactionUserTotal } from "@/lib/types/transaction";
-import { formatCurrency } from "@/lib/utils/format-number";
+import type { TGroup } from "@/lib/types/group";
+import type { TTransactionUserTotal } from "@/lib/types/transaction";
 import { getColorMode } from "@/lib/utils/colors";
-import { useColorScheme } from "@mui/material";
-import { ApexOptions } from "apexcharts";
-import { TGroup } from "@/lib/types/group";
-import dynamic from "next/dynamic";
+import { formatCurrency } from "@/lib/utils/format-number";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 function TotalPerUser({ group }: { group: TGroup }) {
   const { query } = useQS();
   const { mode, systemMode } = useColorScheme();
-  const { data: transactions = [] } = useTransactionsStats<TTransactionUserTotal[]>(
+  const { data: transactions = [] } = useTransactionsStats<
+    TTransactionUserTotal[]
+  >(
     {
       ...query,
       group_id: group?.id,
       view: "per_user",
     },
-    { suspense: true }
+    { suspense: true },
   );
 
   const chartOptions: ApexOptions = {
@@ -66,8 +68,11 @@ function TotalPerUser({ group }: { group: TGroup }) {
               show: true,
               showAlways: true,
               label: "Total",
-              formatter: function (w) {
-                const val = w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0);
+              formatter: (w) => {
+                const val = w.globals.seriesTotals.reduce(
+                  (a: number, b: number) => a + b,
+                  0,
+                );
                 return formatCurrency(val, group?.currency);
               },
             },
@@ -78,9 +83,7 @@ function TotalPerUser({ group }: { group: TGroup }) {
     yaxis: {
       labels: {
         show: true,
-        formatter: function (val: number) {
-          return formatCurrency(val, group?.currency);
-        },
+        formatter: (val: number) => formatCurrency(val, group?.currency),
       },
     },
     noData: {

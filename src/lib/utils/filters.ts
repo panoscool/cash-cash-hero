@@ -1,9 +1,9 @@
-import { TPeriod } from "../types/common";
+import type { TPeriod } from "../types/common";
 import { DEFAULT_FROM, DEFAULT_PERIOD, DEFAULT_TO, PERIODS } from "./date";
 
 export const adjustCurrentPeriod = (
   currentPeriod: TPeriod,
-  availablePeriods: TPeriod[]
+  availablePeriods: TPeriod[],
 ): TPeriod => {
   if (availablePeriods.includes(currentPeriod)) return currentPeriod;
 
@@ -27,9 +27,12 @@ export function getFiltersWithDefaults(values: Record<string, string>) {
   };
 }
 
-export function normalizeKeys<Obj extends object, Keys extends readonly (keyof Obj)[]>(
+export function normalizeKeys<
+  Obj extends object,
+  Keys extends readonly (keyof Obj)[],
+>(
   obj: Obj | undefined | null,
-  expectedKeys: Keys
+  expectedKeys: Keys,
 ): { [K in Keys[number]]: Obj[K] | undefined } {
   const out = {} as { [K in Keys[number]]: Obj[K] | undefined };
   for (const key of expectedKeys) {

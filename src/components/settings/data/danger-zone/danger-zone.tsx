@@ -1,7 +1,7 @@
 import { Alert, Button, Card, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import { ConfirmDialog } from "./confirm-dialog";
 import { useState } from "react";
+import { ConfirmDialog } from "./confirm-dialog";
 
 const CardBox = styled(Card)(({ theme }) => ({
   paddingBlock: theme.spacing(4),
@@ -32,10 +32,12 @@ export const DangerZone = () => {
         <Typography variant="h5" fontWeight="bold" color="error.main">
           Danger Zone
         </Typography>
-        <Typography mb={2}>Permanently delete your account and all associated data.</Typography>
+        <Typography mb={2}>
+          Permanently delete your account and all associated data.
+        </Typography>
         <Typography color="text.secondary" mb={3}>
-          When you delete your account, all of your data will be permanently removed. This action
-          cannot be undone.
+          When you delete your account, all of your data will be permanently
+          removed. This action cannot be undone.
         </Typography>
       </div>
 

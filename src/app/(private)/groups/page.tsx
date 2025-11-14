@@ -1,6 +1,6 @@
-import GroupsList from "@/components/groups/groups-list";
 import { Container, Typography } from "@mui/material";
 import type { Metadata } from "next";
+import GroupsList from "@/components/groups/groups-list";
 
 export const metadata: Metadata = {
   title: "Groups",

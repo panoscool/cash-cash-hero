@@ -1,10 +1,10 @@
 import "server-only";
 
-import * as Repository from "../repository/category";
-import { CategorySchemaType } from "@/lib/schema/category";
+import { DEFAULT_CATEGORIES } from "@/constants";
+import type { CategorySchemaType } from "@/lib/schema/category";
 import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
 import { hasAccess } from "@/lib/utils/user";
-import { DEFAULT_CATEGORIES } from "@/constants";
+import * as Repository from "../repository/category";
 
 export async function getCategories(userId: string, type?: string) {
   return await Repository.getAllByUserId(userId, type);
@@ -23,11 +23,18 @@ export async function getCategory(userId: string, id: string) {
   return data;
 }
 
-export async function createCategory(userId: string, category: CategorySchemaType) {
+export async function createCategory(
+  userId: string,
+  category: CategorySchemaType,
+) {
   return await Repository.create({ ...category, user_id: userId });
 }
 
-export async function updateCategory(userId: string, id: string, category: CategorySchemaType) {
+export async function updateCategory(
+  userId: string,
+  id: string,
+  category: CategorySchemaType,
+) {
   const foundCategory = await Repository.getById(id);
 
   if (!foundCategory) {

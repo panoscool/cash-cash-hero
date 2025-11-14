@@ -1,6 +1,6 @@
+import { Suspense } from "react";
 import { ResetPassword } from "@/components/auth/reset-password";
 import Loading from "@/components/loading";
-import { Suspense } from "react";
 
 export default function ResetPasswordPage() {
   return (

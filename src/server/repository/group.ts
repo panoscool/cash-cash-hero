@@ -1,9 +1,9 @@
+import type { ClientSession } from "mongoose";
 import dbConnect from "@/config/db-connect";
-import { GroupSchemaType } from "@/lib/schema/group";
-import { TWithUserId } from "@/lib/types/common";
+import type { GroupSchemaType } from "@/lib/schema/group";
+import type { TWithUserId } from "@/lib/types/common";
 import { flattenObject } from "@/lib/utils/flatten-object";
-import GroupModel, { IGroup, IMember } from "@/server/models/group";
-import { ClientSession } from "mongoose";
+import GroupModel, { type IGroup, type IMember } from "@/server/models/group";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -24,7 +24,9 @@ export async function create(group: TWithUserId<GroupSchemaType>) {
 
 export async function updateById(id: string, group: GroupSchemaType) {
   await dbConnect();
-  return await GroupModel.updateOne(GET_BY_ID(id), { $set: flattenObject(group) });
+  return await GroupModel.updateOne(GET_BY_ID(id), {
+    $set: flattenObject(group),
+  });
 }
 
 export async function deleteById(id: string) {
@@ -43,7 +45,10 @@ export async function getAllByUserId(userId: string, active?: boolean) {
     $or: [
       { user_id: { $eq: userId } },
       {
-        $and: [{ members: { $elemMatch: { user_id: userId } } }, { type: { $eq: "shared" } }],
+        $and: [
+          { members: { $elemMatch: { user_id: userId } } },
+          { type: { $eq: "shared" } },
+        ],
       },
     ],
     ...(active !== undefined ? { active } : {}),
@@ -52,7 +57,9 @@ export async function getAllByUserId(userId: string, active?: boolean) {
 
 export async function addOrUpdateMembers(id: string, members: IMember[]) {
   await dbConnect();
-  return await GroupModel.updateOne(GET_BY_ID(id), { $set: { members: members } });
+  return await GroupModel.updateOne(GET_BY_ID(id), {
+    $set: { members: members },
+  });
 }
 
 export async function createDefaultGroup(group: Partial<IGroup>) {
@@ -60,7 +67,10 @@ export async function createDefaultGroup(group: Partial<IGroup>) {
   return await GroupModel.create(group);
 }
 
-export async function deleteAllByUserId(userId: string, session: ClientSession) {
+export async function deleteAllByUserId(
+  userId: string,
+  session: ClientSession,
+) {
   await dbConnect();
   return await GroupModel.deleteMany({ user_id: { $eq: userId } }, { session });
 }

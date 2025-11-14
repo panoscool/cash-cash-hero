@@ -1,15 +1,15 @@
 "use client";
 
-import { useStatistics } from "@/hooks/use-service";
-import { TGroup } from "@/lib/types/group";
-import { formatCurrency } from "@/lib/utils/format-number";
-import SignalCellularAltIcon from "@mui/icons-material/SignalCellularAlt";
-import SavingsIcon from "@mui/icons-material/SavingsOutlined";
+import { InfoOutlined } from "@mui/icons-material";
 import DataUsageIcon from "@mui/icons-material/DataUsage";
+import SavingsIcon from "@mui/icons-material/SavingsOutlined";
+import SignalCellularAltIcon from "@mui/icons-material/SignalCellularAlt";
 import { Box, Card, Grid, Stack, Tooltip } from "@mui/material";
 import Typography from "@mui/material/Typography";
-import { cloneElement, JSX } from "react";
-import { InfoOutlined } from "@mui/icons-material";
+import { cloneElement, type JSX } from "react";
+import { useStatistics } from "@/hooks/use-service";
+import type { TGroup } from "@/lib/types/group";
+import { formatCurrency } from "@/lib/utils/format-number";
 
 type Props = {
   group?: TGroup;
@@ -90,7 +90,7 @@ export function Budget({ filters, group }: Props) {
     },
     {
       suspense: true,
-    }
+    },
   );
 
   return (

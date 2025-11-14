@@ -1,33 +1,41 @@
 "use client";
 
+import { useColorScheme } from "@mui/material";
+import type { ApexOptions } from "apexcharts";
+import dynamic from "next/dynamic";
 import { useQS } from "@/hooks/use-qs";
 import { useTransactionsStats } from "@/hooks/use-service";
-import { TTransactionTotalPerType } from "@/lib/types/transaction";
-import { formatCurrency } from "@/lib/utils/format-number";
-import { getColorMode } from "@/lib/utils/colors";
-import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
-import { useColorScheme } from "@mui/material";
-import { ApexOptions } from "apexcharts";
-import { TGroup } from "@/lib/types/group";
+import type { TGroup } from "@/lib/types/group";
+import type { TTransactionTotalPerType } from "@/lib/types/transaction";
 import { generateSeries } from "@/lib/utils/charts";
-import dynamic from "next/dynamic";
+import { getColorMode } from "@/lib/utils/colors";
+import { formatCurrency } from "@/lib/utils/format-number";
+import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 function TotalPerType({ group }: { group: TGroup }) {
   const { query } = useQS();
   const { mode, systemMode } = useColorScheme();
-  const { data: transactions = [] } = useTransactionsStats<TTransactionTotalPerType[]>(
+  const { data: transactions = [] } = useTransactionsStats<
+    TTransactionTotalPerType[]
+  >(
     {
       ...query,
       group_id: group?.id,
       view: "per_type",
     },
-    { suspense: true }
+    { suspense: true },
   );
 
-  const labels = transactions.flatMap((item) => Object.keys(item).map(capitalizeFirstLetter));
-  const series = generateSeries(transactions, group?.features, ["expenses", "incomes", "balance"]);
+  const labels = transactions.flatMap((item) =>
+    Object.keys(item).map(capitalizeFirstLetter),
+  );
+  const series = generateSeries(transactions, group?.features, [
+    "expenses",
+    "incomes",
+    "balance",
+  ]);
   const balance = transactions.find((item) => item.balance)?.balance || 0;
   const expenses = transactions.find((item) => item.expenses)?.expenses || 0;
   const hasIncome = transactions.some((item) => item.incomes > 0);
@@ -74,9 +82,12 @@ function TotalPerType({ group }: { group: TGroup }) {
               show: true,
               showAlways: true,
               label: hasIncome ? "Balance" : "Total",
-              formatter: function () {
+              formatter: () => {
                 // const val = w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0);
-                return formatCurrency(hasIncome ? balance : expenses, group?.currency);
+                return formatCurrency(
+                  hasIncome ? balance : expenses,
+                  group?.currency,
+                );
               },
             },
           },
@@ -86,9 +97,7 @@ function TotalPerType({ group }: { group: TGroup }) {
     yaxis: {
       labels: {
         show: true,
-        formatter: function (val: number) {
-          return formatCurrency(val, group?.currency);
-        },
+        formatter: (val: number) => formatCurrency(val, group?.currency),
       },
     },
     noData: {

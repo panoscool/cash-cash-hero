@@ -1,11 +1,5 @@
 "use client";
 
-import { Empty } from "@/components/empty";
-import { InputDate } from "@/components/form-fields/input-date";
-import { useBudgets } from "@/hooks/use-service";
-import { TBudget } from "@/lib/types/budget";
-import { TGroupExtended } from "@/lib/types/group";
-import { formatCurrency } from "@/lib/utils/format-number";
 import { AddRounded } from "@mui/icons-material";
 import {
   Avatar,
@@ -21,6 +15,12 @@ import {
 import { styled } from "@mui/material/styles";
 import dayjs from "dayjs";
 import { Fragment, useState } from "react";
+import { Empty } from "@/components/empty";
+import { InputDate } from "@/components/form-fields/input-date";
+import { useBudgets } from "@/hooks/use-service";
+import type { TBudget } from "@/lib/types/budget";
+import type { TGroupExtended } from "@/lib/types/group";
+import { formatCurrency } from "@/lib/utils/format-number";
 import { BudgetActions } from "./budget-actions";
 import { BudgetBreakdown } from "./budget-breakdown";
 import { BudgetForm } from "./budget-form";
@@ -63,7 +63,8 @@ export function BudgetList({ group }: Props) {
   return (
     <Box>
       <Typography sx={{ mb: 3 }}>
-        View, add, or edit your monthly budgets for the <strong>{group?.name}</strong> group.
+        View, add, or edit your monthly budgets for the{" "}
+        <strong>{group?.name}</strong> group.
       </Typography>
 
       <Filters>
@@ -105,9 +106,13 @@ export function BudgetList({ group }: Props) {
           emptyState={
             <Fragment>
               <Typography>No budgets found</Typography>
-              <Typography variant="body2" color="text.secondary" textAlign="center">
-                There are no budgets for the selected period. Try changing the filter or add a new
-                budget.
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                textAlign="center"
+              >
+                There are no budgets for the selected period. Try changing the
+                filter or add a new budget.
               </Typography>
             </Fragment>
           }
@@ -115,7 +120,10 @@ export function BudgetList({ group }: Props) {
           iconSx={{ fontSize: 52 }}
         >
           <CardContent>
-            <BudgetForm initial={{ group_id: group?.id }} onClose={() => setShowForm(false)} />
+            <BudgetForm
+              initial={{ group_id: group?.id }}
+              onClose={() => setShowForm(false)}
+            />
           </CardContent>
         </Empty>
       </Collapse>
@@ -130,7 +138,11 @@ export function BudgetList({ group }: Props) {
                 </Typography>
               }
               subheader={
-                <BudgetBreakdown amount={item.amount} currency={group?.currency} used={50} />
+                <BudgetBreakdown
+                  amount={item.amount}
+                  currency={group?.currency}
+                  used={50}
+                />
               }
               avatar={
                 <Avatar
@@ -148,12 +160,17 @@ export function BudgetList({ group }: Props) {
                 >
                   <Stack alignItems="center">
                     {monthIndex(item.period)}
-                    <Typography variant="caption">{dayjs(item.period).format("MMM")}</Typography>
+                    <Typography variant="caption">
+                      {dayjs(item.period).format("MMM")}
+                    </Typography>
                   </Stack>
                 </Avatar>
               }
               action={
-                <BudgetActions budgetId={item.id} onOpenEdit={() => handleClick(item.period)} />
+                <BudgetActions
+                  budgetId={item.id}
+                  onOpenEdit={() => handleClick(item.period)}
+                />
               }
             />
           </Card>
@@ -162,7 +179,11 @@ export function BudgetList({ group }: Props) {
               <BudgetForm
                 budgetId={item.id}
                 onClose={handleClose}
-                initial={{ group_id: group?.id, period: item.period, amount: item.amount }}
+                initial={{
+                  group_id: group?.id,
+                  period: item.period,
+                  amount: item.amount,
+                }}
               />
             </CardContent>
           </Collapse>

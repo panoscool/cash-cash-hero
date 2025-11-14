@@ -1,7 +1,5 @@
 "use client";
 
-import { useAppContext } from "@/context/app-context";
-import { useIsDesktop } from "@/hooks/use-breakpoint";
 import { DashboardOutlined } from "@mui/icons-material";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
@@ -15,6 +13,8 @@ import { styled } from "@mui/material/styles";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { useAppContext } from "@/context/app-context";
+import { useIsDesktop } from "@/hooks/use-breakpoint";
 import GroupsMenu from "./groups-menu";
 import UserMenu from "./user-menu";
 
@@ -78,7 +78,10 @@ export function SidebarNav() {
             <ListItemText primary="Dashboard" />
           </ListItemButton>
 
-          <ListItemButton data-tour="groups" onClick={() => handleOpen("groups")}>
+          <ListItemButton
+            data-tour="groups"
+            onClick={() => handleOpen("groups")}
+          >
             <ListItemIcon>
               <WorkspacesOutlinedIcon fontSize="small" />
             </ListItemIcon>
@@ -86,7 +89,11 @@ export function SidebarNav() {
             {isOpen("groups") ? <ExpandLess /> : <ExpandMore />}
           </ListItemButton>
 
-          <GroupsMenu isOpen={isOpen} isActive={isActive} onClose={handleDrawerClose} />
+          <GroupsMenu
+            isOpen={isOpen}
+            isActive={isActive}
+            onClose={handleDrawerClose}
+          />
         </List>
       </SidebarNavMiddle>
 

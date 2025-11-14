@@ -1,9 +1,11 @@
 import dayjs from "dayjs";
-import { FullUser } from "@/lib/types/user";
-import { TSettlement, TSettlementExtended } from "../types/settlements";
-import { ISettlement } from "@/server/models/settlement";
+import type { FullUser } from "@/lib/types/user";
+import type { ISettlement } from "@/server/models/settlement";
+import type { TSettlement, TSettlementExtended } from "../types/settlements";
 
-export const mapSettlementsForResponse = (settlement: ISettlement): TSettlement => ({
+export const mapSettlementsForResponse = (
+  settlement: ISettlement,
+): TSettlement => ({
   id: settlement._id,
   group_id: settlement.group_id,
   period: settlement.period,
@@ -20,8 +22,13 @@ export const mapSettlementsForResponse = (settlement: ISettlement): TSettlement 
   })),
 });
 
-export function isPeriodSettled(settlements: TSettlement[] = [], period: string | null): boolean {
-  const found = settlements.find((s) => dayjs(s.period).isSame(period, "month"));
+export function isPeriodSettled(
+  settlements: TSettlement[] = [],
+  period: string | null,
+): boolean {
+  const found = settlements.find((s) =>
+    dayjs(s.period).isSame(period, "month"),
+  );
   return found ? found.members.every((member) => member.settled) : false;
 }
 
@@ -31,7 +38,7 @@ export function areMembersSettled(members: TSettlementExtended["members"]) {
 
 export function mapUserNameToSettlements(
   settlements: TSettlement[],
-  users: FullUser[]
+  users: FullUser[],
 ): TSettlementExtended[] {
   const userMap = new Map(users.map((u) => [u.id, u]));
 

@@ -1,6 +1,5 @@
-import { useEffect } from "react";
-import { Actions, Action } from "@/lib/types/calculator";
-import { Dispatch } from "react";
+import { type Dispatch, useEffect } from "react";
+import { type Action, Actions } from "@/lib/types/calculator";
 
 // ---- Type helpers ----
 type ModKey = "Shift" | "Ctrl" | "Alt" | "Meta";
@@ -34,7 +33,11 @@ const keyBindings: KeyBinding[] = [
   { key: "Escape", action: staticAction({ type: Actions.CLEAR }) },
 
   // Modifier combo: Ctrl + Backspace → CLEAR
-  { key: "Backspace", modifiers: ["Ctrl"], action: staticAction({ type: Actions.CLEAR }) },
+  {
+    key: "Backspace",
+    modifiers: ["Ctrl"],
+    action: staticAction({ type: Actions.CLEAR }),
+  },
 
   // Digits & decimal
   ...["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "."].map((digit) => ({
@@ -63,7 +66,7 @@ const matchModifiers = (e: KeyboardEvent, modifiers?: ModKey[]) => {
   return (
     modifiers.every((mod) => pressed[mod]) &&
     Object.keys(pressed).every(
-      (mod) => modifiers.includes(mod as ModKey) || !pressed[mod as ModKey]
+      (mod) => modifiers.includes(mod as ModKey) || !pressed[mod as ModKey],
     )
   );
 };
@@ -74,7 +77,9 @@ export const useCalculatorKeyboard = (dispatch: Dispatch<Action>) => {
       for (const binding of keyBindings) {
         if (binding.key === e.key && matchModifiers(e, binding.modifiers)) {
           const action =
-            typeof binding.action === "function" ? binding.action(e.key) : binding.action;
+            typeof binding.action === "function"
+              ? binding.action(e.key)
+              : binding.action;
 
           dispatch(action);
           e.preventDefault(); // prevent browser shortcuts like Backspace nav

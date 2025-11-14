@@ -1,15 +1,22 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { comparePasswords, hashPassword } from "@/lib/auth/core/crypto-utils";
 import { removeUserSession } from "@/lib/auth/core/session/create-remove-session";
 import { requireUser } from "@/lib/data/require-user";
-import { PasswordSchema, PasswordSchemaType, UserSchema, UserSchemaType } from "@/lib/schema/user";
-import { ServerActionResponse } from "@/lib/types/common";
+import {
+  PasswordSchema,
+  type PasswordSchemaType,
+  UserSchema,
+  type UserSchemaType,
+} from "@/lib/schema/user";
+import type { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import * as UserService from "@/server/services/user";
-import { cookies } from "next/headers";
 
-export async function updateUserNameAction(values: UserSchemaType): Promise<ServerActionResponse> {
+export async function updateUserNameAction(
+  values: UserSchemaType,
+): Promise<ServerActionResponse> {
   const { success, data } = UserSchema.safeParse(values);
 
   if (!success) {
@@ -34,7 +41,7 @@ export async function updateUserNameAction(values: UserSchemaType): Promise<Serv
 }
 
 export async function updateUserPasswordAction(
-  values: PasswordSchemaType
+  values: PasswordSchemaType,
 ): Promise<ServerActionResponse> {
   const { success, data } = PasswordSchema.safeParse(values);
 
@@ -50,12 +57,15 @@ export async function updateUserPasswordAction(
       return { status: "ERROR", message: "User not found" };
     }
 
-    if (!!dbUser.password) {
+    if (dbUser.password) {
       if (!data.password) {
         return { status: "ERROR", message: "Current password is required" };
       }
 
-      const passwordMatch = await comparePasswords(data.password, dbUser.password);
+      const passwordMatch = await comparePasswords(
+        data.password,
+        dbUser.password,
+      );
 
       if (!passwordMatch) {
         return { status: "ERROR", message: "Invalid current password" };
@@ -80,7 +90,9 @@ export async function updateUserPasswordAction(
   }
 }
 
-export async function deleteUserAction(email: string): Promise<ServerActionResponse> {
+export async function deleteUserAction(
+  email: string,
+): Promise<ServerActionResponse> {
   try {
     const user = await requireUser();
     const dbUser = await UserService.getUserById(user.id);

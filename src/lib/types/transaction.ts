@@ -1,5 +1,5 @@
-import { EntryType } from "./common";
-import { PercentageSplit } from "./settlements";
+import type { EntryType } from "./common";
+import type { PercentageSplit } from "./settlements";
 
 export type ExpenseSplit = { user_id: string; percentage: number };
 

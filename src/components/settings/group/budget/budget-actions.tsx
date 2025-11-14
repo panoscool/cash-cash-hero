@@ -1,10 +1,18 @@
 "use client";
 
+import {
+  DeleteRounded,
+  EditRounded,
+  MoreVertRounded,
+} from "@mui/icons-material";
+import { Box, IconButton, Menu, MenuItem } from "@mui/material";
+import {
+  bindMenu,
+  bindTrigger,
+  usePopupState,
+} from "material-ui-popup-state/hooks";
 import { useAction } from "@/hooks/use-server-action";
 import { deleteBudgetAction } from "@/server/actions/budget";
-import { DeleteRounded, EditRounded, MoreVertRounded } from "@mui/icons-material";
-import { Box, IconButton, Menu, MenuItem } from "@mui/material";
-import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
 
 type Props = {
   budgetId: string;
@@ -13,7 +21,10 @@ type Props = {
 
 export function BudgetActions({ budgetId, onOpenEdit }: Props) {
   const [isPending, runAction] = useAction();
-  const popupState = usePopupState({ variant: "popover", popupId: "budget-menu-options" });
+  const popupState = usePopupState({
+    variant: "popover",
+    popupId: "budget-menu-options",
+  });
 
   const handleAction = (action: "edit" | "delete") => {
     popupState.close();
@@ -23,7 +34,9 @@ export function BudgetActions({ budgetId, onOpenEdit }: Props) {
         break;
       case "delete":
         if (confirm("Are you sure you want to delete this budget?")) {
-          runAction(deleteBudgetAction, [budgetId], { refreshKeys: ["budgets"] });
+          runAction(deleteBudgetAction, [budgetId], {
+            refreshKeys: ["budgets"],
+          });
         }
         break;
       default:
@@ -64,7 +77,12 @@ export function BudgetActions({ budgetId, onOpenEdit }: Props) {
         <MenuItem
           disabled={isPending}
           onClick={() => handleAction("delete")}
-          sx={{ display: "flex", alignItems: "center", gap: 1, color: "error.main" }}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            color: "error.main",
+          }}
         >
           <DeleteRounded fontSize="small" />
           Delete

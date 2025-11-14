@@ -1,18 +1,23 @@
+import { type NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { requireUser } from "@/lib/data/require-user";
-import { TGroup, TGroupExtended } from "@/lib/types/group";
+import type { TGroup, TGroupExtended } from "@/lib/types/group";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { mapGroupForResponse } from "@/lib/utils/group";
 import { getGroup, getGroupExtended } from "@/server/services/group";
-import { NextResponse, type NextRequest } from "next/server";
-import { z } from "zod";
 
-export async function GET(request: NextRequest, ctx: RouteContext<"/api/groups/[id]">) {
+export async function GET(
+  request: NextRequest,
+  ctx: RouteContext<"/api/groups/[id]">,
+) {
   const params = await ctx.params;
   const query = Object.fromEntries(request.nextUrl.searchParams);
 
   try {
     const user = await requireUser();
-    const { extended } = z.object({ extended: z.string().optional() }).parse(query);
+    const { extended } = z
+      .object({ extended: z.string().optional() })
+      .parse(query);
 
     let data: TGroup | TGroupExtended;
     if (extended) {
@@ -24,7 +29,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/groups/[
 
     return NextResponse.json(
       { data },
-      { status: 200, headers: { "Content-Type": "application/json" } }
+      { status: 200, headers: { "Content-Type": "application/json" } },
     );
   } catch (err) {
     const { type, message, status } = handleError(err);

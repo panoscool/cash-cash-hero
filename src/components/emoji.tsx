@@ -1,7 +1,7 @@
 "use client";
 
 import { Typography } from "@mui/material";
-import { SxProps, Theme } from "@mui/material/styles";
+import type { SxProps, Theme } from "@mui/material/styles";
 
 type TEmoji = {
   symbol: string;

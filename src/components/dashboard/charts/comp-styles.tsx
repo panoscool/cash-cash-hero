@@ -35,7 +35,13 @@ export function ChartTitle({ title, subtitle, filters }: Props) {
 export function ChartFilters({ children }: { children?: React.ReactNode }) {
   return (
     <Box
-      sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1, mb: 2 }}
+      sx={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: 1,
+        mb: 2,
+      }}
     >
       {children}
     </Box>

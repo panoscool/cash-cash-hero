@@ -1,6 +1,6 @@
+import { type Reducer, useReducer } from "react";
+import { type Action, Actions, type State } from "@/lib/types/calculator";
 import { evaluate } from "@/lib/utils/calculations/calculator";
-import { Action, Actions, State } from "@/lib/types/calculator";
-import { useReducer, Reducer } from "react";
 
 export const initState: State = {
   currentOperand: null,
@@ -99,7 +99,7 @@ export const reducer: Reducer<State, Action> = (state, action) => {
       };
     }
 
-    case Actions.TOGGLE_SIGN:
+    case Actions.TOGGLE_SIGN: {
       if (state.currentOperand == null) return state;
 
       const toggled = parseFloat(state.currentOperand) * -1;
@@ -108,6 +108,7 @@ export const reducer: Reducer<State, Action> = (state, action) => {
         ...state,
         currentOperand: toggled === 0 ? "0" : toggled.toString(),
       };
+    }
 
     case Actions.EVALUATE:
       if (
@@ -177,7 +178,10 @@ export const reducer: Reducer<State, Action> = (state, action) => {
 };
 
 export function useCalculator() {
-  const [{ currentOperand, previousOperand, operation }, dispatch] = useReducer(reducer, initState);
+  const [{ currentOperand, previousOperand, operation }, dispatch] = useReducer(
+    reducer,
+    initState,
+  );
 
   return { currentOperand, previousOperand, operation, dispatch };
 }

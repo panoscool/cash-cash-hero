@@ -1,5 +1,7 @@
 "use client";
 
+import { Container, Skeleton } from "@mui/material";
+import { Suspense } from "react";
 // import { Budget } from "@/components/dashboard/budget";
 import AmountAndCount from "@/components/dashboard/charts/amount-totals";
 import AverageCount from "@/components/dashboard/charts/average-totals";
@@ -12,8 +14,6 @@ import Loading from "@/components/loading";
 import { useQS } from "@/hooks/use-qs";
 import { useGroups } from "@/hooks/use-service";
 import { getFiltersWithDefaults } from "@/lib/utils/filters";
-import { Container, Skeleton } from "@mui/material";
-import { Suspense } from "react";
 
 export default function DashboardPage() {
   const { query } = useQS<Record<string, string>>();
@@ -30,7 +30,8 @@ export default function DashboardPage() {
     period,
   });
 
-  const foundGroup = groups?.find((group) => group.id === filters.group_id) || defaultGroup;
+  const foundGroup =
+    groups?.find((group) => group.id === filters.group_id) || defaultGroup;
   const isSharedGroup = foundGroup?.type === "shared";
 
   if (isLoading) {
@@ -41,7 +42,16 @@ export default function DashboardPage() {
     <Container>
       <Filters groups={groups} />
 
-      <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
+      <Suspense
+        fallback={
+          <Skeleton
+            variant="rounded"
+            width="100%"
+            height={200}
+            sx={{ mb: 2 }}
+          />
+        }
+      >
         <OverallTotals group={foundGroup} filters={filters} />
       </Suspense>
 
@@ -49,25 +59,68 @@ export default function DashboardPage() {
         <Budget group={foundGroup} filters={filters} />
       </Suspense> */}
 
-      <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
+      <Suspense
+        fallback={
+          <Skeleton
+            variant="rounded"
+            width="100%"
+            height={200}
+            sx={{ mb: 2 }}
+          />
+        }
+      >
         <MultiGroup group={foundGroup} filters={filters} />
       </Suspense>
 
-      <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
+      <Suspense
+        fallback={
+          <Skeleton
+            variant="rounded"
+            width="100%"
+            height={200}
+            sx={{ mb: 2 }}
+          />
+        }
+      >
         <AmountAndCount group={foundGroup} filters={filters} />
       </Suspense>
 
-      <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
+      <Suspense
+        fallback={
+          <Skeleton
+            variant="rounded"
+            width="100%"
+            height={200}
+            sx={{ mb: 2 }}
+          />
+        }
+      >
         <AverageCount group={foundGroup} filters={filters} />
       </Suspense>
 
-      <Suspense fallback={<Skeleton variant="rounded" width="100%" height={200} sx={{ mb: 2 }} />}>
+      <Suspense
+        fallback={
+          <Skeleton
+            variant="rounded"
+            width="100%"
+            height={200}
+            sx={{ mb: 2 }}
+          />
+        }
+      >
         <CategoryTotals group={foundGroup} filters={filters} />
       </Suspense>
 
       {isSharedGroup && (
         <Suspense
-          fallback={<Skeleton variant="rounded" width="100%" height={350} sx={{ mb: 2 }} />}
+          fallback={
+            <Skeleton
+              variant="rounded"
+              width="100%"
+              height={350}
+              sx={{ mb: 2 }}
+            />
+          }
         >
           <UserTotals group={foundGroup} filters={filters} />
         </Suspense>

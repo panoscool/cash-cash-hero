@@ -1,11 +1,11 @@
 "use client";
 
-import { ThemeMode } from "@/lib/types/common";
 import ComputerIcon from "@mui/icons-material/Computer";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import LightModeIcon from "@mui/icons-material/LightMode";
-import { Box, IconButton, Theme } from "@mui/material";
+import { Box, IconButton, type Theme } from "@mui/material";
 import { styled } from "@mui/material/styles";
+import type { ThemeMode } from "@/lib/types/common";
 
 const IconGroup = styled(Box)(({ theme }) => ({
   display: "flex",

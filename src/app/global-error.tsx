@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
 import * as Sentry from "@sentry/nextjs";
 import NextError from "next/error";
-import ErrorBoundary, { TError } from "@/components/error";
+import { useEffect } from "react";
+import ErrorBoundary, { type TError } from "@/components/error";
 
 export default function GlobalError({ error, reset }: TError) {
   useEffect(() => {

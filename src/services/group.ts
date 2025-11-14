@@ -15,17 +15,29 @@ export async function fetchGroups(params: { active?: boolean }) {
 export async function fetchGroup(id: string, params?: { extended?: boolean }) {
   const filters = normalizeKeys(params, ["extended"]);
 
-  return await fetcher({ method: "GET", path: `/api/groups/${id}`, params: filters });
+  return await fetcher({
+    method: "GET",
+    path: `/api/groups/${id}`,
+    params: filters,
+  });
 }
 
 // Settlements
 
 export async function fetchSettlements(groupId: string, params: CommonParams) {
-  return await fetcher({ method: "GET", path: `/api/groups/${groupId}/settlements`, params });
+  return await fetcher({
+    method: "GET",
+    path: `/api/groups/${groupId}/settlements`,
+    params,
+  });
 }
 
 // Budgets
 
 export async function fetchBudgets(groupId: string, params: CommonParams) {
-  return await fetcher({ method: "GET", path: `/api/groups/${groupId}/budgets`, params });
+  return await fetcher({
+    method: "GET",
+    path: `/api/groups/${groupId}/budgets`,
+    params,
+  });
 }

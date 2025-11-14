@@ -1,8 +1,7 @@
 import "server-only";
 
-import * as Repository from "../repository/dashboard";
-import { TDateRange, TPeriod } from "@/lib/types/common";
-import {
+import type { TDateRange, TPeriod } from "@/lib/types/common";
+import type {
   TAmountAndCount,
   TAmountAverageAndCount,
   TAmountCategory,
@@ -10,15 +9,19 @@ import {
   TSplitAnalysis,
 } from "@/lib/types/dashboard";
 import { getDateRanges } from "@/lib/utils/date";
+import * as Repository from "../repository/dashboard";
 
 export async function getTotalAmountPerCategory(
   groupId: string,
-  date: TDateRange
+  date: TDateRange,
 ): Promise<TAmountCategory[]> {
   try {
     const { start, end } = getDateRanges(date);
 
-    const data = await Repository.getTotalAmountPerCategory(groupId, { from: start, to: end });
+    const data = await Repository.getTotalAmountPerCategory(groupId, {
+      from: start,
+      to: end,
+    });
 
     return data;
   } catch (error) {
@@ -30,7 +33,7 @@ export async function getTotalAmountPerCategory(
 export async function getTransactionCountsPerPeriod(
   groupId: string,
   date: TDateRange,
-  period: TPeriod
+  period: TPeriod,
 ): Promise<TAmountAndCount[]> {
   try {
     const { start, end } = getDateRanges(date);
@@ -44,7 +47,7 @@ export async function getTransactionCountsPerPeriod(
         data = await Repository.getTransactionsAmountAndCount(
           groupId,
           { from: start, to: end },
-          period
+          period,
         );
         break;
       case "week":
@@ -74,7 +77,7 @@ export async function getTransactionCountsPerPeriod(
 export async function getTransactionsAverage(
   groupId: string,
   date: TDateRange,
-  period: TPeriod
+  period: TPeriod,
 ): Promise<TAmountAverageAndCount[]> {
   try {
     const { start, end } = getDateRanges(date);
@@ -85,7 +88,11 @@ export async function getTransactionsAverage(
       case "day":
       case "month":
       case "year":
-        data = await Repository.getTransactionsAverage(groupId, { from: start, to: end }, period);
+        data = await Repository.getTransactionsAverage(
+          groupId,
+          { from: start, to: end },
+          period,
+        );
         break;
       case "week":
         data = await Repository.getTransactionsAverageWeek(groupId, {
@@ -113,12 +120,15 @@ export async function getTransactionsAverage(
 
 export async function getExpensesSplitAnalysis(
   groupId: string,
-  date: TDateRange
+  date: TDateRange,
 ): Promise<TSplitAnalysis[]> {
   try {
     const { start, end } = getDateRanges(date);
 
-    const data = await Repository.getExpensesSplitAnalysis(groupId, { from: start, to: end });
+    const data = await Repository.getExpensesSplitAnalysis(groupId, {
+      from: start,
+      to: end,
+    });
 
     return data.map((item) => ({
       ...item,
@@ -133,7 +143,7 @@ export async function getExpensesSplitAnalysis(
 export async function getTransactionsForGroups(
   userId: string,
   date: TDateRange,
-  period: TPeriod
+  period: TPeriod,
 ): Promise<TAmountPerGroup[]> {
   try {
     const { start, end } = getDateRanges(date);
@@ -144,7 +154,11 @@ export async function getTransactionsForGroups(
       case "day":
       case "month":
       case "year":
-        data = await Repository.getTransactionsForGroups(userId, { from: start, to: end }, period);
+        data = await Repository.getTransactionsForGroups(
+          userId,
+          { from: start, to: end },
+          period,
+        );
         break;
       case "week":
         data = await Repository.getTransactionsForGroupsWeek(userId, {
@@ -173,7 +187,7 @@ export async function getTransactionsForGroups(
 export async function getTotalsPerUserAndGroup(
   userId: string,
   groupId: string,
-  date: TDateRange
+  date: TDateRange,
 ): Promise<{ balance: number; incomes: number; expenses: number }[]> {
   try {
     const { start, end } = getDateRanges(date);

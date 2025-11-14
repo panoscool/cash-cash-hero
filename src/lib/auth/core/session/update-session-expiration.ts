@@ -1,9 +1,11 @@
 import "server-only";
 
-import { Cookies, getCookie, setCookie } from "../cookies";
+import { type Cookies, getCookie, setCookie } from "../cookies";
 import { getUserSessionById, setUserSession } from "./getters-and-setters";
 
-export async function updateUserSessionExpiration(cookies: Pick<Cookies, "get" | "set">) {
+export async function updateUserSessionExpiration(
+  cookies: Pick<Cookies, "get" | "set">,
+) {
   const sessionId = getCookie(cookies);
   if (sessionId == null) return null;
 

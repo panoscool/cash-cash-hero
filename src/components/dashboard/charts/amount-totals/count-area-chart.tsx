@@ -1,13 +1,13 @@
 "use client";
 
-import { TAmountAndCount } from "@/lib/types/dashboard";
 import { Card, useColorScheme } from "@mui/material";
-import { ApexOptions } from "apexcharts";
+import type { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
-import { ChartTitle } from "../comp-styles";
-import { getColorMode } from "@/lib/utils/colors";
-import { TGroup } from "@/lib/types/group";
+import type { TAmountAndCount } from "@/lib/types/dashboard";
+import type { TGroup } from "@/lib/types/group";
 import { generateSeries } from "@/lib/utils/charts";
+import { getColorMode } from "@/lib/utils/colors";
+import { ChartTitle } from "../comp-styles";
 
 const DynamicChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -22,7 +22,7 @@ function CountAreaChart({ data, group }: Props) {
   const series = generateSeries(
     data.map((d) => d.counts),
     group.features,
-    ["expenses", "incomes"]
+    ["expenses", "incomes"],
   );
 
   const options: ApexOptions = {
@@ -83,7 +83,12 @@ function CountAreaChart({ data, group }: Props) {
         subtitle="Count of incomes and expenses over time."
         filters="group, period, date range"
       />
-      <DynamicChart type="area" height={300} series={series} options={options} />
+      <DynamicChart
+        type="area"
+        height={300}
+        series={series}
+        options={options}
+      />
     </Card>
   );
 }

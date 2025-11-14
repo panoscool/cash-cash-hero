@@ -36,15 +36,24 @@ export const HeroSection = () => {
         >
           <Stack spacing={4}>
             <div>
-              <Typography variant="h3" component="h1" fontWeight="bold" gutterBottom>
+              <Typography
+                variant="h3"
+                component="h1"
+                fontWeight="bold"
+                gutterBottom
+              >
                 Take control of your finances
               </Typography>
               <Typography variant="h5" color="text.secondary">
-                Track expenses, manage budgets, and split costs with friends and family. All in one
-                simple app.
+                Track expenses, manage budgets, and split costs with friends and
+                family. All in one simple app.
               </Typography>
             </div>
-            <Stack direction="row" spacing={2} justifyContent={{ xs: "center", md: "flex-start" }}>
+            <Stack
+              direction="row"
+              spacing={2}
+              justifyContent={{ xs: "center", md: "flex-start" }}
+            >
               <Button
                 size="large"
                 variant="contained"
@@ -54,7 +63,11 @@ export const HeroSection = () => {
               >
                 Start for free
               </Button>
-              <Button size="large" variant="outlined" onClick={() => scrollTo("how-it-works")}>
+              <Button
+                size="large"
+                variant="outlined"
+                onClick={() => scrollTo("how-it-works")}
+              >
                 See how it works
               </Button>
             </Stack>
@@ -69,7 +82,12 @@ export const HeroSection = () => {
               overflow: "hidden",
             }}
           >
-            <Picture alt="hero-image" src="/hero.png" fill style={{ objectFit: "contain" }} />
+            <Picture
+              alt="hero-image"
+              src="/hero.png"
+              fill
+              style={{ objectFit: "contain" }}
+            />
           </Box>
         </Box>
       </Container>

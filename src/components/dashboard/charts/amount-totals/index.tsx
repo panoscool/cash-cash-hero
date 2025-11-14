@@ -1,8 +1,8 @@
 "use client";
 
 import { useStatistics } from "@/hooks/use-service";
-import { TPeriod } from "@/lib/types/common";
-import { TGroup } from "@/lib/types/group";
+import type { TPeriod } from "@/lib/types/common";
+import type { TGroup } from "@/lib/types/group";
 import LineCountChart from "./amount-area-chart";
 import AmountLineChart from "./count-area-chart";
 
@@ -27,7 +27,7 @@ export default function AmountAndCount({ filters, group }: Props) {
     },
     {
       suspense: true,
-    }
+    },
   );
 
   return (

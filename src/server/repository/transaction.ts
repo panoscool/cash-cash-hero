@@ -1,8 +1,10 @@
+import type { ClientSession, FilterQuery } from "mongoose";
 import dbConnect from "@/config/db-connect";
-import { TransactionSchemaType } from "@/lib/schema/transaction";
-import { TQuery, TWithUserId } from "@/lib/types/common";
-import TransactionModel, { ITransaction } from "@/server/models/transaction";
-import { ClientSession, FilterQuery } from "mongoose";
+import type { TransactionSchemaType } from "@/lib/schema/transaction";
+import type { TQuery, TWithUserId } from "@/lib/types/common";
+import TransactionModel, {
+  type ITransaction,
+} from "@/server/models/transaction";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -13,7 +15,10 @@ export async function create(transaction: TWithUserId<TransactionSchemaType>) {
   return await TransactionModel.create(transaction);
 }
 
-export async function updateById(id: string, transaction: TWithUserId<TransactionSchemaType>) {
+export async function updateById(
+  id: string,
+  transaction: TWithUserId<TransactionSchemaType>,
+) {
   await dbConnect();
   return await TransactionModel.updateOne(GET_BY_ID(id), {
     $set: transaction,
@@ -28,7 +33,10 @@ export async function deleteById(id: string) {
   return await TransactionModel.deleteOne(GET_BY_ID(id));
 }
 
-export async function deleteAllByUserIdAndGroupId(userId: string, groupId: string) {
+export async function deleteAllByUserIdAndGroupId(
+  userId: string,
+  groupId: string,
+) {
   await dbConnect();
   return await TransactionModel.deleteMany({
     user_id: { $eq: userId },
@@ -51,23 +59,32 @@ export async function getAllByUserId(userId: string) {
 export async function getAllByGroupId(userId: string, groupId: string) {
   await dbConnect();
 
-  return await TransactionModel.find({ user_id: { $eq: userId }, group_id: { $eq: groupId } });
+  return await TransactionModel.find({
+    user_id: { $eq: userId },
+    group_id: { $eq: groupId },
+  });
 }
 
 export async function updateCategoryInTransactions(
   groupId: string,
   oldName: string,
-  newData: { name: string; icon?: string }
+  newData: { name: string; icon?: string },
 ) {
   await dbConnect();
   return await TransactionModel.updateMany(
     { group_id: { $eq: groupId }, "category.name": { $eq: oldName } },
-    { $set: { "category.name": newData.name, "category.icon": newData.icon } }
+    { $set: { "category.name": newData.name, "category.icon": newData.icon } },
   );
 }
 
-export async function deleteAllByUserId(userId: string, session: ClientSession) {
-  return await TransactionModel.deleteMany({ user_id: { $eq: userId } }, { session });
+export async function deleteAllByUserId(
+  userId: string,
+  session: ClientSession,
+) {
+  return await TransactionModel.deleteMany(
+    { user_id: { $eq: userId } },
+    { session },
+  );
 }
 
 export async function getGroupedTransactions(groupId: string, params: TQuery) {
@@ -88,7 +105,9 @@ export async function getGroupedTransactions(groupId: string, params: TQuery) {
   }
 
   if (category) {
-    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+    query["category.name"] = Array.isArray(category)
+      ? { $in: category }
+      : { $eq: category };
   }
 
   if (type) {
@@ -103,10 +122,22 @@ export async function getGroupedTransactions(groupId: string, params: TQuery) {
       $group: {
         _id: "$date", // group by raw stored date string
         expenses: {
-          $sum: { $cond: [{ $eq: ["$type", "expense"] }, { $round: ["$amount", 2] }, 0] },
+          $sum: {
+            $cond: [
+              { $eq: ["$type", "expense"] },
+              { $round: ["$amount", 2] },
+              0,
+            ],
+          },
         },
         incomes: {
-          $sum: { $cond: [{ $eq: ["$type", "income"] }, { $round: ["$amount", 2] }, 0] },
+          $sum: {
+            $cond: [
+              { $eq: ["$type", "income"] },
+              { $round: ["$amount", 2] },
+              0,
+            ],
+          },
         },
         transactions: { $push: "$$ROOT" },
       },
@@ -129,7 +160,7 @@ export async function getGroupedTransactions(groupId: string, params: TQuery) {
 
 export async function getExpensesByGroupIdAndPeriod(
   groupId: string,
-  period: string // format: "YYYY-MM"
+  period: string, // format: "YYYY-MM"
 ) {
   await dbConnect();
   return await TransactionModel.find(
@@ -142,13 +173,16 @@ export async function getExpensesByGroupIdAndPeriod(
       user_id: 1,
       amount: 1,
       expense_split: 1,
-    }
+    },
   );
 }
 
 // Aggregations
 
-export async function getTotalAmountPerDayAndPeriod(groupId: string, params: TQuery) {
+export async function getTotalAmountPerDayAndPeriod(
+  groupId: string,
+  params: TQuery,
+) {
   await dbConnect();
   const { member, category, type, from, to } = params;
 
@@ -166,7 +200,9 @@ export async function getTotalAmountPerDayAndPeriod(groupId: string, params: TQu
   }
 
   if (category) {
-    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+    query["category.name"] = Array.isArray(category)
+      ? { $in: category }
+      : { $eq: category };
   }
 
   if (type) {
@@ -211,7 +247,10 @@ export async function getTotalAmountPerDayAndPeriod(groupId: string, params: TQu
   ]);
 }
 
-export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params: TQuery) {
+export async function getTotalAmountPerCategoryAndPeriod(
+  groupId: string,
+  params: TQuery,
+) {
   await dbConnect();
   const { member, category, type, from, to } = params;
 
@@ -229,7 +268,9 @@ export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params
   }
 
   if (category) {
-    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+    query["category.name"] = Array.isArray(category)
+      ? { $in: category }
+      : { $eq: category };
   }
 
   if (type) {
@@ -289,7 +330,10 @@ export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params
   ]);
 }
 
-export async function getTotalAmountPerTypeAndPeriod(groupId: string, params: TQuery) {
+export async function getTotalAmountPerTypeAndPeriod(
+  groupId: string,
+  params: TQuery,
+) {
   await dbConnect();
   const { member, category, type, from, to } = params;
 
@@ -307,7 +351,9 @@ export async function getTotalAmountPerTypeAndPeriod(groupId: string, params: TQ
   }
 
   if (category) {
-    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+    query["category.name"] = Array.isArray(category)
+      ? { $in: category }
+      : { $eq: category };
   }
 
   if (type) {
@@ -347,7 +393,10 @@ export async function getTotalAmountPerTypeAndPeriod(groupId: string, params: TQ
   ]);
 }
 
-export async function getTotalAmountPerUserAndPeriod(groupId: string, params: TQuery) {
+export async function getTotalAmountPerUserAndPeriod(
+  groupId: string,
+  params: TQuery,
+) {
   await dbConnect();
   const { member, category, type, from, to } = params;
 
@@ -365,7 +414,9 @@ export async function getTotalAmountPerUserAndPeriod(groupId: string, params: TQ
   }
 
   if (category) {
-    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+    query["category.name"] = Array.isArray(category)
+      ? { $in: category }
+      : { $eq: category };
   }
 
   if (type) {

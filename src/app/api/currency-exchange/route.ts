@@ -1,8 +1,8 @@
+import { type NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { requireUser } from "@/lib/data/require-user";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { cachedExchangeRates } from "@/server/services/currency-exchange";
-import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 
 export async function GET(request: NextRequest) {
   const query = Object.fromEntries(request.nextUrl.searchParams);
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(
       { data },
-      { status: 200, headers: { "Content-Type": "application/json" } }
+      { status: 200, headers: { "Content-Type": "application/json" } },
     );
   } catch (err) {
     const { type, message, status } = handleError(err);

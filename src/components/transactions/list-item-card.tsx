@@ -1,12 +1,5 @@
 "use client";
 
-import { Emoji } from "@/components/emoji";
-import { TGroup, TGroupExtended } from "@/lib/types/group";
-import { TTransactionGrouped } from "@/lib/types/transaction";
-import { stringToColorRGBA } from "@/lib/utils/colors";
-import { formatCurrency } from "@/lib/utils/format-number";
-import { isMemberExtended } from "@/lib/utils/group";
-import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { InfoOutlined } from "@mui/icons-material";
 import { Stack, Tooltip } from "@mui/material";
 import Avatar from "@mui/material/Avatar";
@@ -22,6 +15,13 @@ import ListItemText from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
 import dayjs from "dayjs";
 import { Fragment } from "react";
+import { Emoji } from "@/components/emoji";
+import type { TGroup, TGroupExtended } from "@/lib/types/group";
+import type { TTransactionGrouped } from "@/lib/types/transaction";
+import { stringToColorRGBA } from "@/lib/utils/colors";
+import { formatCurrency } from "@/lib/utils/format-number";
+import { isMemberExtended } from "@/lib/utils/group";
+import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 
 type TDayTotal = Pick<TTransactionGrouped, "currency" | "expenses" | "incomes">;
 
@@ -50,7 +50,9 @@ const DayTotal = ({ incomes, expenses, currency }: TDayTotal) => {
   );
 };
 
-export type DialogData = TTransactionGrouped["transactions"][number] | undefined;
+export type DialogData =
+  | TTransactionGrouped["transactions"][number]
+  | undefined;
 
 type Props = {
   transactionGroup: TTransactionGrouped;
@@ -58,7 +60,11 @@ type Props = {
   setTransaction: (data: DialogData) => void;
 };
 
-export const ListItemCard = ({ transactionGroup, group, setTransaction }: Props) => {
+export const ListItemCard = ({
+  transactionGroup,
+  group,
+  setTransaction,
+}: Props) => {
   const isSharedGroup = group?.type === "shared";
   const { date, transactions, incomes, expenses, currency } = transactionGroup;
 
@@ -66,7 +72,8 @@ export const ListItemCard = ({ transactionGroup, group, setTransaction }: Props)
     return { sx: { bgcolor: stringToColorRGBA(dayString) } };
   };
 
-  const formatDate = (fmt: "DD" | "dddd" | "MMMM YYYY") => dayjs(date).format(fmt);
+  const formatDate = (fmt: "DD" | "dddd" | "MMMM YYYY") =>
+    dayjs(date).format(fmt);
 
   const getUserName = (userId: string): string => {
     const member = group?.members?.find((m) => m.user_id === userId);
@@ -83,7 +90,9 @@ export const ListItemCard = ({ transactionGroup, group, setTransaction }: Props)
             {formatDate("DD")}
           </Avatar>
         }
-        action={<DayTotal currency={currency} incomes={incomes} expenses={expenses} />}
+        action={
+          <DayTotal currency={currency} incomes={incomes} expenses={expenses} />
+        }
         sx={{ backgroundColor: stringToColorRGBA(formatDate("dddd"), 0.09) }}
       />
 
@@ -91,10 +100,16 @@ export const ListItemCard = ({ transactionGroup, group, setTransaction }: Props)
         <List disablePadding>
           {transactions.map((transaction, index, self) => (
             <Fragment key={transaction.id}>
-              <ListItem disableGutters onClick={() => setTransaction(transaction)}>
+              <ListItem
+                disableGutters
+                onClick={() => setTransaction(transaction)}
+              >
                 <ListItemButton>
                   <ListItemIcon sx={{ color: "initial" }}>
-                    <Emoji symbol={transaction.category.icon} sx={{ fontSize: 28 }} />
+                    <Emoji
+                      symbol={transaction.category.icon}
+                      sx={{ fontSize: 28 }}
+                    />
                   </ListItemIcon>
                   <ListItemText
                     primary={capitalizeFirstLetter(transaction.description)}
@@ -104,7 +119,9 @@ export const ListItemCard = ({ transactionGroup, group, setTransaction }: Props)
                         : capitalizeFirstLetter(transaction.category.name)
                     }
                   />
-                  <Typography>{formatCurrency(transaction.amount, currency)}</Typography>
+                  <Typography>
+                    {formatCurrency(transaction.amount, currency)}
+                  </Typography>
                 </ListItemButton>
               </ListItem>
 

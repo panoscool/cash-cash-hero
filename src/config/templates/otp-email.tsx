@@ -98,7 +98,8 @@ export const OtpEmail = ({ code }: Props) => (
                   marginTop: 16,
                 }}
               >
-                Please use the following verification code to complete your action:
+                Please use the following verification code to complete your
+                action:
               </p>
 
               <table
@@ -164,7 +165,8 @@ export const OtpEmail = ({ code }: Props) => (
                           marginTop: 16,
                         }}
                       >
-                        If you didn&#x27;t request this code, you can safely ignore this email.
+                        If you didn&#x27;t request this code, you can safely
+                        ignore this email.
                       </p>
                       <p
                         style={{

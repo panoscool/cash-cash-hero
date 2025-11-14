@@ -20,7 +20,11 @@ export const Section = styled(Box)(({ theme }) => ({
   },
 }));
 
-export const links: { text: string; href: string; variant: "text" | "contained" }[] = [
+export const links: {
+  text: string;
+  href: string;
+  variant: "text" | "contained";
+}[] = [
   { text: "Sign In", href: "/sign-in", variant: "text" },
   { text: "Get Started", href: "/sign-up", variant: "contained" },
 ];
@@ -35,17 +39,20 @@ export const features = [
   {
     icon: <AttachMoneyOutlined />,
     title: "Income Management",
-    description: "Track multiple income sources and get a clear picture of your cash flow.",
+    description:
+      "Track multiple income sources and get a clear picture of your cash flow.",
   },
   {
     icon: <ShareOutlined />,
     title: "Group Sharing",
-    description: "Share expenses with group members for household, trips, or projects.",
+    description:
+      "Share expenses with group members for household, trips, or projects.",
   },
   {
     icon: <CallSplitOutlined />,
     title: "Split Expenses",
-    description: "Split costs based on percentages or custom amounts among group members.",
+    description:
+      "Split costs based on percentages or custom amounts among group members.",
   },
   {
     icon: <CurrencyExchangeOutlined />,
@@ -56,7 +63,8 @@ export const features = [
   {
     icon: <BarChartOutlined />,
     title: "Advanced Analytics",
-    description: "Visualize spending patterns and track progress toward financial goals.",
+    description:
+      "Visualize spending patterns and track progress toward financial goals.",
   },
 ];
 
@@ -73,7 +81,8 @@ export const faqs = [
   },
   {
     question: "Can I use the app on multiple devices?",
-    answer: "Yes, your data stays in sync across all your devices—phone, tablet, or computer.",
+    answer:
+      "Yes, your data stays in sync across all your devices—phone, tablet, or computer.",
   },
   {
     question: "How does multi-currency support work?",

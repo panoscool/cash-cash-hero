@@ -1,8 +1,5 @@
 "use client";
 
-import { TSettlementExtended } from "@/lib/types/settlements";
-import { formatCurrency } from "@/lib/utils/format-number";
-import { getInitials } from "@/lib/utils/text-transform";
 import {
   Avatar,
   Box,
@@ -13,6 +10,9 @@ import {
   ListItemText,
   Typography,
 } from "@mui/material";
+import type { TSettlementExtended } from "@/lib/types/settlements";
+import { formatCurrency } from "@/lib/utils/format-number";
+import { getInitials } from "@/lib/utils/text-transform";
 
 type Props = {
   members: TSettlementExtended["members"];
@@ -21,15 +21,25 @@ type Props = {
   onSettle: (userId: string, settled: boolean) => void;
 };
 
-export function SettlementsList({ members, currency, isPending, onSettle }: Props) {
+export function SettlementsList({
+  members,
+  currency,
+  isPending,
+  onSettle,
+}: Props) {
   return (
     <List disablePadding>
       {members.map(({ id, from, to, from_user, to_user, amount, settled }) => (
         <ListItem key={`${from}-${to}`} disableGutters>
           <ListItemAvatar>
-            <Avatar src={from_user?.picture || undefined}>{getInitials(from_user?.name)}</Avatar>
+            <Avatar src={from_user?.picture || undefined}>
+              {getInitials(from_user?.name)}
+            </Avatar>
           </ListItemAvatar>
-          <ListItemText primary={from_user?.name} secondary={`owes ${to_user?.name}`} />
+          <ListItemText
+            primary={from_user?.name}
+            secondary={`owes ${to_user?.name}`}
+          />
           <Box
             sx={{
               display: "flex",
@@ -37,7 +47,9 @@ export function SettlementsList({ members, currency, isPending, onSettle }: Prop
               alignItems: "flex-end",
             }}
           >
-            <Typography fontWeight="bold">{formatCurrency(amount, currency)}</Typography>
+            <Typography fontWeight="bold">
+              {formatCurrency(amount, currency)}
+            </Typography>
             <Chip
               clickable
               size="small"

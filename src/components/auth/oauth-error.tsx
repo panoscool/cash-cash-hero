@@ -1,6 +1,6 @@
-import { useQS } from "@/hooks/use-qs";
 import { Alert } from "@mui/material";
 import { useSearchParams } from "next/navigation";
+import { useQS } from "@/hooks/use-qs";
 
 export const OAuthErrorAlert = () => {
   const { url } = useQS();

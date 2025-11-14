@@ -1,8 +1,8 @@
 "use client";
 
 import { useStatistics } from "@/hooks/use-service";
-import { TPeriod } from "@/lib/types/common";
-import { TGroup } from "@/lib/types/group";
+import type { TPeriod } from "@/lib/types/common";
+import type { TGroup } from "@/lib/types/group";
 import AverageLineChart from "./average-area-chart";
 
 type Props = {
@@ -26,7 +26,7 @@ export default function AverageCount({ filters, group }: Props) {
     },
     {
       suspense: true,
-    }
+    },
   );
 
   return (

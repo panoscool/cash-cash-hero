@@ -1,7 +1,7 @@
 import FormControl from "@mui/material/FormControl";
 import FormHelperText from "@mui/material/FormHelperText";
 import FormLabel from "@mui/material/FormLabel";
-import Select, { SelectProps } from "@mui/material/Select";
+import Select, { type SelectProps } from "@mui/material/Select";
 import { useId } from "react";
 
 type Props = SelectProps<string> & { helperText?: string };

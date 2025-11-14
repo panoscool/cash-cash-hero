@@ -1,12 +1,14 @@
-import { IGroup } from "@/server/models/group";
+import type { IGroup } from "@/server/models/group";
 import currenciesJSON from "./lib/data/currencies.json";
 
 const currenciesList: Record<string, string> = currenciesJSON;
 
-export const CURRENCIES = Object.entries(currenciesList).map(([key, value]) => ({
-  value: key,
-  label: value,
-}));
+export const CURRENCIES = Object.entries(currenciesList).map(
+  ([key, value]) => ({
+    value: key,
+    label: value,
+  }),
+);
 
 export const DEFAULT_CATEGORIES = [
   { type: "expense", name: "transportation", icon: "🚘" },

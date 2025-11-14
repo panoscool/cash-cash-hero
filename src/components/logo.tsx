@@ -9,7 +9,12 @@ export function Logo({ href }: { href?: string }) {
     <Box
       component={Link}
       href={href ?? "/"}
-      sx={{ position: "relative", display: "inline-block", width: 54, height: 64 }}
+      sx={{
+        position: "relative",
+        display: "inline-block",
+        width: 54,
+        height: 64,
+      }}
     >
       <Image
         alt="Logo"

@@ -1,4 +1,11 @@
-import { Document, model, Model, models, Schema, Types } from "mongoose";
+import {
+  type Document,
+  type Model,
+  model,
+  models,
+  Schema,
+  Types,
+} from "mongoose";
 
 export interface MemberSettlement extends Document<string> {
   from: string;
@@ -19,12 +26,25 @@ export interface ISettlement extends Document<string> {
 
 const SettlementSchema = new Schema(
   {
-    _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
+    _id: {
+      type: String,
+      required: true,
+      default: () => new Types.ObjectId().toString(),
+    },
     group_id: { type: String, required: true },
-    period: { type: String, required: true, trim: true, match: /^\d{4}-(0[1-9]|1[0-2])$/ }, // YYYY-MM format
+    period: {
+      type: String,
+      required: true,
+      trim: true,
+      match: /^\d{4}-(0[1-9]|1[0-2])$/,
+    }, // YYYY-MM format
     members: [
       {
-        _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
+        _id: {
+          type: String,
+          required: true,
+          default: () => new Types.ObjectId().toString(),
+        },
         from: { type: String, required: true },
         to: { type: String, required: true },
         amount: { type: Number, required: true },
@@ -39,7 +59,7 @@ const SettlementSchema = new Schema(
       createdAt: "created_at",
       updatedAt: "updated_at",
     },
-  }
+  },
 );
 
 // Compound index for group_id and period

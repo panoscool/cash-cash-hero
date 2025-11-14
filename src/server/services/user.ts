@@ -1,7 +1,7 @@
 import "server-only";
 
-import { ParsedUser, RegisterSchemaType } from "@/lib/schema/auth";
-import { PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
+import type { ParsedUser, RegisterSchemaType } from "@/lib/schema/auth";
+import type { PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
 import { mapUserForResponse } from "@/lib/utils/user";
 import * as Repository from "../repository/user";
 import * as CategoryService from "./category";
@@ -27,11 +27,16 @@ export async function getUsersByEmail(emails: string[]) {
   return data.map(mapUserForResponse);
 }
 
-export async function createUser(values: Partial<ParsedUser> | RegisterSchemaType) {
+export async function createUser(
+  values: Partial<ParsedUser> | RegisterSchemaType,
+) {
   return await Repository.create(values);
 }
 
-export async function updateUser(id: string, values: UserSchemaType | Partial<PasswordSchemaType>) {
+export async function updateUser(
+  id: string,
+  values: UserSchemaType | Partial<PasswordSchemaType>,
+) {
   await Repository.updateById(id, values);
 }
 
@@ -39,7 +44,9 @@ export async function getMinimalUserByEmail(email: string) {
   return await Repository.getMinimalUserByEmail(email);
 }
 
-export async function completeUserSetupIfMissing(userId: string): Promise<void> {
+export async function completeUserSetupIfMissing(
+  userId: string,
+): Promise<void> {
   const user = await Repository.getById(userId);
   if (!user || user.setup_complete) return;
 

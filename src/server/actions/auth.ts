@@ -1,27 +1,32 @@
 "use server";
 
+import type { Route } from "next";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { getOAuthClient } from "@/lib/auth/core/oauth/base";
 import { removeUserSession } from "@/lib/auth/core/session/create-remove-session";
 import {
   ForgotPasswordSchema,
-  ForgotPasswordSchemaType,
+  type ForgotPasswordSchemaType,
   LoginSchema,
-  LoginSchemaType,
-  OAuthProvider,
+  type LoginSchemaType,
+  type OAuthProvider,
   RegisterSchema,
-  RegisterSchemaType,
+  type RegisterSchemaType,
   ResetPasswordSchema,
-  ResetPasswordSchemaType,
+  type ResetPasswordSchemaType,
 } from "@/lib/schema/auth";
-import { ServerActionResponse } from "@/lib/types/common";
+import type { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { forgotPassword, resetPassword, signin, signup } from "../services/auth";
-import type { Route } from "next";
+import {
+  forgotPassword,
+  resetPassword,
+  signin,
+  signup,
+} from "../services/auth";
 
 export const signupAction = async (
-  unsafeData: RegisterSchemaType
+  unsafeData: RegisterSchemaType,
 ): Promise<ServerActionResponse> => {
   try {
     const { success, data } = RegisterSchema.safeParse(unsafeData);
@@ -40,14 +45,20 @@ export const signupAction = async (
       }
     }
 
-    return { status: "SUCCESS", message: "Registration successful", redirect: "/dashboard" };
+    return {
+      status: "SUCCESS",
+      message: "Registration successful",
+      redirect: "/dashboard",
+    };
   } catch (err) {
     const { message } = handleError(err);
     return { status: "ERROR", message };
   }
 };
 
-export const signinAction = async (unsafeData: LoginSchemaType): Promise<ServerActionResponse> => {
+export const signinAction = async (
+  unsafeData: LoginSchemaType,
+): Promise<ServerActionResponse> => {
   try {
     const { success, data } = LoginSchema.safeParse(unsafeData);
 
@@ -65,7 +76,11 @@ export const signinAction = async (unsafeData: LoginSchemaType): Promise<ServerA
       }
     }
 
-    return { status: "SUCCESS", message: "Login successful", redirect: "/dashboard" };
+    return {
+      status: "SUCCESS",
+      message: "Login successful",
+      redirect: "/dashboard",
+    };
   } catch (err) {
     const { message } = handleError(err);
     return { status: "ERROR", message };
@@ -73,7 +88,7 @@ export const signinAction = async (unsafeData: LoginSchemaType): Promise<ServerA
 };
 
 export const forgotPasswordAction = async (
-  unsafeData: ForgotPasswordSchemaType
+  unsafeData: ForgotPasswordSchemaType,
 ): Promise<ServerActionResponse> => {
   try {
     const { success, data } = ForgotPasswordSchema.safeParse(unsafeData);
@@ -93,7 +108,7 @@ export const forgotPasswordAction = async (
 
 export const resetPasswordAction = async (
   unsafeData: ResetPasswordSchemaType,
-  token: string | null
+  token: string | null,
 ): Promise<ServerActionResponse> => {
   try {
     const { success, data } = ResetPasswordSchema.safeParse(unsafeData);
@@ -104,7 +119,11 @@ export const resetPasswordAction = async (
 
     await resetPassword(data.password, token);
 
-    return { status: "SUCCESS", message: "Password reset successful", redirect: "/sign-in" };
+    return {
+      status: "SUCCESS",
+      message: "Password reset successful",
+      redirect: "/sign-in",
+    };
   } catch (err) {
     const { message } = handleError(err);
     return { status: "ERROR", message };

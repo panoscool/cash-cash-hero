@@ -1,12 +1,5 @@
 "use client";
 
-import { useSettlements } from "@/hooks/use-service";
-import { TGroupExtended } from "@/lib/types/group";
-import { TSettle, TSettlementExtended } from "@/lib/types/settlements";
-import { TTransactionGrouped } from "@/lib/types/transaction";
-import { handleError } from "@/lib/utils/errors/handle-error";
-import { isPeriodSettled } from "@/lib/utils/settlement";
-import { updateSettlementsAction } from "@/server/actions/settlement";
 import { ExpandMoreRounded } from "@mui/icons-material";
 import {
   Accordion,
@@ -21,6 +14,13 @@ import dayjs from "dayjs";
 import { useParams, useSearchParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
+import { useSettlements } from "@/hooks/use-service";
+import type { TGroupExtended } from "@/lib/types/group";
+import type { TSettle, TSettlementExtended } from "@/lib/types/settlements";
+import type { TTransactionGrouped } from "@/lib/types/transaction";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { isPeriodSettled } from "@/lib/utils/settlement";
+import { updateSettlementsAction } from "@/server/actions/settlement";
 import { SettlementsList } from "../settings/group/settlements/settlements-list";
 
 type Props = {
@@ -28,7 +28,10 @@ type Props = {
   group: TGroupExtended | null;
 };
 
-const formatDate = (date: string | null, fmt: "MMMM YYYY" | "YYYY-MM" | "YYYY") => {
+const formatDate = (
+  date: string | null,
+  fmt: "MMMM YYYY" | "YYYY-MM" | "YYYY",
+) => {
   if (date) {
     return dayjs(date).format(fmt);
   }
@@ -55,13 +58,15 @@ export function ExpensesSplits({ group }: Props) {
 
     if (
       !confirm(
-        `Are you sure you want to ${isSettled ? "unsettle" : "settle"} the period ${formatDate(currentPeriod, "MMMM YYYY")}?`
+        `Are you sure you want to ${isSettled ? "unsettle" : "settle"} the period ${formatDate(currentPeriod, "MMMM YYYY")}?`,
       )
     ) {
       return;
     }
 
-    const membersIds = settlements.flatMap(({ members }) => members.map((m) => m.id));
+    const membersIds = settlements.flatMap(({ members }) =>
+      members.map((m) => m.id),
+    );
 
     const payload: TSettle = {
       settlement_id: settlements[0].id,

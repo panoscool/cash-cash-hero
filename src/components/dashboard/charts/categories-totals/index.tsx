@@ -1,7 +1,7 @@
 "use client";
 
 import { useStatistics } from "@/hooks/use-service";
-import { TGroup } from "@/lib/types/group";
+import type { TGroup } from "@/lib/types/group";
 import CategoryBarChart from "./category-bar-chart";
 
 type Props = {
@@ -23,7 +23,7 @@ export default function CategoryTotals({ filters, group }: Props) {
     },
     {
       suspense: true,
-    }
+    },
   );
 
   return (

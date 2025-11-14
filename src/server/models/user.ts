@@ -1,5 +1,12 @@
-import { UserSession } from "@/lib/auth/core/cookies";
-import { model, Model, models, Schema, Document, Types } from "mongoose";
+import {
+  type Document,
+  type Model,
+  model,
+  models,
+  Schema,
+  Types,
+} from "mongoose";
+import type { UserSession } from "@/lib/auth/core/cookies";
 
 export interface IUser extends Document<string> {
   name: string;
@@ -14,7 +21,11 @@ export interface IUser extends Document<string> {
 
 const UserSchema: Schema = new Schema(
   {
-    _id: { type: String, required: true, default: () => new Types.ObjectId().toString() }, // use string instead of ObjectId
+    _id: {
+      type: String,
+      required: true,
+      default: () => new Types.ObjectId().toString(),
+    }, // use string instead of ObjectId
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, lowercase: true, trim: true },
     password: { type: String, required: false, trim: true, default: null },
@@ -27,7 +38,7 @@ const UserSchema: Schema = new Schema(
       createdAt: "created_at",
       updatedAt: "updated_at",
     },
-  }
+  },
 );
 
 UserSchema.index({ email: 1 }, { unique: true });

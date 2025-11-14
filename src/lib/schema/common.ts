@@ -15,7 +15,9 @@ export const zOptionalStringArray = () =>
 /**
  * Accepts a string or string[], returns string[] of enums only if non-empty, otherwise undefined.
  */
-export const zOptionalEnumArray = <T extends [string, ...string[]]>(values: T) =>
+export const zOptionalEnumArray = <T extends [string, ...string[]]>(
+  values: T,
+) =>
   z
     .union([z.enum(values), z.array(z.enum(values))])
     .optional()

@@ -1,5 +1,5 @@
-import crypto from "crypto";
 import bcrypt from "bcrypt";
+import crypto from "crypto";
 
 const SALT_ROUNDS = 12;
 
@@ -8,7 +8,10 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 // Compare a plain password to a stored hash
-export async function comparePasswords(password: string, hashedPassword: string): Promise<boolean> {
+export async function comparePasswords(
+  password: string,
+  hashedPassword: string,
+): Promise<boolean> {
   return await bcrypt.compare(password.normalize(), hashedPassword);
 }
 

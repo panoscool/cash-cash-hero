@@ -16,7 +16,9 @@ export async function createOTP(email: string) {
   const otp = generateSixDigitCode(100_000, 999_999);
 
   await redisClient.set(`otp:${email}`, otp, { ex: OTP_EXPIRATION_SECONDS });
-  await redisClient.set(`otpcooldown:${email}`, "1", { ex: OTP_COOLDOWN_SECONDS });
+  await redisClient.set(`otpcooldown:${email}`, "1", {
+    ex: OTP_COOLDOWN_SECONDS,
+  });
 
   return otp;
 }

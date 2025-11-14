@@ -1,17 +1,23 @@
-import { TransactionFormType } from "@/lib/schema/transaction";
-import { TMemberExtended } from "@/lib/types/group";
-import {
+import type { TransactionFormType } from "@/lib/schema/transaction";
+import type { TMemberExtended } from "@/lib/types/group";
+import type {
   TSplitResult,
   TTransaction,
   TTransactionGrouped,
   TTransactionWithIcon,
 } from "@/lib/types/transaction";
-import { FullUser } from "@/lib/types/user";
-import { ITransaction } from "@/server/models/transaction";
-import { PercentageSplit } from "../types/settlements";
-import { filterBySearch, normalizeSearch, SearchFieldConfig } from "./filter-by-search";
+import type { FullUser } from "@/lib/types/user";
+import type { ITransaction } from "@/server/models/transaction";
+import type { PercentageSplit } from "../types/settlements";
+import {
+  filterBySearch,
+  normalizeSearch,
+  type SearchFieldConfig,
+} from "./filter-by-search";
 
-export const mapTransactionToFormValues = (transaction: TTransaction): TransactionFormType => ({
+export const mapTransactionToFormValues = (
+  transaction: TTransaction,
+): TransactionFormType => ({
   user_id: transaction.user_id,
   date: transaction.date,
   group_id: transaction.group_id,
@@ -20,15 +26,22 @@ export const mapTransactionToFormValues = (transaction: TTransaction): Transacti
   amount: `${transaction.amount}`,
   currency: transaction.currency,
   description: transaction.description,
-  original_amount: transaction.original_amount ? `${transaction.original_amount}` : undefined,
+  original_amount: transaction.original_amount
+    ? `${transaction.original_amount}`
+    : undefined,
   original_currency: transaction.original_currency,
 });
 
-export const mapTransactionForResponse = (transaction: ITransaction): TTransaction => ({
+export const mapTransactionForResponse = (
+  transaction: ITransaction,
+): TTransaction => ({
   id: transaction._id,
   user_id: transaction.user_id,
   group_id: transaction.group_id,
-  category: { name: transaction.category.name, icon: transaction.category.icon },
+  category: {
+    name: transaction.category.name,
+    icon: transaction.category.icon,
+  },
   type: transaction.type,
   date: transaction.date,
   amount: transaction.amount,
@@ -49,7 +62,7 @@ export const mapTransactionForResponse = (transaction: ITransaction): TTransacti
 
 export const mapUserNameToTransaction = (
   transactions: { user_id: string; total: number }[],
-  users: FullUser[]
+  users: FullUser[],
 ) => {
   const userNames = new Map(users.map((user) => [user.id, user.name]));
 
@@ -61,7 +74,10 @@ export const mapUserNameToTransaction = (
   });
 };
 
-export const mapUserNameToSplits = (members: TMemberExtended[], splits: TSplitResult) => {
+export const mapUserNameToSplits = (
+  members: TMemberExtended[],
+  splits: TSplitResult,
+) => {
   const userMap = new Map(members.map((member) => [member.user_id, member]));
 
   return Object.entries(splits).map(([user_id, amount]) => ({
@@ -73,7 +89,10 @@ export const mapUserNameToSplits = (members: TMemberExtended[], splits: TSplitRe
   }));
 };
 
-export const getExpenseMembers = (payerId: string, splits?: PercentageSplit[] | null) => {
+export const getExpenseMembers = (
+  payerId: string,
+  splits?: PercentageSplit[] | null,
+) => {
   const result: PercentageSplit[] = [];
 
   if (!splits || splits.length === 0) {
@@ -107,14 +126,14 @@ export function calculateGroupTotals(transactions: TTransaction[]) {
       }
       return acc;
     },
-    { incomes: 0, expenses: 0 }
+    { incomes: 0, expenses: 0 },
   );
 }
 
 export function filterGroupedTransactions(
   data: TTransactionGrouped[],
   search: string,
-  fields: SearchFieldConfig<TTransactionWithIcon>[]
+  fields: SearchFieldConfig<TTransactionWithIcon>[],
 ): TTransactionGrouped[] {
   const term = normalizeSearch(search);
 

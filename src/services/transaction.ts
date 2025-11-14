@@ -1,5 +1,5 @@
 import { fetcher } from "@/config/fetcher";
-import { TQuery } from "@/lib/types/common";
+import type { TQuery } from "@/lib/types/common";
 
 export async function fetchTransactions(params: TQuery) {
   return await fetcher({ method: "GET", path: "/api/transactions", params });
@@ -10,5 +10,9 @@ export async function fetchTransaction(id: string) {
 }
 
 export async function fetchTransactionsStats(params: TQuery) {
-  return await fetcher({ method: "GET", path: "/api/transactions/statistics", params });
+  return await fetcher({
+    method: "GET",
+    path: "/api/transactions/statistics",
+    params,
+  });
 }

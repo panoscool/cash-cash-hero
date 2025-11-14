@@ -6,7 +6,7 @@ type Flattened = {
 
 export function flattenObject<T extends Flattened>(
   obj: T,
-  path: string[] = []
+  path: string[] = [],
 ): Record<string, Primitive> {
   const result: Record<string, Primitive> = {};
 

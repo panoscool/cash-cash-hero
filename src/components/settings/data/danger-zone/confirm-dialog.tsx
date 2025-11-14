@@ -1,13 +1,13 @@
-import { InputField } from "@/components/form-fields/input-field";
-import { useAppContext } from "@/context/app-context";
-import { handleError } from "@/lib/utils/errors/handle-error";
-import { deleteUserAction } from "@/server/actions/user";
 import { DeleteForeverRounded } from "@mui/icons-material";
 import { Box, Button, Dialog, DialogContent, Typography } from "@mui/material";
 import { alpha, styled } from "@mui/material/styles";
 import { useRouter } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { useState, useTransition } from "react";
+import { InputField } from "@/components/form-fields/input-field";
+import { useAppContext } from "@/context/app-context";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { deleteUserAction } from "@/server/actions/user";
 
 const DeleteIcon = styled(Box)(({ theme }) => ({
   display: "flex",
@@ -55,7 +55,14 @@ export const ConfirmDialog = ({ open, onClose }: Props) => {
   return (
     <Dialog maxWidth="xs" open={open} onClose={onClose}>
       <DialogContent sx={{ p: 4 }}>
-        <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", mb: 3 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            mb: 3,
+          }}
+        >
           <DeleteIcon>
             <DeleteForeverRounded fontSize="large" />
           </DeleteIcon>
@@ -63,12 +70,14 @@ export const ConfirmDialog = ({ open, onClose }: Props) => {
             Confirm Account Deletion
           </Typography>
           <Typography color="text.secondary" textAlign="center" sx={{ mb: 2 }}>
-            This action cannot be undone. All your data will be permanently deleted.
+            This action cannot be undone. All your data will be permanently
+            deleted.
           </Typography>
         </Box>
 
         <Typography sx={{ mb: 1 }}>
-          To confirm deletion, please type your email address: <strong>{user.email}</strong>
+          To confirm deletion, please type your email address:{" "}
+          <strong>{user.email}</strong>
         </Typography>
         <InputField
           value={email}

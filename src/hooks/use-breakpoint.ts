@@ -1,4 +1,4 @@
-import { useTheme, type Breakpoint } from "@mui/material/styles";
+import { type Breakpoint, useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 
 type BreakpointDirection = { type: "up" | "down" | "only"; value: Breakpoint };

@@ -1,6 +1,13 @@
+import {
+  type Document,
+  type Model,
+  model,
+  models,
+  Schema,
+  Types,
+} from "mongoose";
 import { ENTRY_TYPES } from "@/constants";
-import { EntryType } from "@/lib/types/common";
-import { Document, Model, model, models, Schema, Types } from "mongoose";
+import type { EntryType } from "@/lib/types/common";
 
 interface IExpenseSplit {
   user_id: string;
@@ -42,7 +49,11 @@ export interface ITransactionGrouped {
 
 const TransactionSchema: Schema = new Schema(
   {
-    _id: { type: String, required: true, default: () => new Types.ObjectId().toString() },
+    _id: {
+      type: String,
+      required: true,
+      default: () => new Types.ObjectId().toString(),
+    },
     user_id: { type: String, required: true },
     group_id: { type: String, required: true },
     type: { type: String, required: true, enum: ENTRY_TYPES },
@@ -76,7 +87,7 @@ const TransactionSchema: Schema = new Schema(
       createdAt: "created_at",
       updatedAt: "updated_at",
     },
-  }
+  },
 );
 
 // Compound index for group_id and date

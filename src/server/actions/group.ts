@@ -1,12 +1,18 @@
 "use server";
 
 import { requireUser } from "@/lib/data/require-user";
-import { GroupMemberSchemaType, GroupSchema, GroupSchemaType } from "@/lib/schema/group";
-import { ServerActionResponse } from "@/lib/types/common";
+import {
+  type GroupMemberSchemaType,
+  GroupSchema,
+  type GroupSchemaType,
+} from "@/lib/schema/group";
+import type { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import * as GroupServices from "@/server/services/group";
 
-export async function createGroupAction(values: GroupSchemaType): Promise<ServerActionResponse> {
+export async function createGroupAction(
+  values: GroupSchemaType,
+): Promise<ServerActionResponse> {
   const { success, data } = GroupSchema.safeParse(values);
 
   if (!success) {
@@ -26,7 +32,7 @@ export async function createGroupAction(values: GroupSchemaType): Promise<Server
 
 export async function updateGroupAction(
   id: string,
-  values: GroupSchemaType
+  values: GroupSchemaType,
 ): Promise<ServerActionResponse> {
   const { success, data } = GroupSchema.safeParse(values);
 
@@ -45,7 +51,9 @@ export async function updateGroupAction(
   }
 }
 
-export async function deleteGroupAction(id: string): Promise<ServerActionResponse> {
+export async function deleteGroupAction(
+  id: string,
+): Promise<ServerActionResponse> {
   if (!id) {
     return { status: "ERROR", message: "Category ID is required" };
   }
@@ -63,7 +71,7 @@ export async function deleteGroupAction(id: string): Promise<ServerActionRespons
 
 export async function addOrUpdateGroupMembersAction(
   groupId: string,
-  members: GroupMemberSchemaType[]
+  members: GroupMemberSchemaType[],
 ): Promise<ServerActionResponse> {
   if (!groupId) {
     return { status: "ERROR", message: "Group ID is required" };

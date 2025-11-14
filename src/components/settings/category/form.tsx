@@ -1,22 +1,37 @@
 "use client";
 
-import { InputField } from "@/components/form-fields/input-field";
-import { InputSelect } from "@/components/form-fields/input-select";
-import { ENTRY_TYPES } from "@/constants";
-import { useAction } from "@/hooks/use-server-action";
-import { useIsMobile } from "@/hooks/use-breakpoint";
-import { CategorySchema, CategorySchemaType } from "@/lib/schema/category";
-import { TCategory } from "@/lib/types/category";
-import { mapCategoryToFormValues } from "@/lib/utils/category";
-import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
-import { createCategoryAction, updateCategoryAction } from "@/server/actions/category";
 import data from "@emoji-mart/data";
 import Picker from "@emoji-mart/react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Button, Grid, MenuItem, Popover, Typography, useColorScheme } from "@mui/material";
+import {
+  Box,
+  Button,
+  Grid,
+  MenuItem,
+  Popover,
+  Typography,
+  useColorScheme,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
-import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
+import {
+  bindMenu,
+  bindTrigger,
+  usePopupState,
+} from "material-ui-popup-state/hooks";
 import { Controller, useForm } from "react-hook-form";
+import { InputField } from "@/components/form-fields/input-field";
+import { InputSelect } from "@/components/form-fields/input-select";
+import { ENTRY_TYPES } from "@/constants";
+import { useIsMobile } from "@/hooks/use-breakpoint";
+import { useAction } from "@/hooks/use-server-action";
+import { CategorySchema, type CategorySchemaType } from "@/lib/schema/category";
+import type { TCategory } from "@/lib/types/category";
+import { mapCategoryToFormValues } from "@/lib/utils/category";
+import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
+import {
+  createCategoryAction,
+  updateCategoryAction,
+} from "@/server/actions/category";
 
 const Icon = styled("span")(({ theme }) => ({
   color: theme.palette.text.primary,
@@ -56,7 +71,10 @@ export function CategoryForm({ category, onClose }: Props) {
   const isMobile = useIsMobile();
   const { mode } = useColorScheme();
   const [isPending, runAction] = useAction();
-  const popupState = usePopupState({ variant: "popover", popupId: "emoji-menu" });
+  const popupState = usePopupState({
+    variant: "popover",
+    popupId: "emoji-menu",
+  });
 
   const form = useForm<CategorySchemaType>({
     resolver: zodResolver(CategorySchema),
@@ -72,7 +90,10 @@ export function CategoryForm({ category, onClose }: Props) {
         refreshKeys: ["categories"],
       });
     } else {
-      runAction(createCategoryAction, [data], { onSuccess: onClose, refreshKeys: ["categories"] });
+      runAction(createCategoryAction, [data], {
+        onSuccess: onClose,
+        refreshKeys: ["categories"],
+      });
     }
   };
 
@@ -125,7 +146,14 @@ export function CategoryForm({ category, onClose }: Props) {
       </Grid>
       <Grid size={12}>
         <IconButton type="button" {...bindTrigger(popupState)}>
-          <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 1 }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              gap: 1,
+            }}
+          >
             <Icon>{form.watch("icon") ? form.watch("icon") : "∅"}</Icon>
             <Typography variant="body2" color="text.primary">
               Click to {form.getValues("icon") ? "change" : "select"} icon
@@ -150,8 +178,21 @@ export function CategoryForm({ category, onClose }: Props) {
         </Popover>
       </Grid>
 
-      <Box sx={{ display: "flex", justifyContent: "flex-end", flex: 1, gap: 1, mt: 2 }}>
-        <Button type="submit" variant="contained" fullWidth={isMobile} loading={isPending}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "flex-end",
+          flex: 1,
+          gap: 1,
+          mt: 2,
+        }}
+      >
+        <Button
+          type="submit"
+          variant="contained"
+          fullWidth={isMobile}
+          loading={isPending}
+        >
           {isEditing ? "Update" : "Create"}
         </Button>
       </Box>

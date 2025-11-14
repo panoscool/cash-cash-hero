@@ -1,8 +1,12 @@
-import { FILTER_TYPES, PARSE_OPTIONS, STRINGIFY_OPTIONS } from "@/lib/utils/query-params";
 import type { Route } from "next";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import qs, { ParseOptions, ParsedQuery } from "query-string";
+import qs, { type ParsedQuery, type ParseOptions } from "query-string";
 import { useCallback, useMemo } from "react";
+import {
+  FILTER_TYPES,
+  PARSE_OPTIONS,
+  STRINGIFY_OPTIONS,
+} from "@/lib/utils/query-params";
 
 type TQueryValue = string | number | boolean | Date | null | undefined;
 type TQueryParams = Record<string, TQueryValue | TQueryValue[]>;
@@ -17,7 +21,9 @@ type TReturn<T> = {
   };
 };
 
-export function useQS<T extends TParsedParams>(types: ParseOptions["types"] = {}): TReturn<T> {
+export function useQS<T extends TParsedParams>(
+  types: ParseOptions["types"] = {},
+): TReturn<T> {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -28,7 +34,7 @@ export function useQS<T extends TParsedParams>(types: ParseOptions["types"] = {}
         ...PARSE_OPTIONS,
         types: { ...FILTER_TYPES, ...types },
       }) as T,
-    [searchParams, types]
+    [searchParams, types],
   );
 
   const buildUrl = useCallback(
@@ -59,15 +65,19 @@ export function useQS<T extends TParsedParams>(types: ParseOptions["types"] = {}
 
       return `${pathname}?${newQuery}` as Route;
     },
-    [query, pathname, types]
+    [query, pathname, types],
   );
 
   const updateUrl = useCallback(
-    (obj: TQueryParams, options?: { scroll?: boolean }, method: "push" | "replace" = "push") => {
+    (
+      obj: TQueryParams,
+      options?: { scroll?: boolean },
+      method: "push" | "replace" = "push",
+    ) => {
       const newPath = buildUrl(obj) as Route;
       router[method](newPath, options);
     },
-    [buildUrl, router]
+    [buildUrl, router],
   );
 
   const push = (obj: TQueryParams, options?: { scroll?: boolean }) =>

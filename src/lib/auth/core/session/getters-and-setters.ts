@@ -1,10 +1,10 @@
 import { redisClient } from "@/config/redis";
 import {
-  Cookies,
+  type Cookies,
   getCookie,
   SESSION_EXPIRATION_SECONDS,
   sessionSchema,
-  UserSession,
+  type UserSession,
 } from "../cookies";
 
 export async function getUserSessionById(sessionId: string) {

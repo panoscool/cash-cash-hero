@@ -1,7 +1,9 @@
 import type { Route } from "next";
-import { ENTRY_TYPES } from "../../constants";
+import type { ENTRY_TYPES } from "../../constants";
 
-export type LooseAutocomplete<T extends string> = T | (string & NonNullable<unknown>);
+export type LooseAutocomplete<T extends string> =
+  | T
+  | (string & NonNullable<unknown>);
 
 export type ServerActionResponse = {
   status: LooseAutocomplete<"SUCCESS" | "ERROR">;
@@ -45,7 +47,12 @@ export enum EVerificationToken {
   TwoFactor = "two-factor",
 }
 
-export type DialogType = "group" | "category" | "transaction" | "members" | "settlements";
+export type DialogType =
+  | "group"
+  | "category"
+  | "transaction"
+  | "members"
+  | "settlements";
 
 export type TWithUserId<T> = T & { user_id: string };
 

@@ -1,20 +1,27 @@
 import "server-only";
 
-import { TExpense } from "@/lib/types/transaction";
+import dayjs from "dayjs";
+import type { TSettle } from "@/lib/types/settlements";
+import type { TExpense } from "@/lib/types/transaction";
 import { buildSettlementMembers } from "@/lib/utils/calculations/calculate-expenses-split";
 import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
-import { mapSettlementsForResponse, mapUserNameToSettlements } from "@/lib/utils/settlement";
+import { hasSplits } from "@/lib/utils/group";
+import {
+  mapSettlementsForResponse,
+  mapUserNameToSettlements,
+} from "@/lib/utils/settlement";
 import { hasAccess } from "@/lib/utils/user";
 import * as GroupServices from "@/server/services/group";
-import dayjs from "dayjs";
-import * as Repository from "../repository/settlement";
 import * as GroupRepository from "../repository/group";
+import * as Repository from "../repository/settlement";
 import * as TxtRepository from "../repository/transaction";
 import { getUsersByIds } from "./user";
-import { TSettle } from "@/lib/types/settlements";
-import { hasSplits } from "@/lib/utils/group";
 
-export async function getSettlements(userId: string, groupId: string, year: string) {
+export async function getSettlements(
+  userId: string,
+  groupId: string,
+  year: string,
+) {
   const group = await GroupServices.getGroup(userId, groupId);
   const userIds = group.members?.map((m) => m.user_id) || [];
 
@@ -25,15 +32,25 @@ export async function getSettlements(userId: string, groupId: string, year: stri
   const settlements = await Repository.getByGroupIdAndYear(groupId, year);
 
   const involvedUserIds = Array.from(
-    new Set(settlements?.flatMap((s) => s.members.flatMap((m) => [m.from, m.to])) || [])
+    new Set(
+      settlements?.flatMap((s) => s.members.flatMap((m) => [m.from, m.to])) ||
+        [],
+    ),
   );
 
   const users = await getUsersByIds(involvedUserIds);
 
-  return mapUserNameToSettlements(settlements.map(mapSettlementsForResponse), users);
+  return mapUserNameToSettlements(
+    settlements.map(mapSettlementsForResponse),
+    users,
+  );
 }
 
-export async function getSettlement(userId: string, groupId: string, period: string) {
+export async function getSettlement(
+  userId: string,
+  groupId: string,
+  period: string,
+) {
   const group = await GroupServices.getGroup(userId, groupId);
   const userIds = group.members?.map((m) => m.user_id) || [];
 
@@ -45,11 +62,16 @@ export async function getSettlement(userId: string, groupId: string, period: str
 
   if (!settlement) return [];
 
-  const involvedUserIds = Array.from(new Set(settlement.members.flatMap((m) => [m.from, m.to])));
+  const involvedUserIds = Array.from(
+    new Set(settlement.members.flatMap((m) => [m.from, m.to])),
+  );
 
   const users = await getUsersByIds(involvedUserIds);
 
-  return mapUserNameToSettlements([mapSettlementsForResponse(settlement)], users);
+  return mapUserNameToSettlements(
+    [mapSettlementsForResponse(settlement)],
+    users,
+  );
 }
 
 export async function updateSettlementMembers(userId: string, data: TSettle) {
@@ -63,7 +85,12 @@ export async function updateSettlementMembers(userId: string, data: TSettle) {
 
   await GroupServices.getGroup(userId, existing.group_id);
 
-  return await Repository.updateMembersByIds(existing._id, member_ids, settle, userId);
+  return await Repository.updateMembersByIds(
+    existing._id,
+    member_ids,
+    settle,
+    userId,
+  );
 }
 
 export async function syncSettlementMembers(groupId: string, date: string) {
@@ -72,7 +99,10 @@ export async function syncSettlementMembers(groupId: string, date: string) {
   if (group?.type === "personal" || !hasSplits(group?.members)) return;
 
   const period = dayjs(date).format("YYYY-MM");
-  const expenses = await TxtRepository.getExpensesByGroupIdAndPeriod(groupId, period);
+  const expenses = await TxtRepository.getExpensesByGroupIdAndPeriod(
+    groupId,
+    period,
+  );
   const members = buildSettlementMembers(expenses as unknown as TExpense[]);
   return Repository.upsert(groupId, period, members);
 }

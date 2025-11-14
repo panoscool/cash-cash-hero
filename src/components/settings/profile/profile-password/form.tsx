@@ -1,11 +1,11 @@
 "use client";
 
-import { InputField } from "@/components/form-fields/input-field";
-import { useAppContext } from "@/context/app-context";
-import { PasswordSchema, PasswordSchemaType } from "@/lib/schema/user";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Grid } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
+import { InputField } from "@/components/form-fields/input-field";
+import { useAppContext } from "@/context/app-context";
+import { PasswordSchema, type PasswordSchemaType } from "@/lib/schema/user";
 
 type Props = {
   isPending: boolean;

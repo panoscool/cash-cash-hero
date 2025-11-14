@@ -12,26 +12,32 @@ export const PasswordSchema = z
   .object({
     password: z
       .string()
-      .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`)
+      .min(
+        PASSWORD_MIN_LENGTH,
+        `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+      )
       .optional(),
     newPassword: z
       .string()
-      .min(PASSWORD_MIN_LENGTH, `New password must be at least ${PASSWORD_MIN_LENGTH} characters`),
+      .min(
+        PASSWORD_MIN_LENGTH,
+        `New password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+      ),
     confirmPassword: z
       .string()
       .min(
         PASSWORD_MIN_LENGTH,
-        `Confirm password must be at least ${PASSWORD_MIN_LENGTH} characters`
+        `Confirm password must be at least ${PASSWORD_MIN_LENGTH} characters`,
       ),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
     path: ["confirmPassword"],
-      error: "Passwords must match"
-})
+    error: "Passwords must match",
+  })
   .refine((data) => !data.password || data.password !== data.newPassword, {
     path: ["newPassword"],
-      error: "New password must be different from the old password"
-});
+    error: "New password must be different from the old password",
+  });
 
 export const PreferencesSchema = z.object({
   group: z.string().optional(),

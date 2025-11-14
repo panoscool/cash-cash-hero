@@ -20,7 +20,7 @@ export type Cookies = {
       httpOnly?: boolean;
       sameSite?: "strict" | "lax";
       expires?: number;
-    }
+    },
   ) => void;
   get: (key: string) => { name: string; value: string } | undefined;
   delete: (key: string) => void;

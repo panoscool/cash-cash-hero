@@ -1,17 +1,19 @@
 "use client";
 
-import { useAppContext } from "@/context/app-context";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import MenuIcon from "@mui/icons-material/Menu";
-import MuiAppBar, { AppBarProps as MuiAppBarProps } from "@mui/material/AppBar";
+import MuiAppBar, {
+  type AppBarProps as MuiAppBarProps,
+} from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
-import Toolbar from "@mui/material/Toolbar";
 import { styled } from "@mui/material/styles";
+import Toolbar from "@mui/material/Toolbar";
+import { sendGAEvent } from "@next/third-parties/google";
+import { useAppContext } from "@/context/app-context";
 import { Logo } from "../logo";
 import { drawerWidth } from "./sidebar/drawer";
-import { sendGAEvent } from "@next/third-parties/google";
 
 interface AppBarProps extends MuiAppBarProps {
   open?: boolean;

@@ -1,12 +1,16 @@
 "use client";
 
-import { MAX_WIDTH } from "@/components/home/common";
-import { AppHeader } from "@/components/layout-public/header";
-import { PageFooter } from "@/components/layout-public/footer";
-import { PageWrapper } from "@/components/layout-public/page-layout";
 import { Box, Container, Typography } from "@mui/material";
+import { MAX_WIDTH } from "@/components/home/common";
+import { PageFooter } from "@/components/layout-public/footer";
+import { AppHeader } from "@/components/layout-public/header";
+import { PageWrapper } from "@/components/layout-public/page-layout";
 
-const userData = ["Email address (required)", "Name (required)", "Profile image (optional)"];
+const userData = [
+  "Email address (required)",
+  "Name (required)",
+  "Profile image (optional)",
+];
 
 const autoData = [
   "Browser and device type",
@@ -66,20 +70,23 @@ export default function PrivacyPage() {
           </Typography>
 
           <Typography gutterBottom>
-            At cchero.net, we respect your privacy and are committed to being transparent about how
-            we handle your data. This Privacy and Cookies Policy explains what information we
-            collect, why we collect it, and how we use it to deliver and improve our services.
+            At cchero.net, we respect your privacy and are committed to being
+            transparent about how we handle your data. This Privacy and Cookies
+            Policy explains what information we collect, why we collect it, and
+            how we use it to deliver and improve our services.
           </Typography>
 
           <Typography gutterBottom>
-            Our platform allows users to manually track income, expenses, and group-based balances
-            without connecting to any banks or external financial institutions. We aim to make
-            managing finances simpler and more private for individuals and groups alike.
+            Our platform allows users to manually track income, expenses, and
+            group-based balances without connecting to any banks or external
+            financial institutions. We aim to make managing finances simpler and
+            more private for individuals and groups alike.
           </Typography>
 
           <Typography sx={{ marginBottom: 4 }}>
-            By using our website, you agree to the practices described in this policy. If you have
-            any questions or concerns, you can always reach out to us directly.
+            By using our website, you agree to the practices described in this
+            policy. If you have any questions or concerns, you can always reach
+            out to us directly.
           </Typography>
 
           <Typography variant="h3" sx={{ marginBottom: 2 }}>
@@ -89,7 +96,9 @@ export default function PrivacyPage() {
           <Typography fontWeight="bold" sx={{ marginBottom: 2 }}>
             a. Personal Information
           </Typography>
-          <Typography>We collect the following data directly from users:</Typography>
+          <Typography>
+            We collect the following data directly from users:
+          </Typography>
           <ul>
             {userData.map((item, index) => (
               <li key={index}>
@@ -102,7 +111,8 @@ export default function PrivacyPage() {
             b. Automatically Collected Information
           </Typography>
           <Typography>
-            When you use our services, we automatically collect limited information, such as:
+            When you use our services, we automatically collect limited
+            information, such as:
           </Typography>
           <ul>
             {autoData.map((item, index) => (
@@ -113,8 +123,8 @@ export default function PrivacyPage() {
           </ul>
 
           <Typography sx={{ marginBottom: 4 }}>
-            This data may be collected through trusted third-party tools for analytics and
-            performance monitoring purposes.
+            This data may be collected through trusted third-party tools for
+            analytics and performance monitoring purposes.
           </Typography>
 
           <Typography gutterBottom variant="h3">
@@ -130,8 +140,9 @@ export default function PrivacyPage() {
           </ul>
 
           <Typography sx={{ marginBottom: 4 }}>
-            We do <strong>not</strong> access, link to, or store any financial institution data. All
-            income and expense records are manually entered by users.
+            We do <strong>not</strong> access, link to, or store any financial
+            institution data. All income and expense records are manually
+            entered by users.
           </Typography>
 
           <Typography gutterBottom variant="h3">
@@ -155,64 +166,70 @@ export default function PrivacyPage() {
           <ul>
             <li>
               <Typography>
-                <strong>Authentication:</strong> Maintaining user login sessions securely
+                <strong>Authentication:</strong> Maintaining user login sessions
+                securely
               </Typography>
             </li>
             <li>
               <Typography>
-                <strong>Analytics:</strong> Gathering usage data to improve performance
+                <strong>Analytics:</strong> Gathering usage data to improve
+                performance
               </Typography>
             </li>
           </ul>
 
           <Typography fontWeight="bold">Managing Cookies</Typography>
           <Typography>
-            You may control or disable cookies through your browser settings. Doing so may affect
-            some site functionality.
+            You may control or disable cookies through your browser settings.
+            Doing so may affect some site functionality.
           </Typography>
           <Typography sx={{ marginBottom: 4 }}>
-            We do <strong>not</strong> use cookies for advertising or third-party tracking unrelated
-            to analytics.
+            We do <strong>not</strong> use cookies for advertising or
+            third-party tracking unrelated to analytics.
           </Typography>
 
           <Typography gutterBottom variant="h3">
             5. Sharing and Disclosure of Data
           </Typography>
           <Typography>
-            We do <strong>not</strong> sell or rent your personal data. We may share limited
-            information only with:
+            We do <strong>not</strong> sell or rent your personal data. We may
+            share limited information only with:
           </Typography>
           <ul>
             <li>
               <Typography>
-                <strong>Service providers:</strong> Hosting and analytics providers
+                <strong>Service providers:</strong> Hosting and analytics
+                providers
               </Typography>
             </li>
             <li>
               <Typography>
-                <strong>Legal authorities:</strong> If required to comply with law, regulation, or
-                court order
+                <strong>Legal authorities:</strong> If required to comply with
+                law, regulation, or court order
               </Typography>
             </li>
           </ul>
           <Typography sx={{ marginBottom: 4 }}>
-            These third-party services are expected to handle data securely and in alignment with
-            this policy.
+            These third-party services are expected to handle data securely and
+            in alignment with this policy.
           </Typography>
 
           <Typography gutterBottom variant="h3">
             6. Data Retention
           </Typography>
           <Typography sx={{ marginBottom: 4 }}>
-            We retain personal information for as long as your account is active or as needed to
-            provide our services. Upon your request or account deletion, we will delete your data
-            unless legally required to retain it.
+            We retain personal information for as long as your account is active
+            or as needed to provide our services. Upon your request or account
+            deletion, we will delete your data unless legally required to retain
+            it.
           </Typography>
 
           <Typography gutterBottom variant="h3">
             7. Your Rights
           </Typography>
-          <Typography>Depending on your location, you may have the right to:</Typography>
+          <Typography>
+            Depending on your location, you may have the right to:
+          </Typography>
           <ul>
             {rights.map((item, index) => (
               <li key={index}>
@@ -225,18 +242,19 @@ export default function PrivacyPage() {
             8. International Visitors
           </Typography>
           <Typography sx={{ marginBottom: 4 }}>
-            If you are visiting from the European Union, United Kingdom, or other regions with
-            privacy laws, please note that your information may be transferred to and stored in
-            servers located outside your jurisdiction. We take steps to ensure appropriate
-            safeguards are in place.
+            If you are visiting from the European Union, United Kingdom, or
+            other regions with privacy laws, please note that your information
+            may be transferred to and stored in servers located outside your
+            jurisdiction. We take steps to ensure appropriate safeguards are in
+            place.
           </Typography>
 
           <Typography gutterBottom variant="h3">
             9. Security Measures
           </Typography>
           <Typography>
-            We take your data seriously and apply technical and organizational security measures,
-            including:
+            We take your data seriously and apply technical and organizational
+            security measures, including:
           </Typography>
           <ul>
             {security.map((item, index) => (
@@ -250,17 +268,17 @@ export default function PrivacyPage() {
             10. Changes to This Policy
           </Typography>
           <Typography sx={{ marginBottom: 4 }}>
-            We may update this Privacy and Cookies Policy from time to time. When we do, we’ll
-            revise the &quot;Effective Date&quot; and notify users of significant changes through
-            our website or email.
+            We may update this Privacy and Cookies Policy from time to time.
+            When we do, we’ll revise the &quot;Effective Date&quot; and notify
+            users of significant changes through our website or email.
           </Typography>
 
           <Typography gutterBottom variant="h3">
             11. Contact
           </Typography>
           <Typography>
-            If you have questions or concerns about this Privacy and Cookies Policy or your personal
-            data, contact us at info@cchero.net
+            If you have questions or concerns about this Privacy and Cookies
+            Policy or your personal data, contact us at info@cchero.net
           </Typography>
         </Box>
       </Container>

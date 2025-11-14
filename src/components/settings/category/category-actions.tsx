@@ -1,10 +1,18 @@
 "use client";
 
+import {
+  DeleteRounded,
+  EditRounded,
+  MoreVertRounded,
+} from "@mui/icons-material";
+import { Box, IconButton, Menu, MenuItem } from "@mui/material";
+import {
+  bindMenu,
+  bindTrigger,
+  usePopupState,
+} from "material-ui-popup-state/hooks";
 import { useAction } from "@/hooks/use-server-action";
 import { deleteCategoryAction } from "@/server/actions/category";
-import { DeleteRounded, EditRounded, MoreVertRounded } from "@mui/icons-material";
-import { Box, IconButton, Menu, MenuItem } from "@mui/material";
-import { bindMenu, bindTrigger, usePopupState } from "material-ui-popup-state/hooks";
 
 type Props = {
   categoryId: string;
@@ -13,7 +21,10 @@ type Props = {
 
 export function CategoryActions({ categoryId, setDialogOpen }: Props) {
   const [isPending, runAction] = useAction();
-  const popupState = usePopupState({ variant: "popover", popupId: "category-menu-options" });
+  const popupState = usePopupState({
+    variant: "popover",
+    popupId: "category-menu-options",
+  });
 
   const handleDialogOpen = () => {
     popupState.close();
@@ -51,14 +62,22 @@ export function CategoryActions({ categoryId, setDialogOpen }: Props) {
           e.preventDefault();
         }}
       >
-        <MenuItem onClick={handleDialogOpen} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+        <MenuItem
+          onClick={handleDialogOpen}
+          sx={{ display: "flex", alignItems: "center", gap: 1 }}
+        >
           <EditRounded fontSize="small" />
           Edit
         </MenuItem>
         <MenuItem
           disabled={isPending}
           onClick={handleDeleteCategory}
-          sx={{ display: "flex", alignItems: "center", gap: 1, color: "error.main" }}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            color: "error.main",
+          }}
         >
           <DeleteRounded fontSize="small" />
           Delete

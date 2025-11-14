@@ -1,15 +1,18 @@
 "use client";
 
-import { useQS } from "@/hooks/use-qs";
-import { ForgotPasswordSchema, ForgotPasswordSchemaType } from "@/lib/schema/auth";
-import { handleError } from "@/lib/utils/errors/handle-error";
-import { forgotPasswordAction } from "@/server/actions/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Stack } from "@mui/material";
 import { sendGAEvent } from "@next/third-parties/google";
 import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useQS } from "@/hooks/use-qs";
+import {
+  ForgotPasswordSchema,
+  type ForgotPasswordSchemaType,
+} from "@/lib/schema/auth";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { forgotPasswordAction } from "@/server/actions/auth";
 import { InputField } from "../form-fields/input-field";
 import { EmailSentMessage } from "./email-sent-message";
 import { Header } from "./header";
@@ -46,7 +49,12 @@ export function ForgotPassword() {
   const emailSent = query.email_sent;
 
   return (
-    <Stack noValidate spacing={2} component="form" onSubmit={form.handleSubmit(onSubmit)}>
+    <Stack
+      noValidate
+      spacing={2}
+      component="form"
+      onSubmit={form.handleSubmit(onSubmit)}
+    >
       <Header label="Forgot password" />
 
       {emailSent && <EmailSentMessage />}

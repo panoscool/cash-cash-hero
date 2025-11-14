@@ -1,21 +1,25 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Box, Button, Grid, MenuItem, Typography } from "@mui/material";
+import { Controller, useForm } from "react-hook-form";
 import { InputAutocomplete } from "@/components/form-fields/input-autocomplete";
 import { RenderCurrency } from "@/components/form-fields/input-autocomplete-render-option";
 import { InputField } from "@/components/form-fields/input-field";
 import { InputSelect } from "@/components/form-fields/input-select";
 import { InputSwitch } from "@/components/form-fields/input-switch";
 import { CURRENCIES, GROUP_FEATURES, GROUP_TYPES } from "@/constants";
-import { useAction } from "@/hooks/use-server-action";
 import { useIsMobile } from "@/hooks/use-breakpoint";
-import { FEATURE_OPTIONS, GroupSchema, GroupSchemaType } from "@/lib/schema/group";
-import { TGroup } from "@/lib/types/group";
+import { useAction } from "@/hooks/use-server-action";
+import {
+  FEATURE_OPTIONS,
+  GroupSchema,
+  type GroupSchemaType,
+} from "@/lib/schema/group";
+import type { TGroup } from "@/lib/types/group";
 import { mapGroupToFormValues } from "@/lib/utils/group";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 import { createGroupAction, updateGroupAction } from "@/server/actions/group";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Button, Grid, MenuItem, Typography } from "@mui/material";
-import { Controller, useForm } from "react-hook-form";
 
 const INITIAL_VALUES: GroupSchemaType = {
   name: "",
@@ -50,7 +54,10 @@ export function GroupForm({ group, onClose }: Props) {
         refreshKeys: ["groups", "group"],
       });
     } else {
-      runAction(createGroupAction, [data], { onSuccess: onClose, refreshKeys: ["groups"] });
+      runAction(createGroupAction, [data], {
+        onSuccess: onClose,
+        refreshKeys: ["groups"],
+      });
     }
   };
 
@@ -118,7 +125,9 @@ export function GroupForm({ group, onClose }: Props) {
               }}
               getOptionLabel={(option) => option.value}
               onChange={(_, newValue) => onChange(newValue?.value)}
-              renderOptionComponent={({ option }) => <RenderCurrency option={option} />}
+              renderOptionComponent={({ option }) => (
+                <RenderCurrency option={option} />
+              )}
             />
           )}
         />
@@ -148,7 +157,12 @@ export function GroupForm({ group, onClose }: Props) {
           name="active"
           control={form.control}
           render={({ field: { onChange, value } }) => (
-            <InputSwitch name="active" label="Active" checked={value} onChange={onChange} />
+            <InputSwitch
+              name="active"
+              label="Active"
+              checked={value}
+              onChange={onChange}
+            />
           )}
         />
       </Grid>
@@ -190,8 +204,21 @@ export function GroupForm({ group, onClose }: Props) {
         </Grid>
       </Grid>
 
-      <Box sx={{ display: "flex", justifyContent: "flex-end", flex: 1, gap: 1, mt: 2 }}>
-        <Button type="submit" variant="contained" fullWidth={isMobile} loading={isPending}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "flex-end",
+          flex: 1,
+          gap: 1,
+          mt: 2,
+        }}
+      >
+        <Button
+          type="submit"
+          variant="contained"
+          fullWidth={isMobile}
+          loading={isPending}
+        >
           {isEditing ? "Update" : "Create"}
         </Button>
       </Box>

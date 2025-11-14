@@ -1,6 +1,6 @@
 import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
-import TextField, { TextFieldProps } from "@mui/material/TextField";
+import TextField, { type TextFieldProps } from "@mui/material/TextField";
 import { useId } from "react";
 
 export function InputField({ label, ...props }: TextFieldProps) {

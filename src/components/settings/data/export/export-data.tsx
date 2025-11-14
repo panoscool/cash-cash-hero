@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { DownloadRounded } from "@mui/icons-material";
 import {
   Alert,
   Button,
@@ -12,8 +12,8 @@ import {
   Typography,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import { DownloadRounded } from "@mui/icons-material";
 import { enqueueSnackbar } from "notistack";
+import { useMemo, useState } from "react";
 
 type Exportable = "transactions" | "categories" | "groups";
 
@@ -29,7 +29,11 @@ const OPTIONS: { key: Exportable; label: string; description: string }[] = [
     label: "Transactions",
     description: "All your expenses and incomes with categories and splits.",
   },
-  { key: "categories", label: "Categories", description: "Your personal categories." },
+  {
+    key: "categories",
+    label: "Categories",
+    description: "Your personal categories.",
+  },
   {
     key: "groups",
     label: "Groups",
@@ -45,15 +49,21 @@ export const ExportData = () => {
   });
   const [loading, setLoading] = useState(false);
 
-  const hasSelection = useMemo(() => Object.values(selected).some(Boolean), [selected]);
+  const hasSelection = useMemo(
+    () => Object.values(selected).some(Boolean),
+    [selected],
+  );
 
-  const toggle = (key: Exportable) => () => setSelected((prev) => ({ ...prev, [key]: !prev[key] }));
+  const toggle = (key: Exportable) => () =>
+    setSelected((prev) => ({ ...prev, [key]: !prev[key] }));
 
   async function handleExport() {
     if (!hasSelection) return;
     setLoading(true);
     try {
-      const types = (Object.keys(selected) as Exportable[]).filter((k) => selected[k]).join(",");
+      const types = (Object.keys(selected) as Exportable[])
+        .filter((k) => selected[k])
+        .join(",");
 
       // Call export API (to be implemented in a follow-up)
       const res = await fetch(`/api/export?types=${encodeURIComponent(types)}`);
@@ -78,7 +88,9 @@ export const ExportData = () => {
       a.remove();
       URL.revokeObjectURL(url);
 
-      enqueueSnackbar("Export ready. Download started.", { variant: "success" });
+      enqueueSnackbar("Export ready. Download started.", {
+        variant: "success",
+      });
     } catch (e) {
       const message = e instanceof Error ? e.message : "Failed to export";
       enqueueSnackbar(message, { variant: "error" });
@@ -100,8 +112,8 @@ export const ExportData = () => {
         </div>
 
         <Alert severity="info">
-          The export includes only the items you select below. You can re-import this data in the
-          future when an import feature becomes available.
+          The export includes only the items you select below. You can re-import
+          this data in the future when an import feature becomes available.
         </Alert>
 
         <FormGroup>
@@ -109,7 +121,12 @@ export const ExportData = () => {
             <FormControlLabel
               key={opt.key}
               sx={{ mb: 1 }}
-              control={<Checkbox checked={selected[opt.key]} onChange={toggle(opt.key)} />}
+              control={
+                <Checkbox
+                  checked={selected[opt.key]}
+                  onChange={toggle(opt.key)}
+                />
+              }
               label={
                 <Stack>
                   <Typography fontWeight={600}>{opt.label}</Typography>

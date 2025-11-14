@@ -2,7 +2,7 @@
 
 import { Calculate, Home, WarningAmber } from "@mui/icons-material";
 import { Box, Button, Card, Stack, Typography } from "@mui/material";
-import { keyframes, styled, alpha } from "@mui/material/styles";
+import { alpha, keyframes, styled } from "@mui/material/styles";
 import Link from "next/link";
 
 // === Keyframe Animations ===
@@ -50,9 +50,11 @@ const Container = styled(Box)(({ theme }) => ({
     inset: 0,
     backgroundSize: "cover",
     backgroundRepeat: "no-repeat",
-    backgroundImage: "radial-gradient(ellipse at 50% 50%, hsl(210, 100%, 97%), hsl(0, 0%, 100%))",
+    backgroundImage:
+      "radial-gradient(ellipse at 50% 50%, hsl(210, 100%, 97%), hsl(0, 0%, 100%))",
     ...theme.applyStyles("dark", {
-      backgroundImage: "radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))",
+      backgroundImage:
+        "radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))",
     }),
   },
 }));
@@ -99,15 +101,17 @@ const FloatingIcon = styled(Box)({
   animation: `${float} 4s infinite alternate ease-in-out`,
 });
 
-const Coin = styled(Box)(({ delay = "0s", size }: { delay: string; size: number }) => ({
-  width: size,
-  height: size,
-  backgroundColor: "#f9d56e",
-  borderRadius: "50%",
-  animation: `${bounceIn} 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards`,
-  animationDelay: delay,
-  opacity: 0,
-}));
+const Coin = styled(Box)(
+  ({ delay = "0s", size }: { delay: string; size: number }) => ({
+    width: size,
+    height: size,
+    backgroundColor: "#f9d56e",
+    borderRadius: "50%",
+    animation: `${bounceIn} 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards`,
+    animationDelay: delay,
+    opacity: 0,
+  }),
+);
 
 const NotFound = () => {
   return (
@@ -140,14 +144,20 @@ const NotFound = () => {
             {/* Animated Icons Section */}
             <Box position="relative" height={256} mb={6}>
               {/* Warning Icon */}
-              <AnimatedBox delay="0.2s" sx={{ position: "absolute", top: 40, right: "25%" }}>
+              <AnimatedBox
+                delay="0.2s"
+                sx={{ position: "absolute", top: 40, right: "25%" }}
+              >
                 <RockingIcon>
                   <WarningAmber color="warning" fontSize="large" />
                 </RockingIcon>
               </AnimatedBox>
 
               {/* Calculator with $ */}
-              <AnimatedBox delay="0.4s" sx={{ position: "absolute", bottom: 40, right: "33%" }}>
+              <AnimatedBox
+                delay="0.4s"
+                sx={{ position: "absolute", bottom: 40, right: "33%" }}
+              >
                 <FloatingIcon>
                   <Calculate sx={{ fontSize: 64 }} />
                 </FloatingIcon>
@@ -168,7 +178,13 @@ const NotFound = () => {
               </AnimatedBox>
 
               {/* Coins */}
-              <Box sx={{ position: "absolute", bottom: 64, left: { xs: "-10%", md: "25%" } }}>
+              <Box
+                sx={{
+                  position: "absolute",
+                  bottom: 64,
+                  left: { xs: "-10%", md: "25%" },
+                }}
+              >
                 <Stack direction="row" alignItems="flex-end" spacing={-1.5}>
                   <Coin size={40} delay="0.6s" />
                   <Coin size={32} delay="0.7s" sx={{ mt: 1 }} />
@@ -186,15 +202,20 @@ const NotFound = () => {
               </AnimatedBox>
 
               <AnimatedBox delay="0.4s">
-                <Typography variant="h2" fontWeight="bold" color="warning" mb={3}>
+                <Typography
+                  variant="h2"
+                  fontWeight="bold"
+                  color="warning"
+                  mb={3}
+                >
                   404
                 </Typography>
               </AnimatedBox>
 
               <AnimatedBox delay="0.6s">
                 <Typography variant="body1" color="text.secondary" mb={5}>
-                  The page you requested doesn&apos;t exist. Please check the URL or navigate back
-                  home.
+                  The page you requested doesn&apos;t exist. Please check the
+                  URL or navigate back home.
                 </Typography>
               </AnimatedBox>
 

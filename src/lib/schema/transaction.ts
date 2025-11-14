@@ -1,11 +1,15 @@
-import { ENTRY_TYPES } from "@/constants";
 import { z } from "zod";
+import { ENTRY_TYPES } from "@/constants";
 
 const dateSchema = z
   .string()
-  .refine((val) => /^\d{2}\/\d{2}\/\d{4}$/.test(val) || /^\d{4}-\d{2}-\d{2}$/.test(val), {
-    error: "Date must be in dd/MM/yyyy or yyyy-MM-dd format",
-  })
+  .refine(
+    (val) =>
+      /^\d{2}\/\d{2}\/\d{4}$/.test(val) || /^\d{4}-\d{2}-\d{2}$/.test(val),
+    {
+      error: "Date must be in dd/MM/yyyy or yyyy-MM-dd format",
+    },
+  )
   .transform((val) => {
     // Check if the date is already in yyyy-MM-dd format
     if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;

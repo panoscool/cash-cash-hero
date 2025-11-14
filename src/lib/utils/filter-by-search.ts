@@ -1,6 +1,8 @@
 type Prev = [never, 0, 1, 2, 3, 4, 5];
 
-type DotPrefix<T extends string, P extends string> = T extends "" ? P : `${P}.${T}`;
+type DotPrefix<T extends string, P extends string> = T extends ""
+  ? P
+  : `${P}.${T}`;
 
 type DotNestedKeys<T, D extends number = 3> = [D] extends [never]
   ? never
@@ -33,7 +35,11 @@ export function normalizeSearch(search: string): string | null {
   return normalized.length > 0 ? normalized : null;
 }
 
-export function filterBySearch<T>(data: T[], search: string, fields: SearchFieldConfig<T>[]): T[] {
+export function filterBySearch<T>(
+  data: T[],
+  search: string,
+  fields: SearchFieldConfig<T>[],
+): T[] {
   const term = normalizeSearch(search);
 
   if (!term) return data;
@@ -51,6 +57,6 @@ export function filterBySearch<T>(data: T[], search: string, fields: SearchField
       }
 
       return false;
-    })
+    }),
   );
 }

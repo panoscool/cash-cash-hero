@@ -1,4 +1,8 @@
-import qs, { type ParsedQuery, type ParseOptions, type StringifyOptions } from "query-string";
+import qs, {
+  type ParsedQuery,
+  type ParseOptions,
+  type StringifyOptions,
+} from "query-string";
 
 export const STRINGIFY_OPTIONS: StringifyOptions = {
   arrayFormat: "comma",
@@ -24,14 +28,14 @@ export const FILTER_TYPES: ParseOptions["types"] = {
 
 export function stringifyQuery(
   params: Record<string, string | string[] | number | number[]>,
-  options?: StringifyOptions
+  options?: StringifyOptions,
 ): string {
   return qs.stringify(params, { ...STRINGIFY_OPTIONS, ...options });
 }
 
 export function parseQuery<T = ParsedQuery<string | boolean>>(
   params: URLSearchParams,
-  options?: ParseOptions
+  options?: ParseOptions,
 ): T {
   return qs.parse(params.toString(), {
     ...PARSE_OPTIONS,

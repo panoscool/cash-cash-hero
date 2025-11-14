@@ -1,12 +1,12 @@
-import { useAppContext } from "@/context/app-context";
-import { UserSchemaType } from "@/lib/schema/user";
-import { updateUserNameAction } from "@/server/actions/user";
 import { Card, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { PersonalInformationForm } from "./form";
 import { enqueueSnackbar } from "notistack";
+import { useTransition } from "react";
+import { useAppContext } from "@/context/app-context";
+import type { UserSchemaType } from "@/lib/schema/user";
 import { handleError } from "@/lib/utils/errors/handle-error";
+import { updateUserNameAction } from "@/server/actions/user";
+import { PersonalInformationForm } from "./form";
 
 export function ProfileForm() {
   const router = useRouter();
@@ -39,7 +39,11 @@ export function ProfileForm() {
       </Typography>
       <Typography mb={2}>Update your personal details.</Typography>
 
-      <PersonalInformationForm user={currentUser} isPending={isPending} onUpdate={onSubmit} />
+      <PersonalInformationForm
+        user={currentUser}
+        isPending={isPending}
+        onUpdate={onSubmit}
+      />
     </Card>
   );
 }

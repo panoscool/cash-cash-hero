@@ -1,15 +1,25 @@
 "use client";
 
-import { FullUser } from "@/lib/types/user";
 import {
   ClearRounded,
   CloudUploadRounded,
   FileUploadRounded,
   PersonRounded,
 } from "@mui/icons-material";
-import { Avatar, Badge, Box, Button, Card, IconButton, Tooltip, Typography } from "@mui/material";
+import {
+  Avatar,
+  Badge,
+  Box,
+  Button,
+  Card,
+  IconButton,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
-import React, { useRef } from "react";
+import type React from "react";
+import { useRef } from "react";
+import type { FullUser } from "@/lib/types/user";
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -34,11 +44,19 @@ type Props = {
 
 const MAX_FILE_SIZE_MB = 5; // in MB
 
-export function ProfileImageUpload({ user, file, setFile, onUpload, onDelete, isPending }: Props) {
+export function ProfileImageUpload({
+  user,
+  file,
+  setFile,
+  onUpload,
+  onDelete,
+  isPending,
+}: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const showBadge = Boolean(file) || Boolean(user.picture);
-  const imageSrc = (file ? URL.createObjectURL(file) : user.picture) || undefined;
+  const imageSrc =
+    (file ? URL.createObjectURL(file) : user.picture) || undefined;
 
   const handleClear = () => {
     if (!file) {
@@ -85,7 +103,11 @@ export function ProfileImageUpload({ user, file, setFile, onUpload, onDelete, is
           showBadge && (
             <Tooltip title="Remove picture" placement="right">
               <Card sx={{ borderRadius: "50%" }}>
-                <IconButton color="error" loading={isPending} onClick={handleClear}>
+                <IconButton
+                  color="error"
+                  loading={isPending}
+                  onClick={handleClear}
+                >
                   <ClearRounded />
                 </IconButton>
               </Card>

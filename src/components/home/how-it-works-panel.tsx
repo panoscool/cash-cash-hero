@@ -1,6 +1,6 @@
 import { Box, Stack, Typography } from "@mui/material";
-import Image from "next/image";
 import { styled } from "@mui/material/styles";
+import Image from "next/image";
 
 const Picture = styled(Image)(({ theme }) => ({
   transition: theme.transitions.create("transform", {

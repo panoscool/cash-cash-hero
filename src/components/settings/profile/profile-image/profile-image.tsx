@@ -1,12 +1,15 @@
-import { useAppContext } from "@/context/app-context";
-import { readFile } from "@/lib/utils/file-reader";
-import { deleteImageAction, uploadImageAction } from "@/server/actions/cloudinary";
 import { Card, Typography } from "@mui/material";
-import { useState, useTransition } from "react";
-import { ProfileImageUpload } from "./image-upload";
 import { useRouter } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
+import { useState, useTransition } from "react";
+import { useAppContext } from "@/context/app-context";
 import { handleError } from "@/lib/utils/errors/handle-error";
+import { readFile } from "@/lib/utils/file-reader";
+import {
+  deleteImageAction,
+  uploadImageAction,
+} from "@/server/actions/cloudinary";
+import { ProfileImageUpload } from "./image-upload";
 
 export function ProfileImage() {
   const router = useRouter();

@@ -1,21 +1,29 @@
 "use client";
 
-import ThemeModeSwitcher from "@/components/theme-mode/theme-mode-switcher";
-import { FullUser } from "@/lib/types/user";
-import { getInitials } from "@/lib/utils/text-transform";
-import { signoutAction } from "@/server/actions/auth";
 import {
   ExitToAppOutlined,
   FeedbackOutlined,
   PersonOutline,
   SettingsOutlined,
 } from "@mui/icons-material";
-import { Avatar, Button, Divider, Menu, MenuItem, Typography } from "@mui/material";
+import {
+  Avatar,
+  Button,
+  Divider,
+  Menu,
+  MenuItem,
+  Typography,
+} from "@mui/material";
 import Box from "@mui/material/Box";
 import { styled } from "@mui/material/styles";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
+import ThemeModeSwitcher from "@/components/theme-mode/theme-mode-switcher";
+import type { FullUser } from "@/lib/types/user";
+import { getInitials } from "@/lib/utils/text-transform";
+import { signoutAction } from "@/server/actions/auth";
 
 const SidebarNavBottom = styled(Box)(({ theme }) => ({
   marginBlock: theme.spacing(1),
@@ -122,7 +130,9 @@ const UserMenu = ({ user, onClose }: Props) => {
         onClick={handleClickListItem}
       >
         <AvatarWrapper>
-          <Avatar src={user?.picture || ""}>{getInitials(user?.name) ?? <PersonOutline />}</Avatar>
+          <Avatar src={user?.picture || ""}>
+            {getInitials(user?.name) ?? <PersonOutline />}
+          </Avatar>
           <Box sx={{ textAlign: "left" }}>
             <Typography variant="body2" color="text.primary">
               {user?.name}
@@ -152,7 +162,9 @@ const UserMenu = ({ user, onClose }: Props) => {
         <MenuItem
           disableRipple
           onClick={handleClose}
-          sx={{ "&:hover": { backgroundColor: "transparent", cursor: "default" } }}
+          sx={{
+            "&:hover": { backgroundColor: "transparent", cursor: "default" },
+          }}
         >
           <ItemWrapper>
             <Typography color="text.primary">Theme</Typography>

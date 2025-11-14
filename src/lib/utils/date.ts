@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { TDateFormat, TDateRange, TPeriod } from "../types/common";
+import type { TDateFormat, TDateRange, TPeriod } from "../types/common";
 
 const ranges: Record<TPeriod, number> = {
   day: 1,
@@ -24,7 +24,10 @@ export const DEFAULT_TO = dayjs().endOf("month").format(DATE_FORMAT);
 
 export const PERIODS = ["day", "week", "month", "quarter", "year"] as const;
 
-export const formatDate = (date?: string | Date | dayjs.Dayjs | null, fmt?: string): string => {
+export const formatDate = (
+  date?: string | Date | dayjs.Dayjs | null,
+  fmt?: string,
+): string => {
   return dayjs(date).format(fmt || DATE_FORMAT);
 };
 

@@ -1,7 +1,7 @@
 import { FormHelperText } from "@mui/material";
 import FormControl from "@mui/material/FormControl";
 import FormLabel from "@mui/material/FormLabel";
-import { DatePicker, DatePickerProps } from "@mui/x-date-pickers";
+import { DatePicker, type DatePickerProps } from "@mui/x-date-pickers";
 import { useId } from "react";
 
 type Props = DatePickerProps & {
@@ -11,7 +11,13 @@ type Props = DatePickerProps & {
   helperText?: string;
 };
 
-export function InputDate({ label, helperText, required, error, ...props }: Props) {
+export function InputDate({
+  label,
+  helperText,
+  required,
+  error,
+  ...props
+}: Props) {
   const id = useId();
   const labelId = `date-${id}-label`;
 

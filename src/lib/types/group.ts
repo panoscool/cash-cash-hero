@@ -1,4 +1,4 @@
-import { GROUP_TYPES } from "../../constants";
+import type { GROUP_TYPES } from "../../constants";
 
 export type GroupType = (typeof GROUP_TYPES)[number];
 
@@ -28,7 +28,11 @@ export type TGroup = {
   updated_at: string;
 };
 
-export type TMemberExtended = TMember & { name: string; picture: string | null; email: string };
+export type TMemberExtended = TMember & {
+  name: string;
+  picture: string | null;
+  email: string;
+};
 
 export type TGroupExtended = Omit<TGroup, "members"> & {
   members: TMemberExtended[] | null;

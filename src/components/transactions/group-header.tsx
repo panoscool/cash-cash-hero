@@ -1,10 +1,21 @@
-import { TGroupExtended } from "@/lib/types/group";
+import {
+  GroupRounded,
+  LockOutlineRounded,
+  SettingsRounded,
+} from "@mui/icons-material";
+import {
+  Avatar,
+  Box,
+  Card,
+  CircularProgress,
+  IconButton,
+  Typography,
+} from "@mui/material";
+import { styled, type Theme } from "@mui/material/styles";
+import Link from "next/link";
+import type { TGroupExtended } from "@/lib/types/group";
 import { stringToColorRGBA } from "@/lib/utils/colors";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
-import { GroupRounded, LockOutlineRounded, SettingsRounded } from "@mui/icons-material";
-import { Avatar, Box, Card, CircularProgress, IconButton, Typography } from "@mui/material";
-import { styled, Theme } from "@mui/material/styles";
-import Link from "next/link";
 
 const CardWrapper = styled(Card)(({ theme }) => ({
   display: "flex",
@@ -37,7 +48,13 @@ const IconWrapper = styled(Box)(({ theme }) => ({
   }),
 }));
 
-function GroupAvatar({ group, loading }: { group: TGroupExtended; loading: boolean }) {
+function GroupAvatar({
+  group,
+  loading,
+}: {
+  group: TGroupExtended;
+  loading: boolean;
+}) {
   const getAvatarStyles = (theme: Theme) => {
     const bgColor = stringToColorRGBA(group?.name ?? "");
     const textColor = theme.palette.getContrastText(bgColor);
@@ -60,7 +77,13 @@ function GroupAvatar({ group, loading }: { group: TGroupExtended; loading: boole
   );
 }
 
-export function GroupHeader({ loading, group }: { loading: boolean; group: TGroupExtended }) {
+export function GroupHeader({
+  loading,
+  group,
+}: {
+  loading: boolean;
+  group: TGroupExtended;
+}) {
   return (
     <CardWrapper>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>

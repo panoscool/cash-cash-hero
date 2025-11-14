@@ -1,8 +1,8 @@
+import type { ClientSession, FilterQuery } from "mongoose";
 import dbConnect from "@/config/db-connect";
-import { CategorySchemaType } from "@/lib/schema/category";
-import { TWithUserId } from "@/lib/types/common";
-import CategoryModel, { ICategory } from "@/server/models/category";
-import { ClientSession, FilterQuery } from "mongoose";
+import type { CategorySchemaType } from "@/lib/schema/category";
+import type { TWithUserId } from "@/lib/types/common";
+import CategoryModel, { type ICategory } from "@/server/models/category";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -18,7 +18,10 @@ export async function create(category: TWithUserId<CategorySchemaType>) {
   });
 }
 
-export async function updateById(id: string, category: Partial<CategorySchemaType>) {
+export async function updateById(
+  id: string,
+  category: Partial<CategorySchemaType>,
+) {
   await dbConnect();
   return await CategoryModel.updateOne(GET_BY_ID(id), { $set: category });
 }
@@ -44,12 +47,17 @@ export async function getAllByUserId(userId: string, type?: string) {
   return await CategoryModel.find(query);
 }
 
-export async function createDefaultCategories(categories: { name: string; icon: string }[]) {
+export async function createDefaultCategories(
+  categories: { name: string; icon: string }[],
+) {
   await dbConnect();
   return await CategoryModel.insertMany(categories);
 }
 
-export async function deleteAllByUserId(userId: string, session: ClientSession) {
+export async function deleteAllByUserId(
+  userId: string,
+  session: ClientSession,
+) {
   await dbConnect();
   return await CategoryModel.deleteMany({ user_id: userId }, { session });
 }

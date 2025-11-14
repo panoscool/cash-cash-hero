@@ -1,8 +1,8 @@
-import { env } from "@/config/env";
-import { OAuthProvider, ParsedUser } from "@/lib/schema/auth";
 import { z } from "zod";
+import { env } from "@/config/env";
+import type { OAuthProvider, ParsedUser } from "@/lib/schema/auth";
+import type { Cookies } from "../cookies";
 import { generateHexString, hashSha256 } from "../crypto-utils";
-import { Cookies } from "../cookies";
 import { createGoogleOAuthClient } from "./google";
 
 const STATE_COOKIE_KEY = "oAuthState";
@@ -45,7 +45,14 @@ export class OAuthClient<T> {
     token_type: z.string(),
   });
 
-  constructor({ provider, clientId, clientSecret, scopes, urls, userInfo }: Constructor<T>) {
+  constructor({
+    provider,
+    clientId,
+    clientSecret,
+    scopes,
+    urls,
+    userInfo,
+  }: Constructor<T>) {
     this.provider = provider;
     this.clientId = clientId;
     this.clientSecret = clientSecret;
@@ -55,7 +62,10 @@ export class OAuthClient<T> {
   }
 
   private get redirectUrl() {
-    return new URL(`/api/auth/callback/${this.provider}`, env.NEXT_PUBLIC_BASE_URL);
+    return new URL(
+      `/api/auth/callback/${this.provider}`,
+      env.NEXT_PUBLIC_BASE_URL,
+    );
   }
 
   createAuthUrl(cookies: Pick<Cookies, "set">) {
@@ -77,7 +87,10 @@ export class OAuthClient<T> {
     const isValidState = validateState(state, cookies);
     if (!isValidState) throw new InvalidStateError();
 
-    const { accessToken, tokenType } = await this.fetchToken(code, getCodeVerifier(cookies));
+    const { accessToken, tokenType } = await this.fetchToken(
+      code,
+      getCodeVerifier(cookies),
+    );
 
     const user = await fetch(this.urls.user, {
       headers: {
@@ -86,7 +99,8 @@ export class OAuthClient<T> {
     })
       .then((res) => res.json())
       .then((rawData) => {
-        const { data, success, error } = this.userInfo.schema.safeParse(rawData);
+        const { data, success, error } =
+          this.userInfo.schema.safeParse(rawData);
         if (!success) throw new InvalidUserError(error);
 
         return data;

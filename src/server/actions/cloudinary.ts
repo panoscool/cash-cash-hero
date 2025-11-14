@@ -1,11 +1,13 @@
 "use server";
 
 import { requireUser } from "@/lib/data/require-user";
-import { ServerActionResponse } from "@/lib/types/common";
+import type { ServerActionResponse } from "@/lib/types/common";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import * as CloudinaryService from "@/server/services/cloudinary";
 
-export async function uploadImageAction(base64: string): Promise<ServerActionResponse> {
+export async function uploadImageAction(
+  base64: string,
+): Promise<ServerActionResponse> {
   try {
     const user = await requireUser();
     await CloudinaryService.uploadImage(user.id, base64);

@@ -1,21 +1,21 @@
 "use client";
 
-import { InputField } from "@/components/form-fields/input-field";
-import { useQS } from "@/hooks/use-qs";
-import { RegisterSchema, RegisterSchemaType } from "@/lib/schema/auth";
-import { signupAction } from "@/server/actions/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Stack, Typography } from "@mui/material";
+import { sendGAEvent } from "@next/third-parties/google";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { InputField } from "@/components/form-fields/input-field";
+import { useQS } from "@/hooks/use-qs";
+import { RegisterSchema, type RegisterSchemaType } from "@/lib/schema/auth";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { signupAction } from "@/server/actions/auth";
 import { Header } from "./header";
 import { OAuthErrorAlert } from "./oauth-error";
 import { Social } from "./social";
-import { handleError } from "@/lib/utils/errors/handle-error";
-import { sendGAEvent } from "@next/third-parties/google";
 
 export default function SignUp() {
   const router = useRouter();
@@ -57,7 +57,12 @@ export default function SignUp() {
   const showOtp = query.otp_sent;
 
   return (
-    <Stack noValidate component="form" spacing={2} onSubmit={form.handleSubmit(onSubmit)}>
+    <Stack
+      noValidate
+      component="form"
+      spacing={2}
+      onSubmit={form.handleSubmit(onSubmit)}
+    >
       <Header label="Sign up" />
       <OAuthErrorAlert />
       {!showOtp && <Social />}
@@ -132,7 +137,12 @@ export default function SignUp() {
       </Button>
       <Typography sx={{ textAlign: "center" }}>
         Already have an account?{" "}
-        <Button type="button" component={Link} href="/sign-in" sx={{ alignSelf: "center" }}>
+        <Button
+          type="button"
+          component={Link}
+          href="/sign-in"
+          sx={{ alignSelf: "center" }}
+        >
           Sign in
         </Button>
       </Typography>

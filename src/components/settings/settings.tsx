@@ -1,7 +1,5 @@
 "use client";
 
-import { TabPanel, TabPanelContent } from "@/components/tab-panel";
-import { useQS } from "@/hooks/use-qs";
 import {
   CategoryRounded,
   PersonRounded,
@@ -11,18 +9,24 @@ import {
 import { Box } from "@mui/material";
 import { alpha, styled } from "@mui/material/styles";
 import dynamic from "next/dynamic";
+import { TabPanel, TabPanelContent } from "@/components/tab-panel";
+import { useQS } from "@/hooks/use-qs";
 import { ProfileImage } from "./profile/profile-image/profile-image";
 import { ProfileForm } from "./profile/profile-name-email/profile-name-email";
 import { ProfilePasswordForm } from "./profile/profile-password/profile-password";
 
-const Groups = dynamic(() => import("./group/groups").then((mod) => mod.Groups));
-const Categories = dynamic(() => import("./category/categories").then((mod) => mod.Categories));
+const Groups = dynamic(() =>
+  import("./group/groups").then((mod) => mod.Groups),
+);
+const Categories = dynamic(() =>
+  import("./category/categories").then((mod) => mod.Categories),
+);
 // const ChangeCategory = dynamic(() =>
 //   import("./data/change-category/update-transactions").then((mod) => mod.UpdateTransactions)
 // );
 // const ExportData = dynamic(() => import("./data/export/export-data").then((mod) => mod.ExportData));
 const DangerZone = dynamic(() =>
-  import("./data/danger-zone/danger-zone").then((mod) => mod.DangerZone)
+  import("./data/danger-zone/danger-zone").then((mod) => mod.DangerZone),
 );
 
 const TabsBg = styled(Box)(({ theme }) => ({

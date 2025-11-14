@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { KeyPress } from "@/lib/types/calculator";
+import { useEffect, useState } from "react";
+import type { KeyPress } from "@/lib/types/calculator";
 
 export function useKeyPress() {
   // State for keeping track of the value of the pressed key

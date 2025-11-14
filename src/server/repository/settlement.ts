@@ -1,12 +1,12 @@
-import SettlementModel from "@/server/models/settlement";
-import {
+import type { FilterQuery } from "mongoose";
+import dbConnect from "@/config/db-connect";
+import type {
   SettlementWithoutId,
   TSettlement,
   TSettlementCreate,
   TSettlementMember,
 } from "@/lib/types/settlements";
-import dbConnect from "@/config/db-connect";
-import { FilterQuery } from "mongoose";
+import SettlementModel from "@/server/models/settlement";
 
 export async function create(data: TSettlementCreate) {
   await dbConnect();
@@ -49,7 +49,7 @@ export async function updateById(
   id: string,
   period: string,
   member: TSettlementMember,
-  updatedBy: string
+  updatedBy: string,
 ) {
   await dbConnect();
 
@@ -70,7 +70,7 @@ export async function updateById(
         "members.$.settled": member.settled,
         updated_by: updatedBy,
       },
-    }
+    },
   );
 }
 
@@ -78,7 +78,7 @@ export async function updateMembersByIds(
   id: string,
   memberIds: string[],
   settled: boolean,
-  updatedBy: string
+  updatedBy: string,
 ) {
   await dbConnect();
 
@@ -92,11 +92,15 @@ export async function updateMembersByIds(
     },
     {
       arrayFilters: [{ "elem._id": { $in: memberIds } }],
-    }
+    },
   );
 }
 
-export async function upsert(groupId: string, period: string, members: SettlementWithoutId[]) {
+export async function upsert(
+  groupId: string,
+  period: string,
+  members: SettlementWithoutId[],
+) {
   await dbConnect();
 
   return await SettlementModel.updateOne(
@@ -108,7 +112,7 @@ export async function upsert(groupId: string, period: string, members: Settlemen
         period,
       },
     },
-    { upsert: true }
+    { upsert: true },
   );
 }
 

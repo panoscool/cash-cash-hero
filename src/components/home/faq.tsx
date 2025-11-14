@@ -7,15 +7,17 @@ import {
   Container,
   Typography,
 } from "@mui/material";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { faqs, MAX_WIDTH, Section } from "./common";
 
 const FAQSection = () => {
   const [expanded, setExpanded] = useState<string | false>("panel1");
 
-  const handleChange = (panel: string) => (_: React.SyntheticEvent, isExpanded: boolean) => {
-    setExpanded(isExpanded ? panel : false);
-  };
+  const handleChange =
+    (panel: string) => (_: React.SyntheticEvent, isExpanded: boolean) => {
+      setExpanded(isExpanded ? panel : false);
+    };
 
   return (
     <Section id="faq">
@@ -24,7 +26,9 @@ const FAQSection = () => {
           <Typography variant="h4" fontWeight="bold">
             Frequently Asked Questions
           </Typography>
-          <Typography>Before you get started, here’s everything you might want to know.</Typography>
+          <Typography>
+            Before you get started, here’s everything you might want to know.
+          </Typography>
         </Box>
 
         {faqs.map((panel, index) => (

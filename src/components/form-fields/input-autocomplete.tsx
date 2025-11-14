@@ -1,8 +1,10 @@
-import Autocomplete, { AutocompleteProps } from "@mui/material/Autocomplete";
+import { CircularProgress, type TextFieldProps } from "@mui/material";
+import Autocomplete, {
+  type AutocompleteProps,
+} from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
 import { Fragment, useId } from "react";
 import { InputField } from "./input-field";
-import { CircularProgress, type TextFieldProps } from "@mui/material";
 
 type Option = { key?: string; value: string; label: string };
 
@@ -28,10 +30,18 @@ type Props<T extends Option> = {
 export function InputAutocomplete<T extends Option>(props: Props<T>) {
   const id = useId();
 
-  const { value, options, loading, renderOptionComponent: Component, inputProps, ...rest } = props;
+  const {
+    value,
+    options,
+    loading,
+    renderOptionComponent: Component,
+    inputProps,
+    ...rest
+  } = props;
 
   const foundOption = options?.find((o) => o.value === value) ?? null;
-  const resolvedValue = typeof value === "string" ? foundOption : value ?? null;
+  const resolvedValue =
+    typeof value === "string" ? foundOption : (value ?? null);
 
   const filterOptions = (optionValue: string, inputValue: string) => {
     return optionValue.toLowerCase().includes(inputValue.toLowerCase());
@@ -47,7 +57,11 @@ export function InputAutocomplete<T extends Option>(props: Props<T>) {
       onChange={(event, newValue) => props.onChange?.(event, newValue)}
       getOptionLabel={(o) => props.getOptionLabel(o)}
       filterOptions={(ops, { inputValue }) =>
-        ops.filter((o) => filterOptions(o.value, inputValue) || filterOptions(o.label, inputValue))
+        ops.filter(
+          (o) =>
+            filterOptions(o.value, inputValue) ||
+            filterOptions(o.label, inputValue),
+        )
       }
       renderOption={(props, option) => {
         const { key, ...optionProps } = props;
@@ -70,7 +84,9 @@ export function InputAutocomplete<T extends Option>(props: Props<T>) {
               ...params.InputProps,
               endAdornment: (
                 <Fragment>
-                  {loading ? <CircularProgress color="inherit" size={16} /> : null}
+                  {loading ? (
+                    <CircularProgress color="inherit" size={16} />
+                  ) : null}
                   {params.InputProps.endAdornment}
                 </Fragment>
               ),

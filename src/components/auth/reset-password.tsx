@@ -1,17 +1,20 @@
 "use client";
 
-import { ResetPasswordSchema, ResetPasswordSchemaType } from "@/lib/schema/auth";
-import { resetPasswordAction } from "@/server/actions/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Stack } from "@mui/material";
+import { sendGAEvent } from "@next/third-parties/google";
 import { useRouter, useSearchParams } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
+import {
+  ResetPasswordSchema,
+  type ResetPasswordSchemaType,
+} from "@/lib/schema/auth";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { resetPasswordAction } from "@/server/actions/auth";
 import { InputField } from "../form-fields/input-field";
 import { Header } from "./header";
-import { handleError } from "@/lib/utils/errors/handle-error";
-import { sendGAEvent } from "@next/third-parties/google";
 
 export function ResetPassword() {
   const router = useRouter();
@@ -47,7 +50,12 @@ export function ResetPassword() {
   };
 
   return (
-    <Stack noValidate component="form" spacing={2} onSubmit={form.handleSubmit(onSubmit)}>
+    <Stack
+      noValidate
+      component="form"
+      spacing={2}
+      onSubmit={form.handleSubmit(onSubmit)}
+    >
       <Header label="Reset password" />
 
       <Controller

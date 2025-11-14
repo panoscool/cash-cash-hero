@@ -1,10 +1,17 @@
 "use client";
 
-import { Empty } from "@/components/empty";
-import { useGroups } from "@/hooks/use-service";
-import { Button, Card, List, ListItemButton, ListItemText, Typography } from "@mui/material";
+import {
+  Button,
+  Card,
+  List,
+  ListItemButton,
+  ListItemText,
+  Typography,
+} from "@mui/material";
 import Link from "next/link";
 import { Fragment } from "react";
+import { Empty } from "@/components/empty";
+import { useGroups } from "@/hooks/use-service";
 
 function GroupsList() {
   const { data: groups, isLoading } = useGroups();
@@ -17,7 +24,11 @@ function GroupsList() {
       emptyState={
         <Fragment>
           <Typography>No groups found</Typography>
-          <Button component={Link} href="settings?tab=groups&form=group" variant="outlined">
+          <Button
+            component={Link}
+            href="settings?tab=groups&form=group"
+            variant="outlined"
+          >
             Create Group
           </Button>
         </Fragment>

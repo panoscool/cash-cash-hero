@@ -1,10 +1,10 @@
 "use client";
 
-import { Emoji } from "@/components/emoji";
-import TruncateTypography from "@/components/truncate-typography";
-import { TCategory } from "@/lib/types/category";
 import { Card, Grid } from "@mui/material";
 import { styled } from "@mui/material/styles";
+import { Emoji } from "@/components/emoji";
+import TruncateTypography from "@/components/truncate-typography";
+import type { TCategory } from "@/lib/types/category";
 import { CategoryActions } from "./category-actions";
 
 const Item = styled(Card)(({ theme }) => ({
@@ -28,9 +28,16 @@ export function CategoriesList({ categories, setDialogOpen }: Props) {
       {categories?.map((category) => (
         <Grid key={category.id} size={{ xs: 6, sm: 3, md: 2 }}>
           <Item>
-            <CategoryActions categoryId={category.id} setDialogOpen={setDialogOpen} />
+            <CategoryActions
+              categoryId={category.id}
+              setDialogOpen={setDialogOpen}
+            />
             <Emoji symbol={category.icon} label={category.name} />
-            <TruncateTypography variant="caption" textTransform="capitalize" text={category.name} />
+            <TruncateTypography
+              variant="caption"
+              textTransform="capitalize"
+              text={category.name}
+            />
           </Item>
         </Grid>
       ))}

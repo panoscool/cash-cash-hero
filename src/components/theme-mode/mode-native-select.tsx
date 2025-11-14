@@ -1,6 +1,6 @@
 "use client";
 
-import { ThemeMode } from "@/lib/types/common";
+import type { ThemeMode } from "@/lib/types/common";
 
 type Props = {
   mode: ThemeMode;

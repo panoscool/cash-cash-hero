@@ -1,5 +1,5 @@
-import { Box, Tab, Tabs } from "@mui/material";
 import type { SxProps, TabsProps } from "@mui/material";
+import { Box, Tab, Tabs } from "@mui/material";
 
 type TabPanelContentProps = {
   children?: React.ReactNode;
@@ -28,7 +28,11 @@ export function TabPanelContent(props: TabPanelContentProps) {
 type TabPanelProps = {
   value: number;
   onChange: (event: React.SyntheticEvent, newValue: number) => void;
-  tabs: { value: number; label: string | React.ReactNode; icon?: React.JSX.Element }[];
+  tabs: {
+    value: number;
+    label: string | React.ReactNode;
+    icon?: React.JSX.Element;
+  }[];
 };
 
 export function a11yProps(index: number) {
@@ -38,9 +42,19 @@ export function a11yProps(index: number) {
   };
 }
 
-export function TabPanel({ value, onChange, tabs, ...rest }: TabPanelProps & TabsProps) {
+export function TabPanel({
+  value,
+  onChange,
+  tabs,
+  ...rest
+}: TabPanelProps & TabsProps) {
   return (
-    <Tabs value={value} onChange={onChange} aria-label="content with tabs" {...rest}>
+    <Tabs
+      value={value}
+      onChange={onChange}
+      aria-label="content with tabs"
+      {...rest}
+    >
       {tabs.map((tab) => (
         <Tab
           key={`tab-${tab.value}`}

@@ -1,5 +1,5 @@
-import { FullUser } from "@/lib/types/user";
-import { IUser } from "@/server/models/user";
+import type { FullUser } from "@/lib/types/user";
+import type { IUser } from "@/server/models/user";
 
 export const mapUserForResponse = (user: IUser): FullUser => ({
   id: user._id,

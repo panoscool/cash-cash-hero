@@ -1,21 +1,21 @@
 "use client";
 
-import { InputField } from "@/components/form-fields/input-field";
-import { useQS } from "@/hooks/use-qs";
-import { LoginSchema, LoginSchemaType } from "@/lib/schema/auth";
-import { signinAction } from "@/server/actions/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Stack, Typography } from "@mui/material";
+import { sendGAEvent } from "@next/third-parties/google";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { enqueueSnackbar } from "notistack";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { InputField } from "@/components/form-fields/input-field";
+import { useQS } from "@/hooks/use-qs";
+import { LoginSchema, type LoginSchemaType } from "@/lib/schema/auth";
+import { handleError } from "@/lib/utils/errors/handle-error";
+import { signinAction } from "@/server/actions/auth";
 import { Header } from "./header";
 import { OAuthErrorAlert } from "./oauth-error";
 import { Social } from "./social";
-import { handleError } from "@/lib/utils/errors/handle-error";
-import { sendGAEvent } from "@next/third-parties/google";
 
 export default function SignIn() {
   const router = useRouter();
@@ -56,7 +56,12 @@ export default function SignIn() {
   const showOtp = query.otp_sent;
 
   return (
-    <Stack noValidate component="form" spacing={2} onSubmit={form.handleSubmit(onSubmit)}>
+    <Stack
+      noValidate
+      component="form"
+      spacing={2}
+      onSubmit={form.handleSubmit(onSubmit)}
+    >
       <Header label="Sign in" />
       <OAuthErrorAlert />
       {!showOtp && <Social />}
@@ -113,7 +118,11 @@ export default function SignIn() {
         </>
       )}
 
-      <Button component={Link} href="/forgot-password" sx={{ alignSelf: "baseline" }}>
+      <Button
+        component={Link}
+        href="/forgot-password"
+        sx={{ alignSelf: "baseline" }}
+      >
         Forgot your password?
       </Button>
       <Button type="submit" fullWidth variant="contained" loading={isPending}>
@@ -121,7 +130,12 @@ export default function SignIn() {
       </Button>
       <Typography sx={{ textAlign: "center" }}>
         Don&apos;t have an account?{" "}
-        <Button type="button" component={Link} href="/sign-up" sx={{ alignSelf: "center" }}>
+        <Button
+          type="button"
+          component={Link}
+          href="/sign-up"
+          sx={{ alignSelf: "center" }}
+        >
           Sign up
         </Button>
       </Typography>

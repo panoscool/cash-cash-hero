@@ -1,21 +1,21 @@
 "use client";
 
-import { useQS } from "@/hooks/use-qs";
-import { useCategories, useTransactions } from "@/hooks/use-service";
-import { TGroup, TGroupExtended } from "@/lib/types/group";
-import { isGroupExtended } from "@/lib/utils/group";
-import { filterGroupedTransactions } from "@/lib/utils/transaction";
 import { Box, Typography } from "@mui/material";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { useQS } from "@/hooks/use-qs";
+import { useCategories, useTransactions } from "@/hooks/use-service";
+import type { TGroup, TGroupExtended } from "@/lib/types/group";
+import { normalizeSearch } from "@/lib/utils/filter-by-search";
+import { formatCurrency } from "@/lib/utils/format-number";
+import { isGroupExtended } from "@/lib/utils/group";
+import { filterGroupedTransactions } from "@/lib/utils/transaction";
 import { Empty } from "../empty";
 import { FormDialog } from "../form-dialog";
 import { ExpensesSplits } from "./expenses-split";
 import { TransactionsFilters } from "./filters";
 import { TransactionForm } from "./form/form";
-import { DialogData, ListItemCard } from "./list-item-card";
-import { formatCurrency } from "@/lib/utils/format-number";
-import { normalizeSearch } from "@/lib/utils/filter-by-search";
+import { type DialogData, ListItemCard } from "./list-item-card";
 
 type TQuery = {
   period?: string;
@@ -24,7 +24,11 @@ type TQuery = {
   type: string | string[];
 };
 
-const TransactionsList = ({ group }: { group: TGroup | TGroupExtended | null }) => {
+const TransactionsList = ({
+  group,
+}: {
+  group: TGroup | TGroupExtended | null;
+}) => {
   const { query } = useQS<TQuery>();
   const params = useParams<{ group_id: string }>();
   const [search, setSearch] = useState("");
@@ -53,7 +57,7 @@ const TransactionsList = ({ group }: { group: TGroup | TGroupExtended | null }) 
       }
       return acc;
     },
-    { transactionsCount: 0, totalAmount: 0 }
+    { transactionsCount: 0, totalAmount: 0 },
   );
 
   return (
@@ -102,7 +106,10 @@ const TransactionsList = ({ group }: { group: TGroup | TGroupExtended | null }) 
         title="Edit transaction"
         onClose={() => setTransaction(undefined)}
       >
-        <TransactionForm transaction={transaction} onClose={() => setTransaction(undefined)} />
+        <TransactionForm
+          transaction={transaction}
+          onClose={() => setTransaction(undefined)}
+        />
       </FormDialog>
     </Box>
   );

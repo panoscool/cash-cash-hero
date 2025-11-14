@@ -1,9 +1,9 @@
 "use client";
 
-import { TPeriod } from "@/lib/types/common";
-import MultiGroupChart from "./multi-group-line-chart";
-import { TGroup } from "@/lib/types/group";
 import { useStatistics } from "@/hooks/use-service";
+import type { TPeriod } from "@/lib/types/common";
+import type { TGroup } from "@/lib/types/group";
+import MultiGroupChart from "./multi-group-line-chart";
 
 type Props = {
   group?: TGroup;
@@ -26,7 +26,7 @@ export default function MultiGroup({ filters, group }: Props) {
     },
     {
       suspense: true,
-    }
+    },
   );
 
   return (
