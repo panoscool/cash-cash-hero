@@ -28,7 +28,7 @@ export async function GET(
   try {
     const oAuthUser = await oAuthClient.fetchUser(code, state, await cookies());
     const user = await linkOrRegisterUserWithProvider(provider, oAuthUser);
-    await createUserSession({ id: user.id, role: "user" }, await cookies());
+    await createUserSession({ id: user._id, role: "user" }, await cookies());
   } catch (error) {
     console.error(error);
     Sentry.captureException(error);

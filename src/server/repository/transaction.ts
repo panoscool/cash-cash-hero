@@ -1,10 +1,8 @@
-import type { ClientSession, FilterQuery } from "mongoose";
+import type { ClientSession } from "mongoose";
 import dbConnect from "@/config/db-connect";
 import type { TransactionSchemaType } from "@/lib/schema/transaction";
 import type { TQuery, TWithUserId } from "@/lib/types/common";
-import TransactionModel, {
-  type ITransaction,
-} from "@/server/models/transaction";
+import TransactionModel from "@/server/models/transaction";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -12,7 +10,16 @@ function GET_BY_ID(id: string) {
 
 export async function create(transaction: TWithUserId<TransactionSchemaType>) {
   await dbConnect();
-  return await TransactionModel.create(transaction);
+  return await TransactionModel.create({
+    ...transaction,
+    original_amount: transaction.original_amount
+      ? Number(transaction.original_amount)
+      : undefined,
+    expense_split:
+      transaction.expense_split && transaction.expense_split.length > 0
+        ? transaction.expense_split
+        : undefined,
+  });
 }
 
 export async function updateById(
@@ -91,7 +98,7 @@ export async function getGroupedTransactions(groupId: string, params: TQuery) {
   await dbConnect();
   const { member, category, type, from, to } = params;
 
-  const query: FilterQuery<ITransaction> = {
+  const query: any = {
     group_id: { $eq: groupId },
     date: { $gte: from, $lte: to },
   };
@@ -186,7 +193,7 @@ export async function getTotalAmountPerDayAndPeriod(
   await dbConnect();
   const { member, category, type, from, to } = params;
 
-  const query: FilterQuery<ITransaction> = {
+  const query: any = {
     group_id: { $eq: groupId },
     date: { $gte: from, $lte: to },
   };
@@ -254,7 +261,7 @@ export async function getTotalAmountPerCategoryAndPeriod(
   await dbConnect();
   const { member, category, type, from, to } = params;
 
-  const query: FilterQuery<ITransaction> = {
+  const query: any = {
     group_id: { $eq: groupId },
     date: { $gte: from, $lte: to },
   };
@@ -337,7 +344,7 @@ export async function getTotalAmountPerTypeAndPeriod(
   await dbConnect();
   const { member, category, type, from, to } = params;
 
-  const query: FilterQuery<ITransaction> = {
+  const query: any = {
     group_id: { $eq: groupId },
     date: { $gte: from, $lte: to },
   };
@@ -400,7 +407,7 @@ export async function getTotalAmountPerUserAndPeriod(
   await dbConnect();
   const { member, category, type, from, to } = params;
 
-  const query: FilterQuery<ITransaction> = {
+  const query: any = {
     group_id: { $eq: groupId },
     date: { $gte: from, $lte: to },
   };

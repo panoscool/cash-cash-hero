@@ -2,7 +2,7 @@ import { Box, Typography } from "@mui/material";
 import { Emoji } from "@/components/emoji";
 import { capitalizeFirstLetter } from "@/lib/utils/text-transform";
 
-type OptionProps = { key: string; value: string; label: string };
+type OptionProps = { value: string; label: string };
 
 export function RenderCurrency({ option }: { option: OptionProps }) {
   return (
@@ -22,7 +22,7 @@ export function RenderCurrency({ option }: { option: OptionProps }) {
 export function RenderCategory({ option }: { option: OptionProps }) {
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-      <Emoji symbol={option.key} sx={{ fontSize: 24 }} />
+      <Emoji symbol={option.label} sx={{ fontSize: 24 }} />
       <Typography>{capitalizeFirstLetter(option.label)}</Typography>
     </Box>
   );

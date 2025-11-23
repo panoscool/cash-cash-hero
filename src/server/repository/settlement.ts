@@ -1,8 +1,6 @@
-import type { FilterQuery } from "mongoose";
 import dbConnect from "@/config/db-connect";
 import type {
   SettlementWithoutId,
-  TSettlement,
   TSettlementCreate,
   TSettlementMember,
 } from "@/lib/types/settlements";
@@ -26,7 +24,7 @@ export async function getById(id: string) {
 export async function getByGroupIdAndPeriod(groupId: string, period: string) {
   await dbConnect();
 
-  const query: FilterQuery<TSettlement> = {
+  const query: any = {
     group_id: { $eq: groupId },
     period: { $eq: period },
   };
@@ -37,7 +35,7 @@ export async function getByGroupIdAndPeriod(groupId: string, period: string) {
 export async function getByGroupIdAndYear(groupId: string, period: string) {
   await dbConnect();
 
-  const query: FilterQuery<TSettlement> = {
+  const query: any = {
     group_id: { $eq: groupId },
     period: { $regex: new RegExp(`^${period?.replace(/-.*/, "")}`) },
   };

@@ -1,4 +1,4 @@
-import type { ClientSession, FilterQuery } from "mongoose";
+import type { ClientSession, QueryFilter } from "mongoose";
 import dbConnect from "@/config/db-connect";
 import type { CategorySchemaType } from "@/lib/schema/category";
 import type { TWithUserId } from "@/lib/types/common";
@@ -38,7 +38,7 @@ export async function getById(id: string) {
 
 export async function getAllByUserId(userId: string, type?: string) {
   await dbConnect();
-  const query: FilterQuery<ICategory> = { user_id: { $eq: userId } };
+  const query: QueryFilter<ICategory> = { user_id: { $eq: userId } };
 
   if (type && type !== "all") {
     query.type = { $eq: type };

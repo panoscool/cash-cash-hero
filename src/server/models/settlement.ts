@@ -7,7 +7,8 @@ import {
   Types,
 } from "mongoose";
 
-export interface MemberSettlement extends Document<string> {
+export interface MemberSettlement {
+  _id: string;
   from: string;
   to: string;
   amount: number;
@@ -24,7 +25,7 @@ export interface ISettlement extends Document<string> {
   updated_at: Date;
 }
 
-const SettlementSchema = new Schema(
+const SettlementSchema = new Schema<ISettlement>(
   {
     _id: {
       type: String,
@@ -65,7 +66,8 @@ const SettlementSchema = new Schema(
 // Compound index for group_id and period
 SettlementSchema.index({ group_id: 1, period: 1 }, { unique: true });
 
-const SettlementModel: Model<ISettlement> =
+// TODO: Fix Model type
+const SettlementModel =
   models.Settlement ?? model("Settlement", SettlementSchema);
 
 export default SettlementModel;

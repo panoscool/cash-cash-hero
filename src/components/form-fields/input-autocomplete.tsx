@@ -6,7 +6,7 @@ import Box from "@mui/material/Box";
 import { Fragment, useId } from "react";
 import { InputField } from "./input-field";
 
-type Option = { key?: string; value: string; label: string };
+type Option = { value: string; label: string };
 
 type Props<T extends Option> = {
   value?: string | T | null;

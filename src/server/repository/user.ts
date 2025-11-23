@@ -74,7 +74,7 @@ export async function deleteUserById(userId: string) {
 
   try {
     const groups = await GroupRepository.getAllByUserId(userId);
-    const groupIds = groups.map((group) => group.id);
+    const groupIds = groups.map((group) => group._id);
 
     await SettlementRepository.deleteAllByGroupId(groupIds);
     await TransactionRepository.deleteAllByUserId(userId, session);
