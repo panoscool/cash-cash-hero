@@ -43,8 +43,8 @@ export function useCountdown(args: CountdownArgs) {
       setTimeLeft((prev) => {
         const next = prev - interval / 1000;
 
-        if (next <= 0) {
-          clearInterval(timerRef.current!);
+        if (timerRef.current && next <= 0) {
+          clearInterval(timerRef.current);
           localStorage.removeItem(storageKey);
           setIsRunning(false);
           onComplete?.();

@@ -150,7 +150,8 @@ export const reducer: Reducer<State, Action> = (state, action) => {
             return { ...state, previousOperand: null };
           }
           const nextPrev = state.previousOperand.slice(0, -1);
-          const isValidNumber = nextPrev !== "" && !isNaN(parseFloat(nextPrev));
+          const isValidNumber =
+            nextPrev !== "" && !Number.isNaN(parseFloat(nextPrev));
           return { ...state, previousOperand: isValidNumber ? nextPrev : null };
         }
         return state;
