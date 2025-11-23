@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/data/require-user";
+import type { TSettlementExtended } from "@/lib/types/settlements";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { getSettlement, getSettlements } from "@/server/services/settlement";
 
@@ -24,7 +25,7 @@ export async function GET(
       })
       .parse(query);
 
-    let data;
+    let data: TSettlementExtended[] = [];
     if (year) {
       data = await getSettlements(user.id, params.id, year);
     } else if (period) {

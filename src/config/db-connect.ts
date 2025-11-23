@@ -1,4 +1,5 @@
-import type mongoose from "mongoose";
+// biome-ignore lint/style/useImportType: <explanation>
+import mongoose from "mongoose";
 import { env } from "./env";
 
 interface Cached {
@@ -7,10 +8,11 @@ interface Cached {
 }
 
 declare global {
+  // biome-ignore lint/suspicious/noRedeclare: <explanation>
   var mongoose: Cached | undefined;
 }
 
-const MONGODB_URI = env.MONGODB_URI!;
+const MONGODB_URI = env.MONGODB_URI;
 
 if (!MONGODB_URI) {
   throw new Error(

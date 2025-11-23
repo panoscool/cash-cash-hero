@@ -221,6 +221,7 @@ export default function OnboardingTour() {
   }, [run, stepIndex, pathname, searchParams, router, steps]);
 
   // Reset any previous anchor/position when step changes to avoid stale placement
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     setAnchorEl(null);
     setAnchorPos(null);
@@ -228,6 +229,7 @@ export default function OnboardingTour() {
   }, [stepIndex]);
 
   // Resolve anchor element or center position (retry loop)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (!run) return;
     const current = steps[stepIndex];

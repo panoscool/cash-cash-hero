@@ -34,7 +34,7 @@ export function ResetPassword() {
     startTransition(() => {
       resetPasswordAction(values, token)
         .then((data) => {
-          if (data && data.redirect) {
+          if (data?.redirect) {
             sendGAEvent("event", "reset_password", { method: "email" });
             router.push(data.redirect);
           }

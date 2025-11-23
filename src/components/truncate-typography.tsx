@@ -15,7 +15,7 @@ export default function TruncateTypography({ text, width, ...props }: Props) {
     if (el) {
       setIsTruncated(el.scrollWidth > el.clientWidth);
     }
-  }, [text, width]);
+  }, []);
 
   return (
     <Tooltip arrow title={isTruncated ? text : null} placement="top">

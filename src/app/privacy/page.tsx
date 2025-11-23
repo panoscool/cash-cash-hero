@@ -5,6 +5,7 @@ import { MAX_WIDTH } from "@/components/home/common";
 import { PageFooter } from "@/components/layout-public/footer";
 import { AppHeader } from "@/components/layout-public/header";
 import { PageWrapper } from "@/components/layout-public/page-layout";
+import { generateListIndex } from "@/lib/utils/list-index";
 
 const userData = [
   "Email address (required)",
@@ -100,8 +101,8 @@ export default function PrivacyPage() {
             We collect the following data directly from users:
           </Typography>
           <ul>
-            {userData.map((item, index) => (
-              <li key={index}>
+            {userData.map((item) => (
+              <li key={generateListIndex(item)}>
                 <Typography>{item}</Typography>
               </li>
             ))}
@@ -115,8 +116,8 @@ export default function PrivacyPage() {
             information, such as:
           </Typography>
           <ul>
-            {autoData.map((item, index) => (
-              <li key={index}>
+            {autoData.map((item) => (
+              <li key={generateListIndex(item)}>
                 <Typography>{item}</Typography>
               </li>
             ))}
@@ -132,8 +133,8 @@ export default function PrivacyPage() {
           </Typography>
           <Typography>We use collected information to:</Typography>
           <ul>
-            {infoUsage.map((item, index) => (
-              <li key={index}>
+            {infoUsage.map((item) => (
+              <li key={generateListIndex(item)}>
                 <Typography>{item}</Typography>
               </li>
             ))}
@@ -150,8 +151,8 @@ export default function PrivacyPage() {
           </Typography>
           <Typography>We process your data based on:</Typography>
           <ul>
-            {processingData.map(({ title, description }, index) => (
-              <li key={index}>
+            {processingData.map(({ title, description }) => (
+              <li key={generateListIndex(title)}>
                 <Typography>
                   <strong>{title}:</strong> {description}
                 </Typography>
@@ -231,8 +232,8 @@ export default function PrivacyPage() {
             Depending on your location, you may have the right to:
           </Typography>
           <ul>
-            {rights.map((item, index) => (
-              <li key={index}>
+            {rights.map((item) => (
+              <li key={generateListIndex(item)}>
                 <Typography>{item}</Typography>
               </li>
             ))}
@@ -257,8 +258,8 @@ export default function PrivacyPage() {
             security measures, including:
           </Typography>
           <ul>
-            {security.map((item, index) => (
-              <li key={index}>
+            {security.map((item) => (
+              <li key={generateListIndex(item)}>
                 <Typography>{item}</Typography>
               </li>
             ))}

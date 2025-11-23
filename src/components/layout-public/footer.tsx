@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import ThemeModeSwitcher from "@/components/theme-mode/theme-mode-switcher";
+import { generateListIndex } from "@/lib/utils/list-index";
 import { MAX_WIDTH } from "../home/common";
 
 const Footer = styled("footer")(({ theme }) => ({
@@ -108,9 +109,9 @@ export const PageFooter = () => {
 
         <FooterL2 maxWidth={MAX_WIDTH}>
           <FooterLinks>
-            {links.map(({ href, label }, index) => (
+            {links.map(({ href, label }) => (
               <Typography
-                key={index}
+                key={generateListIndex(label)}
                 color="text.secondary"
                 variant="caption"
                 component={Link}

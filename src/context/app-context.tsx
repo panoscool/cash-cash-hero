@@ -57,7 +57,7 @@ export const AppContextProvider = ({ children, user }: TAppProvider) => {
   const [dialogOpen, setDialogOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_BASE_URL!}/api/auth/session`, {
+    fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/auth/session`, {
       method: "POST",
     }).catch(Sentry.captureException);
 

@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/data/require-user";
+import type { TBudget } from "@/lib/types/budget";
 import { handleError } from "@/lib/utils/errors/handle-error";
 import { getBudget, getBudgets } from "@/server/services/budget";
 
@@ -24,7 +25,7 @@ export async function GET(
       })
       .parse(query);
 
-    let data;
+    let data: TBudget | TBudget[] = [];
     if (year) {
       data = await getBudgets(user.id, params.id, year);
     } else if (period) {

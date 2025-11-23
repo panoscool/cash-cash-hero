@@ -12,7 +12,7 @@ import { Logo } from "../../logo";
 
 export const drawerWidth = 240;
 
-const Drawer = styled(MuiDrawer)(({}) => ({
+const Drawer = styled(MuiDrawer)(() => ({
   flexShrink: 0,
   whiteSpace: "nowrap",
   width: drawerWidth,
@@ -32,7 +32,7 @@ const DrawerHeader = styled("div")(({ theme }) => ({
   justifyContent: "space-between",
 }));
 
-const DrawerContent = styled(Box)(({}) => ({
+const DrawerContent = styled(Box)(() => ({
   height: "100%",
   display: "flex",
   flexDirection: "column",

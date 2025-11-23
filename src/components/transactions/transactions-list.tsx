@@ -91,9 +91,9 @@ const TransactionsList = ({
         emptyState="No transactions found"
         hasData={!!transactionsCount}
       >
-        {filteredTransactions.map((transactions, index) => (
+        {filteredTransactions.map((transactions) => (
           <ListItemCard
-            key={index}
+            key={transaction?.id}
             transactionGroup={transactions}
             group={group}
             setTransaction={setTransaction}

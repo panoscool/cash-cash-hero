@@ -11,7 +11,7 @@ export default function GlobalError({ error, reset }: TError) {
   }, [error]);
 
   return (
-    <html>
+    <html lang="en">
       <body>
         <ErrorBoundary error={error} reset={reset} />
         <NextError statusCode={500} title="An unexpected error occurred" />

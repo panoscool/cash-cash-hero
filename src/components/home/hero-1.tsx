@@ -5,6 +5,7 @@ import { Box, Button, Grid, Paper, Stack, Typography } from "@mui/material";
 import { alpha, keyframes, styled } from "@mui/material/styles";
 import Link from "next/link";
 import { formatCurrency } from "@/lib/utils/format-number";
+import { generateListIndex } from "@/lib/utils/list-index";
 
 const spinSlow = keyframes`
   0% { transform: rotate(0deg); }
@@ -22,7 +23,7 @@ const Section = styled(Box)(({ theme }) => ({
   padding: theme.spacing(10, 0),
 }));
 
-const BackgroundCircle = styled(Box)(({}) => ({
+const BackgroundCircle = styled(Box)(() => ({
   position: "absolute",
   borderRadius: "50%",
   animation: `${spinSlow} 40s linear infinite`,
@@ -68,6 +69,29 @@ const Bar = styled(Box)<{ height: string; color: string }>(
     borderRadius: "4px 4px 0 0",
   }),
 );
+
+const STATS = [
+  {
+    label: "Total Income",
+    value: formatCurrency(3240),
+    color: "#4ade80",
+  },
+  {
+    label: "Total Expenses",
+    value: formatCurrency(2140),
+    color: "#f87171",
+  },
+  {
+    label: "Balance",
+    value: formatCurrency(1100),
+    color: "#fbbf24",
+  },
+  {
+    label: "Splits",
+    value: formatCurrency(500),
+    color: "#22d3ee",
+  },
+];
 
 export const HeroSection1 = () => {
   const scrollTo = (id: string) => {
@@ -199,30 +223,9 @@ export const HeroSection1 = () => {
                 </ChartPlaceholder>
 
                 <Grid container columns={12} spacing={1} mt={2}>
-                  {[
-                    {
-                      label: "Total Income",
-                      value: formatCurrency(3240),
-                      color: "#4ade80",
-                    },
-                    {
-                      label: "Total Expenses",
-                      value: formatCurrency(2140),
-                      color: "#f87171",
-                    },
-                    {
-                      label: "Balance",
-                      value: formatCurrency(1100),
-                      color: "#fbbf24",
-                    },
-                    {
-                      label: "Splits",
-                      value: formatCurrency(500),
-                      color: "#22d3ee",
-                    },
-                  ].map((item, idx) => (
+                  {STATS.map((item) => (
                     <Grid
-                      key={idx}
+                      key={generateListIndex(item.label)}
                       size={6}
                       sx={(theme) => ({
                         bgcolor: theme.palette.grey[100],

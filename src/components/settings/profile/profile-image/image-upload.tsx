@@ -134,7 +134,6 @@ export function ProfileImageUpload({
           ) : (
             <Button
               component="label"
-              role={undefined}
               variant="outlined"
               tabIndex={-1}
               startIcon={<FileUploadRounded />}

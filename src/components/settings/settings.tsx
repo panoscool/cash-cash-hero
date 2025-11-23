@@ -88,7 +88,7 @@ export default function Settings() {
 
   const value = tabs.find((tab) => tab.key === query.tab)?.value ?? 0;
 
-  const handleChange = (event: React.SyntheticEvent, newValue: number) => {
+  const handleChange = (_: React.SyntheticEvent, newValue: number) => {
     const newTab = tabs.find((tab) => tab.value === newValue)?.key;
     url.replace({ tab: newTab });
   };

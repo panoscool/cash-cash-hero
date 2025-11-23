@@ -36,10 +36,10 @@ export default function SignUp() {
     startTransition(() => {
       signupAction(values)
         .then((data) => {
-          if (data && data.reason === "otp_sent") {
+          if (data?.reason === "otp_sent") {
             url.replace({ otp_sent: true });
           }
-          if (data && data.redirect) {
+          if (data?.redirect) {
             sendGAEvent("event", "signup", { method: "email" });
             router.push(data.redirect);
           }

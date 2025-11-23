@@ -1,6 +1,7 @@
 import { Alert, Button, Card, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useState } from "react";
+import { generateListIndex } from "@/lib/utils/list-index";
 import { ConfirmDialog } from "./confirm-dialog";
 
 const CardBox = styled(Card)(({ theme }) => ({
@@ -44,8 +45,8 @@ export const DangerZone = () => {
       <Alert severity="warning" sx={{ mb: 3 }}>
         Warning: This will immediately delete:
         <Ul>
-          {warningList.map((item, index) => (
-            <Typography key={index} component="li">
+          {warningList.map((item) => (
+            <Typography key={generateListIndex(item)} component="li">
               {item}
             </Typography>
           ))}

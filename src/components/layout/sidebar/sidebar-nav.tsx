@@ -18,7 +18,7 @@ import { useIsDesktop } from "@/hooks/use-breakpoint";
 import GroupsMenu from "./groups-menu";
 import UserMenu from "./user-menu";
 
-const SidebarNavWrapper = styled(Box)(({}) => ({
+const SidebarNavWrapper = styled(Box)(() => ({
   height: "100%",
   display: "flex",
   flexDirection: "column",
@@ -56,7 +56,7 @@ export function SidebarNav() {
   };
 
   const handleDrawerClose = (e: React.MouseEvent) => {
-    toggleDrawer(e, isDesktop ? true : false);
+    toggleDrawer(e, isDesktop);
   };
 
   const isActive = (path: string) => pathname === path;
