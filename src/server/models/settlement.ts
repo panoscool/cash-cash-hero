@@ -66,8 +66,7 @@ const SettlementSchema = new Schema<ISettlement>(
 // Compound index for group_id and period
 SettlementSchema.index({ group_id: 1, period: 1 }, { unique: true });
 
-// TODO: Fix Model type
-const SettlementModel =
+const SettlementModel: Model<ISettlement> =
   models.Settlement ?? model("Settlement", SettlementSchema);
 
 export default SettlementModel;
