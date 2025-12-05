@@ -17,6 +17,7 @@ export async function create(transaction: TWithUserId<TransactionSchemaType>) {
     user_id: transaction.user_id,
     group_id: transaction.group_id,
     type: transaction.type,
+    currency: transaction.currency,
     amount: parseNumber(transaction.amount),
     date: transaction.date,
     category: transaction.category,
