@@ -1,14 +1,14 @@
-import dbConnect from "@/config/db-connect";
-import { ParsedUser, RegisterSchemaType } from "@/lib/schema/auth";
-import { PasswordSchemaType, UserSchemaType } from "@/lib/schema/user";
-import UserModel from "@/server/models/user";
-import * as AccountRepository from "@/server/repository/account";
-import * as CategoryRepository from "@/server/repository/category";
-import * as GroupRepository from "@/server/repository/group";
-import * as SettlementRepository from "@/server/repository/settlement";
-import * as TransactionRepository from "@/server/repository/transaction";
-import * as CloudinaryService from "@/server/services/cloudinary";
-import mongoose from "mongoose";
+import dbConnect from '@/config/db-connect';
+import { ParsedUser, RegisterSchemaType } from '@/lib/schema/auth';
+import { PasswordSchemaType, UserSchemaType } from '@/lib/schema/user';
+import UserModel from '@/server/models/user';
+import * as AccountRepository from '@/server/repository/account';
+import * as CategoryRepository from '@/server/repository/category';
+import * as GroupRepository from '@/server/repository/group';
+import * as SettlementRepository from '@/server/repository/settlement';
+import * as TransactionRepository from '@/server/repository/transaction';
+import * as CloudinaryService from '@/server/services/cloudinary';
+import mongoose from 'mongoose';
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -71,7 +71,7 @@ export async function deleteUserById(userId: string) {
 
   try {
     const groups = await GroupRepository.getAllByUserId(userId);
-    const groupIds = groups.map((group) => group.id);
+    const groupIds = groups.map((group) => group._id);
 
     await SettlementRepository.deleteAllByGroupId(groupIds);
     await TransactionRepository.deleteAllByUserId(userId, session);

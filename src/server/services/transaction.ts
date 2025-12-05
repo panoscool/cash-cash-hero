@@ -1,20 +1,20 @@
-import "server-only";
+import 'server-only';
 
-import { TransactionSchemaType } from "@/lib/schema/transaction";
-import { TQuery } from "@/lib/types/common";
-import { getMonthStartEnd } from "@/lib/utils/date";
-import { forbiddenError, notFoundError } from "@/lib/utils/errors/type-error";
-import { getExpenseMembers, mapTransactionForResponse } from "@/lib/utils/transaction";
-import { hasAccess } from "@/lib/utils/user";
-import * as CategoryServices from "@/server/services/category";
-import * as GroupServices from "@/server/services/group";
-import * as SettlementService from "@/server/services/settlement";
-import * as UserService from "@/server/services/user";
-import * as Repository from "../repository/transaction";
+import { TransactionSchemaType } from '@/lib/schema/transaction';
+import { TQuery } from '@/lib/types/common';
+import { getMonthStartEnd } from '@/lib/utils/date';
+import { forbiddenError, notFoundError } from '@/lib/utils/errors/type-error';
+import { getExpenseMembers, mapTransactionForResponse } from '@/lib/utils/transaction';
+import { hasAccess } from '@/lib/utils/user';
+import * as CategoryServices from '@/server/services/category';
+import * as GroupServices from '@/server/services/group';
+import * as SettlementService from '@/server/services/settlement';
+import * as UserService from '@/server/services/user';
+import * as Repository from '../repository/transaction';
 
 export async function createTransaction(userId: string, data: TransactionSchemaType) {
   const group = await GroupServices.getGroup(userId, data.group_id);
-  const shouldAddSplits = group.type === "shared" && data.type === "expense";
+  const shouldAddSplits = group.type === 'shared' && data.type === 'expense';
   const payerId = data?.user_id || userId;
 
   const payload = {
@@ -29,22 +29,22 @@ export async function createTransaction(userId: string, data: TransactionSchemaT
   await Repository.create(payload);
 
   // Create settlement if group is shared and transaction is an expense
-  await SettlementService.syncSettlementMembers(group.id, data.date);
+  await SettlementService.syncSettlementMembers(group._id, data.date);
 }
 
 export async function updateTransaction(userId: string, id: string, data: TransactionSchemaType) {
   const transaction = await Repository.getById(id);
 
   if (!transaction) {
-    throw notFoundError("Transaction not found");
+    throw notFoundError('Transaction not found');
   }
   const users = data.expense_split?.map((item) => item.user_id) || [];
   if (!hasAccess(userId, [...users, transaction.user_id])) {
-    throw forbiddenError("You are not allowed to update this transaction");
+    throw forbiddenError('You are not allowed to update this transaction');
   }
 
   const group = await GroupServices.getGroup(userId, data.group_id);
-  const shouldAddSplits = group.type === "shared" && data.type === "expense";
+  const shouldAddSplits = group.type === 'shared' && data.type === 'expense';
   const payerId = data?.user_id || userId;
 
   const payload = {
@@ -59,18 +59,18 @@ export async function updateTransaction(userId: string, id: string, data: Transa
   await Repository.updateById(id, payload);
 
   // Update settlement if group is shared and transaction is an expense
-  await SettlementService.syncSettlementMembers(group.id, data.date);
+  await SettlementService.syncSettlementMembers(group._id, data.date);
 }
 
 export async function deleteTransaction(userId: string, id: string) {
   const transaction = await Repository.getById(id);
 
   if (!transaction) {
-    throw notFoundError("Transaction not found");
+    throw notFoundError('Transaction not found');
   }
   const users = transaction.expense_split?.map((item) => item.user_id) || [];
   if (!hasAccess(userId, [...users, transaction.user_id])) {
-    throw forbiddenError("You are not allowed to delete this transaction");
+    throw forbiddenError('You are not allowed to delete this transaction');
   }
 
   await Repository.deleteById(id);
@@ -83,10 +83,10 @@ export async function deleteTransactions(userId: string, groupId: string) {
   const group = await GroupServices.getGroup(userId, groupId);
 
   if (!group) {
-    throw notFoundError("Group not found");
+    throw notFoundError('Group not found');
   }
   if (!hasAccess(userId, [group.user_id])) {
-    throw forbiddenError("You are not allowed to delete this group");
+    throw forbiddenError('You are not allowed to delete this group');
   }
 
   await Repository.deleteAllByUserIdAndGroupId(userId, groupId);
@@ -96,12 +96,12 @@ export async function getTransaction(userId: string, id: string) {
   const transaction = await Repository.getById(id);
 
   if (!transaction) {
-    throw notFoundError("Transaction not found");
+    throw notFoundError('Transaction not found');
   }
   const users = transaction.expense_split?.map((item) => item.user_id) || [];
 
   if (!hasAccess(userId, [...users, transaction.user_id])) {
-    throw forbiddenError("You are not allowed to access this transaction");
+    throw forbiddenError('You are not allowed to access this transaction');
   }
 
   return mapTransactionForResponse(transaction);
@@ -200,7 +200,7 @@ export async function getTotalAmountPerUserAndPeriod(groupId: string, params?: T
 
     return {
       user_id: user?.id || item.user_id,
-      name: user?.name || "Unknown",
+      name: user?.name || 'Unknown',
       total: item.total,
     };
   });
@@ -217,7 +217,7 @@ export async function updateCategoryInTransactions(
   const group = await GroupServices.getGroup(userId, groupId);
 
   if (!group) {
-    throw notFoundError("Group not found");
+    throw notFoundError('Group not found');
   }
   if (!hasAccess(userId, [group.user_id])) {
     throw forbiddenError("You are not allowed to update this group's transactions");

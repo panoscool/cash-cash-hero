@@ -1,22 +1,7 @@
-import SettlementModel from "@/server/models/settlement";
-import {
-  SettlementWithoutId,
-  TSettlement,
-  TSettlementCreate,
-  TSettlementMember,
-} from "@/lib/types/settlements";
-import dbConnect from "@/config/db-connect";
-import { FilterQuery } from "mongoose";
-
-export async function create(data: TSettlementCreate) {
-  await dbConnect();
-  return await SettlementModel.create({
-    group_id: data.group_id,
-    period: data.period,
-    settled: data.settled,
-    created_by: data.created_by,
-  });
-}
+import dbConnect from '@/config/db-connect';
+import { FilterQuery } from '@/lib/types/mongoose';
+import { SettlementWithoutId, TSettlementMember } from '@/lib/types/settlements';
+import SettlementModel, { ISettlement } from '@/server/models/settlement';
 
 export async function getById(id: string) {
   await dbConnect();
@@ -26,7 +11,7 @@ export async function getById(id: string) {
 export async function getByGroupIdAndPeriod(groupId: string, period: string) {
   await dbConnect();
 
-  const query: FilterQuery<TSettlement> = {
+  const query: FilterQuery<ISettlement> = {
     group_id: { $eq: groupId },
     period: { $eq: period },
   };
@@ -37,9 +22,9 @@ export async function getByGroupIdAndPeriod(groupId: string, period: string) {
 export async function getByGroupIdAndYear(groupId: string, period: string) {
   await dbConnect();
 
-  const query: FilterQuery<TSettlement> = {
+  const query: FilterQuery<ISettlement> = {
     group_id: { $eq: groupId },
-    period: { $regex: new RegExp(`^${period?.replace(/-.*/, "")}`) },
+    period: { $regex: new RegExp(`^${period?.replace(/-.*/, '')}`) },
   };
 
   return await SettlementModel.find(query).sort({ period: -1 }).lean();
@@ -66,8 +51,8 @@ export async function updateById(
     },
     {
       $set: {
-        "members.$.amount": member.amount,
-        "members.$.settled": member.settled,
+        'members.$.amount': member.amount,
+        'members.$.settled': member.settled,
         updated_by: updatedBy,
       },
     }
@@ -86,12 +71,12 @@ export async function updateMembersByIds(
     { _id: id },
     {
       $set: {
-        "members.$[elem].settled": settled,
+        'members.$[elem].settled': settled,
         updated_by: updatedBy,
       },
     },
     {
-      arrayFilters: [{ "elem._id": { $in: memberIds } }],
+      arrayFilters: [{ 'elem._id': { $in: memberIds } }],
     }
   );
 }

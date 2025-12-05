@@ -1,15 +1,15 @@
-import { TransactionFormType } from "@/lib/schema/transaction";
-import { TMemberExtended } from "@/lib/types/group";
+import { TransactionFormType } from '@/lib/schema/transaction';
+import { TMemberExtended } from '@/lib/types/group';
 import {
   TSplitResult,
   TTransaction,
   TTransactionGrouped,
   TTransactionWithIcon,
-} from "@/lib/types/transaction";
-import { FullUser } from "@/lib/types/user";
-import { ITransaction } from "@/server/models/transaction";
-import { PercentageSplit } from "../types/settlements";
-import { filterBySearch, normalizeSearch, SearchFieldConfig } from "./filter-by-search";
+} from '@/lib/types/transaction';
+import { FullUser } from '@/lib/types/user';
+import { ITransaction } from '@/server/models/transaction';
+import { PercentageSplit } from '../types/settlements';
+import { filterBySearch, normalizeSearch, SearchFieldConfig } from './filter-by-search';
 
 export const mapTransactionToFormValues = (transaction: TTransaction): TransactionFormType => ({
   user_id: transaction.user_id,
@@ -56,7 +56,7 @@ export const mapUserNameToTransaction = (
   return transactions.map((transaction) => {
     return {
       ...transaction,
-      name: userNames.get(transaction.user_id) || "Unknown",
+      name: userNames.get(transaction.user_id) || 'Unknown',
     };
   });
 };
@@ -66,9 +66,9 @@ export const mapUserNameToSplits = (members: TMemberExtended[], splits: TSplitRe
 
   return Object.entries(splits).map(([user_id, amount]) => ({
     user_id,
-    name: userMap.get(user_id)?.name || "Unknown",
-    email: userMap.get(user_id)?.email || "",
-    picture: userMap.get(user_id)?.picture || "",
+    name: userMap.get(user_id)?.name || 'Unknown',
+    email: userMap.get(user_id)?.email || '',
+    picture: userMap.get(user_id)?.picture || '',
     amount,
   }));
 };
@@ -98,10 +98,10 @@ export function calculateGroupTotals(transactions: TTransaction[]) {
   return transactions.reduce(
     (acc, trx) => {
       switch (trx.type) {
-        case "income":
+        case 'income':
           acc.incomes += trx.amount;
           break;
-        case "expense":
+        case 'expense':
           acc.expenses += trx.amount;
           break;
       }

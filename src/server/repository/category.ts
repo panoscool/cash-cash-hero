@@ -1,8 +1,9 @@
 import dbConnect from "@/config/db-connect";
 import { CategorySchemaType } from "@/lib/schema/category";
 import { TWithUserId } from "@/lib/types/common";
+import { FilterQuery } from "@/lib/types/mongoose";
 import CategoryModel, { ICategory } from "@/server/models/category";
-import { ClientSession, FilterQuery } from "mongoose";
+import { ClientSession } from "mongoose";
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };

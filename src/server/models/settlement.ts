@@ -1,6 +1,7 @@
 import { Document, model, Model, models, Schema, Types } from "mongoose";
 
-export interface MemberSettlement extends Document<string> {
+export interface MemberSettlement {
+  _id: string;
   from: string;
   to: string;
   amount: number;
