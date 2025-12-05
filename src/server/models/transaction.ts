@@ -1,6 +1,6 @@
-import { ENTRY_TYPES } from "@/constants";
-import { EntryType } from "@/lib/types/common";
-import { Document, Model, model, models, Schema, Types } from "mongoose";
+import { ENTRY_TYPES } from '@/constants';
+import { EntryType } from '@/lib/types/common';
+import { Document, Model, model, models, Schema, Types } from 'mongoose';
 
 interface IExpenseSplit {
   user_id: string;
@@ -25,7 +25,7 @@ export interface ITransaction extends Document<string> {
   original_amount?: number;
   original_currency?: string;
   exchange_rate?: number;
-  expense_split?: IExpenseSplit[];
+  expense_split?: IExpenseSplit[] | null;
   created_by: string;
   updated_by?: string;
   created_at: Date;
@@ -73,8 +73,8 @@ const TransactionSchema: Schema = new Schema(
   },
   {
     timestamps: {
-      createdAt: "created_at",
-      updatedAt: "updated_at",
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
     },
   }
 );
@@ -83,6 +83,6 @@ const TransactionSchema: Schema = new Schema(
 TransactionSchema.index({ group_id: 1, date: 1 });
 
 const TransactionModel: Model<ITransaction> =
-  models.Transaction ?? model("Transaction", TransactionSchema);
+  models.Transaction ?? model('Transaction', TransactionSchema);
 
 export default TransactionModel;

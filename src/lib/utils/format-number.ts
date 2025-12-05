@@ -1,7 +1,7 @@
 export const formatCurrency = (value: number, currency?: string): string => {
   const CURRENCY_FORMATTER = new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: currency || "aed",
+    style: 'currency',
+    currency: currency || 'aed',
     minimumFractionDigits: 0,
   });
 
@@ -11,13 +11,13 @@ export const formatCurrency = (value: number, currency?: string): string => {
 };
 
 export const formatOperand = (operand: string | null): string | undefined => {
-  const INTEGER_FORMATTER = new Intl.NumberFormat("en-US", {
+  const INTEGER_FORMATTER = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 0,
   });
 
   if (operand == null) return;
 
-  const [integer, decimal] = operand.split(".");
+  const [integer, decimal] = operand.split('.');
 
   if (decimal == null) return INTEGER_FORMATTER.format(parseInt(integer));
 
@@ -25,3 +25,16 @@ export const formatOperand = (operand: string | null): string | undefined => {
 };
 
 export const round2 = (n: number) => Math.round(n * 100) / 100;
+
+export const parseNumber = (value: unknown): number | undefined => {
+  if (typeof value === 'number' && !isNaN(value)) {
+    return value;
+  }
+
+  if (typeof value === 'string') {
+    const parsed = parseFloat(value);
+    if (!isNaN(parsed)) return parsed;
+  }
+
+  return undefined;
+};

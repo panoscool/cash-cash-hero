@@ -1,8 +1,10 @@
-import dbConnect from "@/config/db-connect";
-import { TransactionSchemaType } from "@/lib/schema/transaction";
-import { TQuery, TWithUserId } from "@/lib/types/common";
-import TransactionModel, { ITransaction } from "@/server/models/transaction";
-import { ClientSession, FilterQuery } from "mongoose";
+import dbConnect from '@/config/db-connect';
+import { TransactionSchemaType } from '@/lib/schema/transaction';
+import { TQuery, TWithUserId } from '@/lib/types/common';
+import { FilterPipeline } from '@/lib/types/mongoose';
+import { parseNumber } from '@/lib/utils/format-number';
+import TransactionModel from '@/server/models/transaction';
+import { ClientSession } from 'mongoose';
 
 function GET_BY_ID(id: string) {
   return { _id: { $eq: id } };
@@ -10,15 +12,30 @@ function GET_BY_ID(id: string) {
 
 export async function create(transaction: TWithUserId<TransactionSchemaType>) {
   await dbConnect();
-  return await TransactionModel.create(transaction);
+
+  return await TransactionModel.create({
+    user_id: transaction.user_id,
+    group_id: transaction.group_id,
+    type: transaction.type,
+    amount: parseNumber(transaction.amount),
+    date: transaction.date,
+    category: transaction.category,
+    description: transaction.description,
+    expense_split: transaction.expense_split,
+    original_amount: parseNumber(transaction.original_amount),
+    original_currency: transaction.original_currency,
+    exchange_rate: transaction.exchange_rate,
+    created_by: transaction.created_by,
+    updated_by: transaction.updated_by,
+  });
 }
 
 export async function updateById(id: string, transaction: TWithUserId<TransactionSchemaType>) {
   await dbConnect();
   return await TransactionModel.updateOne(GET_BY_ID(id), {
     $set: transaction,
-    ...(transaction.type === "income" && {
-      $unset: { expense_split: "" },
+    ...(transaction.type === 'income' && {
+      $unset: { expense_split: '' },
     }),
   });
 }
@@ -61,8 +78,8 @@ export async function updateCategoryInTransactions(
 ) {
   await dbConnect();
   return await TransactionModel.updateMany(
-    { group_id: { $eq: groupId }, "category.name": { $eq: oldName } },
-    { $set: { "category.name": newData.name, "category.icon": newData.icon } }
+    { group_id: { $eq: groupId }, 'category.name': { $eq: oldName } },
+    { $set: { 'category.name': newData.name, 'category.icon': newData.icon } }
   );
 }
 
@@ -74,7 +91,7 @@ export async function getGroupedTransactions(groupId: string, params: TQuery) {
   await dbConnect();
   const { member, category, type, from, to } = params;
 
-  const query: FilterQuery<ITransaction> = {
+  const query: FilterPipeline = {
     group_id: { $eq: groupId },
     date: { $gte: from, $lte: to },
   };
@@ -88,7 +105,7 @@ export async function getGroupedTransactions(groupId: string, params: TQuery) {
   }
 
   if (category) {
-    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+    query['category.name'] = Array.isArray(category) ? { $in: category } : { $eq: category };
   }
 
   if (type) {
@@ -101,23 +118,23 @@ export async function getGroupedTransactions(groupId: string, params: TQuery) {
     },
     {
       $group: {
-        _id: "$date", // group by raw stored date string
+        _id: '$date', // group by raw stored date string
         expenses: {
-          $sum: { $cond: [{ $eq: ["$type", "expense"] }, { $round: ["$amount", 2] }, 0] },
+          $sum: { $cond: [{ $eq: ['$type', 'expense'] }, { $round: ['$amount', 2] }, 0] },
         },
         incomes: {
-          $sum: { $cond: [{ $eq: ["$type", "income"] }, { $round: ["$amount", 2] }, 0] },
+          $sum: { $cond: [{ $eq: ['$type', 'income'] }, { $round: ['$amount', 2] }, 0] },
         },
-        transactions: { $push: "$$ROOT" },
+        transactions: { $push: '$$ROOT' },
       },
     },
     {
       $project: {
         _id: 0,
-        date: "$_id", // just return the original stored string
+        date: '$_id', // just return the original stored string
         expenses: 1,
         incomes: 1,
-        balance: { $round: [{ $subtract: ["$incomes", "$expenses"] }, 2] },
+        balance: { $round: [{ $subtract: ['$incomes', '$expenses'] }, 2] },
         transactions: 1,
       },
     },
@@ -135,7 +152,7 @@ export async function getExpensesByGroupIdAndPeriod(
   return await TransactionModel.find(
     {
       group_id: { $eq: groupId },
-      type: { $eq: "expense" },
+      type: { $eq: 'expense' },
       date: { $regex: `^${period}` },
     },
     {
@@ -152,7 +169,7 @@ export async function getTotalAmountPerDayAndPeriod(groupId: string, params: TQu
   await dbConnect();
   const { member, category, type, from, to } = params;
 
-  const query: FilterQuery<ITransaction> = {
+  const query: FilterPipeline = {
     group_id: { $eq: groupId },
     date: { $gte: from, $lte: to },
   };
@@ -166,7 +183,7 @@ export async function getTotalAmountPerDayAndPeriod(groupId: string, params: TQu
   }
 
   if (category) {
-    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+    query['category.name'] = Array.isArray(category) ? { $in: category } : { $eq: category };
   }
 
   if (type) {
@@ -179,20 +196,20 @@ export async function getTotalAmountPerDayAndPeriod(groupId: string, params: TQu
     },
     {
       $addFields: {
-        date: { $toDate: "$date" },
+        date: { $toDate: '$date' },
       },
     },
     {
       $group: {
-        _id: { $dateToString: { format: "%Y-%m-%d", date: "$date" } },
+        _id: { $dateToString: { format: '%Y-%m-%d', date: '$date' } },
         expenses: {
           $sum: {
-            $cond: [{ $eq: ["$type", "expense"] }, "$amount", 0],
+            $cond: [{ $eq: ['$type', 'expense'] }, '$amount', 0],
           },
         },
         incomes: {
           $sum: {
-            $cond: [{ $eq: ["$type", "income"] }, "$amount", 0],
+            $cond: [{ $eq: ['$type', 'income'] }, '$amount', 0],
           },
         },
       },
@@ -200,9 +217,9 @@ export async function getTotalAmountPerDayAndPeriod(groupId: string, params: TQu
     {
       $project: {
         _id: 0,
-        date: "$_id",
-        expenses: { $round: ["$expenses", 2] },
-        incomes: { $round: ["$incomes", 2] },
+        date: '$_id',
+        expenses: { $round: ['$expenses', 2] },
+        incomes: { $round: ['$incomes', 2] },
       },
     },
     {
@@ -215,7 +232,7 @@ export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params
   await dbConnect();
   const { member, category, type, from, to } = params;
 
-  const query: FilterQuery<ITransaction> = {
+  const query: FilterPipeline = {
     group_id: { $eq: groupId },
     date: { $gte: from, $lte: to },
   };
@@ -229,7 +246,7 @@ export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params
   }
 
   if (category) {
-    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+    query['category.name'] = Array.isArray(category) ? { $in: category } : { $eq: category };
   }
 
   if (type) {
@@ -238,40 +255,40 @@ export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params
 
   return await TransactionModel.aggregate([
     { $match: query },
-    { $addFields: { date: { $toDate: "$date" } } },
+    { $addFields: { date: { $toDate: '$date' } } },
     {
       $facet: {
         expenses: [
-          { $match: { type: "expense" } },
+          { $match: { type: 'expense' } },
           {
             $group: {
-              _id: "$category",
-              total: { $sum: { $round: ["$amount", 2] } },
+              _id: '$category',
+              total: { $sum: { $round: ['$amount', 2] } },
             },
           },
           {
             $project: {
               _id: 0,
-              category: "$_id",
+              category: '$_id',
               total: 1,
-              type: { $literal: "expense" },
+              type: { $literal: 'expense' },
             },
           },
         ],
         incomes: [
-          { $match: { type: "income" } },
+          { $match: { type: 'income' } },
           {
             $group: {
-              _id: "$category",
-              total: { $sum: { $round: ["$amount", 2] } },
+              _id: '$category',
+              total: { $sum: { $round: ['$amount', 2] } },
             },
           },
           {
             $project: {
               _id: 0,
-              category: "$_id",
+              category: '$_id',
               total: 1,
-              type: { $literal: "income" },
+              type: { $literal: 'income' },
             },
           },
         ],
@@ -279,12 +296,12 @@ export async function getTotalAmountPerCategoryAndPeriod(groupId: string, params
     },
     {
       $project: {
-        data: { $concatArrays: ["$expenses", "$incomes"] },
+        data: { $concatArrays: ['$expenses', '$incomes'] },
       },
     },
-    { $unwind: "$data" },
+    { $unwind: '$data' },
     {
-      $replaceRoot: { newRoot: "$data" },
+      $replaceRoot: { newRoot: '$data' },
     },
   ]);
 }
@@ -293,7 +310,7 @@ export async function getTotalAmountPerTypeAndPeriod(groupId: string, params: TQ
   await dbConnect();
   const { member, category, type, from, to } = params;
 
-  const query: FilterQuery<ITransaction> = {
+  const query: FilterPipeline = {
     group_id: { $eq: groupId },
     date: { $gte: from, $lte: to },
   };
@@ -307,7 +324,7 @@ export async function getTotalAmountPerTypeAndPeriod(groupId: string, params: TQ
   }
 
   if (category) {
-    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+    query['category.name'] = Array.isArray(category) ? { $in: category } : { $eq: category };
   }
 
   if (type) {
@@ -319,19 +336,19 @@ export async function getTotalAmountPerTypeAndPeriod(groupId: string, params: TQ
       $match: query,
     },
     {
-      $addFields: { date: { $toDate: "$date" } },
+      $addFields: { date: { $toDate: '$date' } },
     },
     {
       $group: {
         _id: null,
         expenses: {
           $sum: {
-            $cond: [{ $eq: ["$type", "expense"] }, "$amount", 0],
+            $cond: [{ $eq: ['$type', 'expense'] }, '$amount', 0],
           },
         },
         incomes: {
           $sum: {
-            $cond: [{ $eq: ["$type", "income"] }, "$amount", 0],
+            $cond: [{ $eq: ['$type', 'income'] }, '$amount', 0],
           },
         },
       },
@@ -339,9 +356,9 @@ export async function getTotalAmountPerTypeAndPeriod(groupId: string, params: TQ
     {
       $project: {
         _id: 0,
-        expenses: { $round: ["$expenses", 2] },
-        incomes: { $round: ["$incomes", 2] },
-        balance: { $round: [{ $subtract: ["$incomes", "$expenses"] }, 2] },
+        expenses: { $round: ['$expenses', 2] },
+        incomes: { $round: ['$incomes', 2] },
+        balance: { $round: [{ $subtract: ['$incomes', '$expenses'] }, 2] },
       },
     },
   ]);
@@ -351,7 +368,7 @@ export async function getTotalAmountPerUserAndPeriod(groupId: string, params: TQ
   await dbConnect();
   const { member, category, type, from, to } = params;
 
-  const query: FilterQuery<ITransaction> = {
+  const query: FilterPipeline = {
     group_id: { $eq: groupId },
     date: { $gte: from, $lte: to },
   };
@@ -365,7 +382,7 @@ export async function getTotalAmountPerUserAndPeriod(groupId: string, params: TQ
   }
 
   if (category) {
-    query["category.name"] = Array.isArray(category) ? { $in: category } : { $eq: category };
+    query['category.name'] = Array.isArray(category) ? { $in: category } : { $eq: category };
   }
 
   if (type) {
@@ -378,19 +395,19 @@ export async function getTotalAmountPerUserAndPeriod(groupId: string, params: TQ
     },
     {
       $addFields: {
-        date: { $toDate: "$date" },
+        date: { $toDate: '$date' },
       },
     },
     {
       $group: {
-        _id: "$user_id",
-        total: { $sum: { $round: ["$amount", 2] } },
+        _id: '$user_id',
+        total: { $sum: { $round: ['$amount', 2] } },
       },
     },
     {
       $project: {
         _id: 0,
-        user_id: "$_id",
+        user_id: '$_id',
         total: 1,
       },
     },
